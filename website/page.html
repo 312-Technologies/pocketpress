@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090a">
+  <meta name="description" content="Self-host your blog with PocketPress. Write and schedule posts in the editor, then publish them on your own site through the REST API or TypeScript SDK.">
+  <title>PocketPress — Open-source blog infrastructure</title>
+  <link rel="icon" href="assets/pocketpress.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="tour.js"></script>
+</head>
+<body id="top">
+<svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143" stroke="currentColor"  stroke-linecap="round"/>
+<path d="M6 17L20 17" stroke="currentColor"  stroke-linecap="round"/>
+<path d="M6 21L20 21" stroke="currentColor"  stroke-linecap="round"/>
+<path d="M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9 7L15 7" stroke="currentColor"  stroke-linecap="round"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><path d="M15 4V2M15 4V6M15 4H10.5M3 10V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V10H3Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 10V6C3 4.89543 3.89543 4 5 4H7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7 2V6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M21 10V6C21 4.89543 20.1046 4 19 4H18.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-code-brackets" viewBox="0 0 24 24"><path d="M9.00001 21L8.00001 21C6.89544 21 6.00001 20.1057 6.00001 19.0011C6.00001 17.4501 6.00001 15.3443 6 14C6 13 4.5 12 4.5 12C4.5 12 6.00001 11 6.00001 10C6.00001 8.827 6.00001 6.62207 6.00001 4.99914C6.00001 3.89457 6.89544 3 8.00001 3L9.00001 3" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 21L16 21C17.1046 21 18 20.1057 18 19.0011C18 17.4501 18 15.3443 18 14C18 13 19.5 12 19.5 12C19.5 12 18 11 18 10C18 8.827 18 6.62207 18 4.99914C18 3.89457 17.1046 3 16 3L15 3" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M6 20L18 20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 4V16M12 16L15.5 12.5M12 16L8.5 12.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 11V4.6C2 4.26863 2.26863 4 2.6 4H8.77805C8.92127 4 9.05977 4.05124 9.16852 4.14445L12.3315 6.85555C12.4402 6.94876 12.5787 7 12.722 7H21.4C21.7314 7 22 7.26863 22 7.6V11M2 11V19.4C2 19.7314 2.26863 20 2.6 20H21.4C21.7314 20 22 19.7314 22 19.4V11M2 11H22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-git-fork" viewBox="0 0 24 24"><path d="M17 7C18.1046 7 19 6.10457 19 5C19 3.89543 18.1046 3 17 3C15.8954 3 15 3.89543 15 5C15 6.10457 15.8954 7 17 7Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7 7C8.10457 7 9 6.10457 9 5C9 3.89543 8.10457 3 7 3C5.89543 3 5 3.89543 5 5C5 6.10457 5.89543 7 7 7Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7 21C8.10457 21 9 20.1046 9 19C9 17.8954 8.10457 17 7 17C5.89543 17 5 17.8954 5 19C5 20.1046 5.89543 21 7 21Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7 7V17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M17 7V8C17 10.5 15 11 15 11L9 13C9 13 7 13.5 7 16V17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-github" viewBox="0 0 24 24"><path d="M16 22.0268V19.1568C16.0375 18.68 15.9731 18.2006 15.811 17.7506C15.6489 17.3006 15.3929 16.8902 15.06 16.5468C18.2 16.1968 21.5 15.0068 21.5 9.54679C21.4997 8.15062 20.9627 6.80799 20 5.79679C20.4558 4.5753 20.4236 3.22514 19.91 2.02679C19.91 2.02679 18.73 1.67679 16 3.50679C13.708 2.88561 11.292 2.88561 8.99999 3.50679C6.26999 1.67679 5.08999 2.02679 5.08999 2.02679C4.57636 3.22514 4.54413 4.5753 4.99999 5.79679C4.03011 6.81549 3.49251 8.17026 3.49999 9.57679C3.49999 14.9968 6.79998 16.1868 9.93998 16.5768C9.61098 16.9168 9.35725 17.3222 9.19529 17.7667C9.03334 18.2112 8.96679 18.6849 8.99999 19.1568V22.0268" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9 20.0267C6 20.9999 3.5 20.0267 2 17.0267" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-group" viewBox="0 0 24 24"><path d="M1 20V19C1 15.134 4.13401 12 8 12V12C11.866 12 15 15.134 15 19V20" stroke="currentColor" stroke-linecap="round"/>
+<path d="M13 14V14C13 11.2386 15.2386 9 18 9V9C20.7614 9 23 11.2386 23 14V14.5" stroke="currentColor" stroke-linecap="round"/>
+<path d="M8 12C10.2091 12 12 10.2091 12 8C12 5.79086 10.2091 4 8 4C5.79086 4 4 5.79086 4 8C4 10.2091 5.79086 12 8 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18 9C19.6569 9 21 7.65685 21 6C21 4.34315 19.6569 3 18 3C16.3431 3 15 4.34315 15 6C15 7.65685 16.3431 9 18 9Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-input-field" viewBox="0 0 24 24"><path d="M4 6H20C21.1046 6 22 6.89543 22 8V16C22 17.1046 21.1046 18 20 18H4C2.89543 18 2 17.1046 2 16V8C2 6.89543 2.89543 6 4 6Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 8.5H6.5M8 8.5H6.5M6.5 8.5V15.5M6.5 15.5H5M6.5 15.5H8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-journal-page" viewBox="0 0 24 24"><path d="M6 6L14 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6 10H18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M13 14L18 14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M13 18L18 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2 21.4V2.6C2 2.26863 2.26863 2 2.6 2H18.2515C18.4106 2 18.5632 2.06321 18.6757 2.17574L21.8243 5.32426C21.9368 5.43679 22 5.5894 22 5.74853V21.4C22 21.7314 21.7314 22 21.4 22H2.6C2.26863 22 2 21.7314 2 21.4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6 18V14H9V18H6Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18 2V5.4C18 5.73137 18.2686 6 18.6 6H22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-media-image" viewBox="0 0 24 24"><path d="M21 3.6V20.4C21 20.7314 20.7314 21 20.4 21H3.6C3.26863 21 3 20.7314 3 20.4V3.6C3 3.26863 3.26863 3 3.6 3H20.4C20.7314 3 21 3.26863 21 3.6Z" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 16L10 13L21 18" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16 10C14.8954 10 14 9.10457 14 8C14 6.89543 14.8954 6 16 6C17.1046 6 18 6.89543 18 8C18 9.10457 17.1046 10 16 10Z" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-nav-arrow-down" viewBox="0 0 24 24"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-network" viewBox="0 0 24 24"><rect x="3" y="2" width="7" height="5" rx="0.6" stroke="currentColor" stroke-width="1.5"/>
+<rect x="8.5" y="17" width="7" height="5" rx="0.6" stroke="currentColor" stroke-width="1.5"/>
+<rect x="14" y="2" width="7" height="5" rx="0.6" stroke="currentColor" stroke-width="1.5"/>
+<path d="M6.5 7V10.5C6.5 11.6046 7.39543 12.5 8.5 12.5H15.5C16.6046 12.5 17.5 11.6046 17.5 10.5V7" stroke="currentColor" stroke-width="1.5"/>
+<path d="M12 12.5V17" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="i-packages" viewBox="0 0 24 24"><path d="M9.99998 15L9.99999 19C10 20.1046 9.10457 21 7.99999 21H4C2.89543 21 2 20.1046 2 19V15C2 13.8954 2.89543 13 4 13H7.99998C9.10455 13 9.99998 13.8954 9.99998 15Z" stroke="currentColor"   stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16 4.99999L16 8.99999C16 10.1046 15.1046 11 14 11H10C8.89543 11 8 10.1046 8 9V5C8 3.89543 8.89543 3 10 3H14C15.1045 3 16 3.89543 16 4.99999Z" stroke="currentColor"   stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 15L22 19C22 20.1046 21.1046 21 20 21H16C14.8954 21 14 20.1046 14 19V15C14 13.8954 14.8954 13 16 13H20C21.1045 13 22 13.8954 22 15Z" stroke="currentColor"   stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6 16V13" stroke="currentColor"   stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 6V3" stroke="currentColor"   stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18 16V13" stroke="currentColor"   stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-rss-feed" viewBox="0 0 24 24"><path d="M12 19C12 14.8 9.2 12 5 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M19 19C19 10.6 13.4 5 5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 19.01L5.01 18.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><path d="M6 18.01L6.01 17.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6 6.01L6.01 5.99889" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2 9.4V2.6C2 2.26863 2.26863 2 2.6 2H21.4C21.7314 2 22 2.26863 22 2.6V9.4C22 9.73137 21.7314 10 21.4 10H2.6C2.26863 10 2 9.73137 2 9.4Z" stroke="currentColor" stroke-width="1.5"/>
+<path d="M2 21.4V14.6C2 14.2686 2.26863 14 2.6 14H21.4C21.7314 14 22 14.2686 22 14.6V21.4C22 21.7314 21.7314 22 21.4 22H2.6C2.26863 22 2 21.7314 2 21.4Z" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24"><path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="frame bar">
+    <a class="brand" href="#top"><img src="assets/pocketpress.svg" alt="" width="34" height="34">PocketPress</a>
+    <nav aria-label="Main navigation"><details class="nav-menu"><summary>Product<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-nav-arrow-down"></use></svg></summary><div class="mega-panel"><div><p>Publishing</p><a href="#feature-writing"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-journal-page"></use></svg><span>Posts &amp; pages</span></a><a href="#feature-workflow"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-calendar"></use></svg><span>Editorial workflow</span></a><a href="#feature-media"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-media-image"></use></svg><span>Media library</span></a></div><div><p>Workspace</p><a href="#feature-forms"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-input-field"></use></svg><span>Forms &amp; submissions</span></a><a href="#feature-discovery"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-rss-feed"></use></svg><span>Discovery &amp; migration</span></a><a href="#feature-team"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-group"></use></svg><span>Workspace &amp; team</span></a></div><div><p>Platform</p><a href="#feature-api"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code-brackets"></use></svg><span>API &amp; webhooks</span></a><a href="#feature-agents"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg><span>Agents &amp; MCP</span></a><a href="#feature-hosting"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-server"></use></svg><span>Hosting &amp; backups</span></a></div></div></details><details class="nav-menu"><summary>Developers<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-nav-arrow-down"></use></svg></summary><div class="mega-panel"><div><p>Build</p><a href="#developers"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"></use></svg><span>Integration guides</span></a><a href="https://github.com/312-Technologies/pocketpress/tree/v0.1.0-beta.6/sdk"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-packages"></use></svg><span>TypeScript SDK</span></a><a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.6/api/openapi.yaml"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-network"></use></svg><span>REST reference</span></a></div><div><p>Self-host</p><a href="#install"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-server"></use></svg><span>Installation</span></a><a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.6/docs/agent-api.md"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg><span>Agent API</span></a></div><div><p>Project</p><a href="https://github.com/312-Technologies/pocketpress"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"></use></svg><span>GitHub repository</span></a><a href="https://github.com/312-Technologies/pocketpress/releases"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"></use></svg><span>Releases</span></a><a href="https://github.com/312-Technologies/pocketpress/issues"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-git-fork"></use></svg><span>Issue tracker</span></a></div></div></details><a class="doc-link" href="https://github.com/312-Technologies/pocketpress#documentation"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"></use></svg>Docs</a></nav>
+    <div class="utility"><a class="repo" aria-label="GitHub" href="https://github.com/312-Technologies/pocketpress"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"></use></svg><span>GitHub</span></a><a class="primary" href="#install"><span class="roll"><span>Get started</span><span aria-hidden="true">Get started</span></span></a></div>
+  </div>
+</header>
+<main id="main">
+  <div class="opening">
+    <div class="light-field" aria-hidden="true"><canvas id="ribbons" width="480" height="320"></canvas></div>
+    <section class="hero frame" aria-labelledby="headline">
+      <div class="hero-copy">
+        <h1 id="headline"><span>The engine</span> <span>behind your blog.</span></h1>
+        <p class="lead">Open-source blog infrastructure. Write in PocketPress, publish on your frontend, and run it all on your own server.</p>
+        <div class="hero-actions">
+          <button class="command" id="copy-command" type="button" aria-label="Copy the command to start an installed PocketPress binary"><i aria-hidden="true">$</i><code>./pocketpress serve</code><span class="copy-icon" aria-hidden="true"></span></button>
+          <a class="action-row" href="#product">Explore the editor <span aria-hidden="true">↗</span></a>
+        </div>
+        <span class="sr" id="copy-status" role="status"></span>
+      </div>
+      <div class="stage" data-scene="editor">
+        <div class="sdk-window" aria-hidden="true">
+          <div class="sdk-path"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-folder"></use></svg> app / blog / page.tsx</div>
+          <pre><code><em>import</em> { createPocketPressClient }
+  from '@pocketpress/sdk'
+
+<em>const</em> blog = createPocketPressClient({
+  baseUrl: process.env.BLOG_URL!
+})
+
+<em>const</em> { data: posts } = await blog.posts.list()</code></pre>
+          <div class="sdk-tail">Next.js &nbsp; / &nbsp; TypeScript SDK</div>
+        </div>
+        <div class="product-window">
+        <div class="preview-toolbar">
+          <div class="scene-controls" role="group" aria-label="Preview the same post">
+            <button type="button" data-scene-choice="editor" aria-pressed="true" aria-controls="editor-scene">Post editor</button>
+            <button type="button" data-scene-choice="published" aria-pressed="false" aria-controls="reader-scene">Blog preview</button>
+          </div>
+          <div class="preview-tools">
+            <button type="button" data-expand="hero" aria-label="Expand selected preview">Expand</button>
+            <button type="button" id="playback" aria-label="Pause scene animation"><span aria-hidden="true">Ⅱ</span></button>
+          </div>
+        </div>
+        <div class="composition">
+          <div class="editor-window" id="editor-scene">
+            <img src="assets/editor.webp" alt="PocketPress post editor with the draft A better way to ship product updates and its publishing controls" width="1440" height="920" fetchpriority="high">
+          </div>
+          <article class="publication" id="reader-scene" aria-label="Example blog rendering of the draft" inert>
+            <div class="publication-nav"><b><span class="journal-mark" aria-hidden="true">F</span> Fieldnotes</b><span>Product journal</span></div>
+            <div class="publication-body">
+              <h2>A better way to ship product updates</h2>
+              <div class="byline"><span aria-hidden="true">PD</span> PocketPress Demo</div>
+              <p>A good product update makes it easy to understand what changed and why it matters. Here is how our team takes a release from a working draft to a published story.</p>
+              <h3>From a draft to a published story</h3>
+              <p>Start with a short summary, then share a preview with your teammates. Use their feedback to clarify the details before scheduling your update.</p>
+            </div>
+          </article>
+        </div>
+        </div>
+      </div>
+    </section>
+    <section class="stack frame" aria-label="Frontend integrations"><p>Bring your own frontend.</p>
+      <div class="frameworks">
+        <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.6/docs/integration.md#nextjs-app-router">Next<small>.js</small></a>
+        <a class="astro" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.6/docs/integration.md#astro">astro</a>
+        <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.6/docs/integration.md#sveltekit">SvelteKit</a>
+        <a class="rest" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.6/api/openapi.yaml">{ } REST</a>
+      </div>
+    </section>
+  </div>
+  <section class="product frame" id="product">
+    <div class="workspace-intro beam-surface">
+    <div class="section-title"><p class="eyebrow">The workspace</p><h2>From first draft<br><span>to published post.</span></h2></div>
+    <div class="workspace-collage" aria-label="PocketPress dashboard, media library, and publishing calendar">
+      <div class="collage-card media-card"><img src="assets/media.webp" loading="lazy" alt="Blog media library with image folders"></div>
+      <div class="collage-card calendar-card"><img src="assets/calendar.webp" loading="lazy" alt="Publishing calendar with scheduled posts"></div>
+      <div class="collage-card dashboard-card"><img src="assets/dashboard.webp" loading="lazy" alt="Dashboard with recent posts and drafts"></div>
+    </div>
+    </div>
+    <div class="tour" data-tour>
+      <div class="tour-sticky">
+        <div class="choices" role="group" aria-label="Explore the workspace">
+          <button type="button" data-view="editor" aria-pressed="true" aria-controls="tour-image">Write.</button>
+          <button type="button" data-view="calendar" aria-pressed="false" aria-controls="tour-image">Schedule.</button>
+          <button type="button" data-view="agents" aria-pressed="false" aria-controls="tour-image">Collaborate.</button>
+          <p id="tour-description" aria-live="polite">Write in rich text, share a draft preview, and choose when your story goes live.</p>
+        </div>
+        <div class="tour-screen"><div class="screen-caption"><span class="traffic" aria-hidden="true"></span><span id="view-title">Post editor</span><button type="button" data-expand="tour">Expand</button></div><img id="tour-image" src="assets/editor.webp" alt="PocketPress post editor showing a draft and publishing controls" width="1440" height="920" loading="lazy"></div>
+      </div>
+    </div>
+  </section>
+  <section class="catalogue frame" id="features" aria-labelledby="features-title">
+    <div class="catalogue-heading"><p class="eyebrow">Features</p><h2 id="features-title">Inside PocketPress.</h2></div>
+    <div class="feature-grid">
+      <section class="feature-family" aria-labelledby="family-calendar">
+        <div class="family-visual beam-surface" aria-hidden="true"><div class="family-window"><div class="screen-caption">Publishing calendar</div><img loading="lazy" src="assets/calendar.webp" alt=""></div></div>
+        <h3 id="family-calendar">Publishing</h3>
+        <article id="feature-writing"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-journal-page"></use></svg><h4>Posts &amp; pages</h4><p>Write rich-text posts and standalone pages. Organize stories with categories, tags and featured images. Reuse templates and custom fields, and link translations.</p></article>
+        <article id="feature-workflow"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-calendar"></use></svg><h4>Editorial workflow</h4><p>Share signed draft previews, request a review and schedule publication on the calendar. Edit a live story in a separate draft, run pre-publish checks or restore a revision.</p></article>
+        <article id="feature-media"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-media-image"></use></svg><h4>Media library</h4><p>Organize uploads in folders, add alt text and crop or resize images in the editor. Serve responsive image variants from local or S3-compatible storage.</p></article>
+      </section>
+      <section class="feature-family" aria-labelledby="family-forms">
+        <div class="family-visual beam-surface" aria-hidden="true"><div class="family-window"><div class="screen-caption">Forms workspace</div><img loading="lazy" src="assets/forms.webp" alt=""></div></div>
+        <h3 id="family-forms">Workspace</h3>
+        <article id="feature-forms"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-input-field"></use></svg><h4>Forms &amp; submissions</h4><p>Build multi-step forms with required fields and optional CAPTCHA. Embed a form in a story or share its hosted page, then read responses in the inbox.</p></article>
+        <article id="feature-discovery"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-rss-feed"></use></svg><h4>Discovery &amp; migration</h4><p>Set SEO titles, canonical URLs and social images. Publish feeds and a sitemap, resolve old slugs, and import drafts from WordPress, Ghost or Markdown.</p></article>
+        <article id="feature-team"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-group"></use></svg><h4>Workspace &amp; team</h4><p>Invite owners and editors, manage author profiles, and customize the admin logo, theme and display density.</p></article>
+      </section>
+      <section class="feature-family" aria-labelledby="family-agents">
+        <div class="family-visual beam-surface" aria-hidden="true"><div class="family-window"><div class="screen-caption">Agent credentials</div><img loading="lazy" src="assets/agents.webp" alt=""></div></div>
+        <h3 id="family-agents">Platform</h3>
+        <article id="feature-api"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code-brackets"></use></svg><h4>API &amp; webhooks</h4><p>Fetch and search published content with REST or the TypeScript SDK. Scope API keys, filter signed webhook events and retry failed deliveries.</p></article>
+        <article id="feature-agents"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg><h4>Agents &amp; MCP</h4><p>Connect tools through the Agent API or MCP server. Grant revocable credentials for drafts and media, and control who can schedule or publish.</p></article>
+        <article id="feature-hosting"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-server"></use></svg><h4>Hosting &amp; backups</h4><p>Run the Go binary or Docker with SQLite, PostgreSQL or MySQL. Schedule SQLite backups, download a snapshot and restore it from the command line.</p></article>
+      </section>
+    </div>
+  </section>
+  <section class="details frame integrations beam-surface" id="developers">
+    <div><p class="eyebrow">For developers</p><h2>Your blog,<br><span>in your own stack.</span></h2>
+      <p class="integration-copy">Fetch published posts through REST or the TypeScript SDK. Choose your frontend to open its integration guide.</p>
+    </div>
+    <div class="routes" data-framework="next">
+      <div class="wiring">
+        <span class="origin"><img src="assets/pocketpress.svg" width="46" height="46" alt="PocketPress"></span>
+        <svg viewBox="0 0 200 160" preserveAspectRatio="none" aria-hidden="true">
+          <g class="wires"><path d="M0 80 C95 80 100 25 200 25"/><path d="M0 80 H200"/><path d="M0 80 C95 80 100 135 200 135"/></g>
+          <g class="pulses"><path data-wire="next" pathLength="100" d="M0 80 C95 80 100 25 200 25"/><path data-wire="astro" pathLength="100" d="M0 80 H200"/><path data-wire="svelte" pathLength="100" d="M0 80 C95 80 100 135 200 135"/></g>
+        </svg>
+        <div class="framework-picker" role="group" aria-label="Select your frontend">
+          <button type="button" data-framework="next" aria-pressed="true">Next.js</button>
+          <button type="button" data-framework="astro" aria-pressed="false">Astro</button>
+          <button type="button" data-framework="svelte" aria-pressed="false">SvelteKit</button>
+        </div>
+      </div>
+      <a class="framework-guide" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.6/docs/integration.md#nextjs-app-router">Read the Next.js guide</a>
+    </div>
+  </section>
+  <section class="details frame setup beam-surface" id="install">
+    <div class="setup-copy"><p class="eyebrow">Get started</p><h2>Host your blog<br><span>on your server.</span></h2>
+      <p>Start with SQLite and local uploads. Follow the installation guide to set up your domain on Debian or Ubuntu.</p>
+      <a class="primary" href="https://github.com/312-Technologies/pocketpress#install-pocketpress"><span class="roll"><span>Installation guide</span><span aria-hidden="true">Installation guide</span></span></a>
+    </div>
+    <div class="setup-console">
+      <div class="terminal"><div class="screen-caption"><span class="traffic"></span> From a PocketPress checkout</div>
+      <pre><span>$ make build</span><span>$ ./pocketpress serve</span></pre></div>
+    </div>
+  </section>
+  <aside class="origins frame beam-surface" aria-label="Project inspirations"><img src="assets/pocketpress.svg" width="46" height="46" alt=""><p>Inspired by the simplicity of <a href="https://pocketbase.io/">PocketBase</a> and the publishing experience of <a href="https://wordpress.org/">WordPress</a>.</p></aside>
+</main>
+<dialog id="preview-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-bar"><strong id="dialog-title">Preview</strong><form method="dialog"><button autofocus>Close</button></form></div>
+  <div class="preview-detail"></div>
+</dialog>
+<footer class="frame"><a class="brand" href="#top"><img src="assets/pocketpress.svg" alt="" width="29" height="29">PocketPress</a><a href="https://github.com/312-Technologies">312 Technologies</a><a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.6/LICENSE">MIT License</a></footer>
+</body>
+</html>
