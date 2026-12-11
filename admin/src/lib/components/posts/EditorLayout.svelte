@@ -4,11 +4,12 @@
 	import EditorPanel from './EditorPanel.svelte';
 	import { panelTitle, defaultPanelLayout, movePanel, restorePanelLayout, type PanelColumn, type PanelId } from './editor-layout';
 
-	let { userId, invalid, content, publish, publishActions, panel, editingLocked, kind = 'post' }: {
+	let { userId, invalid, content, languageSelector, publish, publishActions, panel, editingLocked, kind = 'post' }: {
 		userId: string;
 		kind?: PostKind;
 		invalid: Partial<Record<PanelId, boolean>>;
 		content: Snippet;
+		languageSelector?: Snippet;
 		publish: Snippet;
 		publishActions?: Snippet;
 		panel: Snippet<[PanelId]>;
@@ -169,6 +170,7 @@
 		{@render columnPanels('main')}
 	</div>
 	<aside aria-label={kind === "page" ? "Page options" : "Post options"} class="min-w-0 space-y-3 compact:space-y-2">
+		{@render languageSelector?.()}
 		<section aria-labelledby={publishHeadingId} class="rounded-lg border border-stone-200 bg-card">
 			<header class="flex min-h-11 items-center justify-between gap-2 rounded-t-lg border-b border-stone-100 bg-stone-50/60 px-3.5 py-1.5 compact:min-h-9 compact:px-2.5 compact:py-1">
 				<h2 id={publishHeadingId} class="text-[13px] font-semibold tracking-tight text-stone-900">Publish</h2>

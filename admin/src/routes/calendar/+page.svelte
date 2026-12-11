@@ -167,10 +167,10 @@
 
 <header class="mb-6 pt-2">
 	<div class="flex flex-wrap items-center gap-3">
-		<h1 class="text-[32px] font-medium leading-9 text-stone-900">Calendar</h1>
+		<h1 class="text-[32px] font-medium leading-9 text-foreground">Calendar</h1>
 		<Button href="/posts/new" size="sm">New post</Button>
 	</div>
-	<p class="mt-2 text-[13px] text-stone-500">
+	<p class="mt-2 text-[13px] text-muted-foreground">
 		Upcoming schedules and published dates in one place.
 	</p>
 </header>
@@ -179,10 +179,10 @@
 	<Button variant="outline" size="sm" onclick={() => go(-1)} aria-label="Previous month">
 		Previous
 	</Button>
-	<h2 class="min-w-[10rem] text-center text-base font-medium text-stone-900">{title}</h2>
+	<h2 class="min-w-[10rem] text-center text-base font-medium text-foreground">{title}</h2>
 	<Button variant="outline" size="sm" onclick={() => go(1)} aria-label="Next month">Next</Button>
 	<Button variant="ghost" size="sm" onclick={goToday}>Today</Button>
-	<div class="ml-auto flex items-center gap-3 text-[12px] text-stone-500">
+	<div class="ml-auto flex items-center gap-3 text-[12px] text-muted-foreground">
 		<span class="inline-flex items-center gap-1.5">
 			<span class="inline-block h-2.5 w-2.5 rounded-sm bg-amber-400"></span>
 			Scheduled
@@ -199,12 +199,12 @@
 {/if}
 
 <div
-	class="overflow-hidden rounded-md border border-stone-200 bg-white"
+	class="overflow-hidden rounded-md border border-border bg-card"
 	aria-label="Scheduling calendar"
 >
-	<div class="grid grid-cols-7 border-b border-stone-200 bg-stone-50">
+	<div class="grid grid-cols-7 border-b border-border bg-muted">
 		{#each WEEKDAY_LABELS as label}
-			<div class="px-2 py-2 text-center text-[11px] font-medium uppercase tracking-wide text-stone-500">
+			<div class="px-2 py-2 text-center text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
 				{label}
 			</div>
 		{/each}
@@ -213,17 +213,17 @@
 		{#each days as day}
 			<div
 				class={cn(
-					'min-h-[6.5rem] border-b border-r border-stone-100 p-1.5 last:border-r-0',
-					!day.inMonth && 'bg-stone-50/60',
-					day.isToday && 'bg-amber-50/40'
+					'min-h-[6.5rem] border-b border-r border-border p-1.5 last:border-r-0',
+					day.inMonth ? 'bg-card' : 'bg-muted',
+					day.isToday && 'bg-accent'
 				)}
 				data-date={day.date}
 			>
 				<span
 					class={cn(
 						'mb-1 inline-flex h-6 w-6 items-center justify-center rounded-full text-[12px]',
-						day.inMonth ? 'text-stone-700' : 'text-stone-400',
-						day.isToday && 'bg-stone-900 font-medium text-white'
+						day.inMonth ? 'text-card-foreground' : 'text-muted-foreground',
+						day.isToday && 'bg-primary font-medium text-primary-foreground'
 					)}
 				>
 					{day.day}
@@ -254,18 +254,18 @@
 {#if loadState === 'pending'}
 	<p class="mt-3 text-sm text-stone-400">Loading…</p>
 {:else if loadState === 'success' && entries.length === 0}
-	<p class="mt-3 text-sm text-stone-500">No scheduled or published posts in this month.</p>
+	<p class="mt-3 text-sm text-muted-foreground">No scheduled or published posts in this month.</p>
 {/if}
 
 {#if selected}
 	<aside
-		class="mt-6 rounded-md border border-stone-200 bg-white p-4"
+		class="mt-6 rounded-md border border-border bg-card p-4"
 		aria-label="Selected post"
 	>
 		<div class="flex flex-wrap items-start justify-between gap-3">
 			<div>
 				<div class="flex flex-wrap items-center gap-2">
-					<h3 class="text-base font-medium text-stone-900">{selected.title || '(untitled)'}</h3>
+					<h3 class="text-base font-medium text-foreground">{selected.title || '(untitled)'}</h3>
 					<Badge
 						variant="outline"
 						class={cn('capitalize', POST_STATUS_BADGE_CLASSES[selected.status])}
@@ -273,7 +273,7 @@
 						{selected.status}
 					</Badge>
 				</div>
-				<p class="mt-1 text-[13px] text-stone-500">
+				<p class="mt-1 text-[13px] text-muted-foreground">
 					{formatTime(selected.at)}
 					· {selected.author.name}
 					{#if selected.locale}

@@ -930,12 +930,12 @@
 				excerpt: !!fieldErrors.excerpt
 			}}
 		>
-			{#snippet content()}
+			{#snippet languageSelector()}
 				{#if languages?.multilingual_enabled}
 					<section aria-label="Translations" class="space-y-3 rounded-lg border border-stone-200 bg-card p-3">
 						<div class="flex flex-wrap items-center gap-3 text-sm">
 							<label for="post-locale" class="font-medium">Language</label>
-							<select id="post-locale" class="rounded-md border bg-background px-2 py-1" value={currentLanguage}
+							<select id="post-locale" class="ml-auto min-w-0 max-w-full rounded-md border border-control-border bg-control px-2 py-1 text-foreground" value={currentLanguage}
 								disabled={creatingTranslation || saving || statusBusy}
 								onchange={e => { const code = e.currentTarget.value; e.currentTarget.value = currentLanguage; void switchLanguage(code); }}>
 								{#each [...new Set([currentLanguage, ...languageOptions, ...siblings.map(s => s.locale)])] as code}
@@ -948,6 +948,9 @@
 						{#if translationError || fieldErrors.locale}<p role="alert" class="text-sm text-destructive">{translationError || fieldErrors.locale}</p>{/if}
 					</section>
 				{/if}
+			{/snippet}
+
+			{#snippet content()}
 				{#if restoreCandidate}
 					<div
 						class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-teal-200 bg-teal-50 px-4 py-3"
