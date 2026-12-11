@@ -54,7 +54,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible {
 input {width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#0b0b0b}
 #install-secure a {text-decoration:underline}
 .bulgur {display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:9px 16px;margin-top:14px;padding:20px clamp(20px,3vw,30px);border:1px solid #83713e66;border-radius:10px;background:linear-gradient(115deg,#211f15,#10100e)}
-.sponsor-label {grid-column:1/-1;justify-self:end;color:#b8b4a7;font-size:.5625rem;line-height:1.35;letter-spacing:.025em}
+.sponsor-label {grid-column:1/-1;justify-self:end;color:#b8b4a7;font-size:.53125rem;line-height:1.35;letter-spacing:.025em}
 .sponsor-brand {display:inline-flex;align-items:center;gap:6px}
 .sponsor-brand img {display:block}
 .sponsor-copy {grid-column:1/-1;color:#c7c4b8;font-size:.89rem}
