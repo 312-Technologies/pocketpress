@@ -149,7 +149,7 @@ func (s *Service) applyPublishedLanguage(ctx context.Context, row *store.Post) e
 	if row.TranslationGroup == "" {
 		return nil
 	}
-	base, err := store.DefaultTranslation(ctx, s.db, *row, true)
+	base, err := store.TranslationSource(ctx, s.db, *row, true)
 	if errors.Is(err, store.ErrNotFound) {
 		if row.Title == "" {
 			row.Title = row.Slug

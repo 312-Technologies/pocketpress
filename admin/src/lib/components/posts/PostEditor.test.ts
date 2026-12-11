@@ -412,11 +412,11 @@ describe('PostEditor — existing post (draft)', () => {
 	});
 
 	it('shows the default entry as hints without writing it into the translation', async () => {
-		const sibling = { id: 'original', locale: 'en', slug: 'original', status: 'published' };
+		const sibling = { id: 'original', locale: 'tr', slug: 'original', status: 'published' };
 		vi.stubGlobal('fetch', routedFetch(withReferenceRoutes({
 			'GET /api/admin/v1/settings': () => jsonResponse(200, true, { settings: { multilingual_enabled: true, available_locales: ['en','tr'], locale: 'en' } }),
-			'GET /api/admin/v1/posts/post-1': () => jsonResponse(200, true, { post: { ...EXISTING_POST, locale: 'tr', title: '', excerpt: '', content_json:'{}', content_html:'', translations:[sibling] } }),
-			'GET /api/admin/v1/posts/original': () => jsonResponse(200, true, { post: {...EXISTING_POST, id:'original', locale:'en', title:'Original title', content_html:'<p>Original body</p>'} })
+			'GET /api/admin/v1/posts/post-1': () => jsonResponse(200, true, { post: { ...EXISTING_POST, locale: 'en', title: '', excerpt: '', content_json:'{}', content_html:'', translation_group:'original', translations:[sibling] } }),
+			'GET /api/admin/v1/posts/original': () => jsonResponse(200, true, { post: {...EXISTING_POST, id:'original', locale:'tr', title:'Original title', content_html:'<p>Original body</p>'} })
 		})));
 		render(PostEditor,{props:{postId:'post-1'}});
 		const title = await screen.findByRole('textbox', {name:/^Title$/});

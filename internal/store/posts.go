@@ -771,12 +771,17 @@ func TranslationLocaleTaken(ctx context.Context, db DBTX, group, locale, exclude
 	return exists, nil
 }
 
-// DefaultTranslation returns the saved default-language sibling of this entry.
-func DefaultTranslation(ctx context.Context, db DBTX, p Post, publishedOnly bool) (Post, error) {
+// New groups use the original entry's ID. In older groups with independent
+// keys, the oldest UUIDv7 identifies the first entry. Resolve the source
+// before checking publication status so another translation cannot replace it.
+const translationSourceOrder = " ORDER BY CASE WHEN original.id = original.translation_group THEN 0 ELSE 1 END, original.id LIMIT 1"
+
+// TranslationSource returns the original sibling, never the entry itself.
+func TranslationSource(ctx context.Context, db DBTX, p Post, publishedOnly bool) (Post, error) {
 	if p.TranslationGroup == "" {
 		return Post{}, ErrNotFound
 	}
-	query := "SELECT " + postColumns + " FROM posts WHERE translation_group = ? AND kind = ? AND id <> ? AND locale = (SELECT locale FROM settings WHERE id = 1)"
+	query := "SELECT " + postColumns + " FROM posts WHERE id = (SELECT original.id FROM posts original WHERE original.translation_group = ? AND original.kind = ?" + translationSourceOrder + ") AND id <> ?"
 	args := []any{p.TranslationGroup, p.Kind, p.ID}
 	if publishedOnly {
 		query += " AND status = ? AND published_at IS NOT NULL AND published_at <= ?"

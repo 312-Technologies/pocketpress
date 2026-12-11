@@ -104,7 +104,14 @@
 	let creatingTranslation = $state(false);
 	const currentLanguage = $derived(formState.locale || languages?.locale || 'en');
 	const languageOptions = $derived(languages?.available_locales ?? []);
-	const sourceID = $derived(siblings.find(s => s.locale === languages?.locale)?.id);
+	let groupID = $state<string | null>(null);
+	// Historical groups may use a standalone key rather than the original UUID.
+	const sourceID = $derived.by(() => {
+		if (!postId || !siblings.length) return undefined;
+		const ids = [postId, ...siblings.map(s => s.id)];
+		const origin = groupID && ids.includes(groupID) ? groupID : ids.sort()[0];
+		return origin === postId ? undefined : origin;
+	});
 	$effect(() => {
 		const id = sourceID;
 		let current = true;
@@ -112,7 +119,7 @@
 		if (id) getPost(id).then(({ post }) => {
 			if (current) source = post;
 		}).catch(() => {
-			if (current) translationError = 'Unable to load the default language. Reload to try again.';
+			if (current) translationError = 'Unable to load the original entry. Reload to try again.';
 		});
 		return () => { current = false; };
 	});
@@ -160,10 +167,10 @@
 				await goto(basePath + '/' + sibling.id);
 				return;
 			}
-			const defaultEntry = currentLanguage === languages?.locale ? originId : sourceID;
+			const originalEntry = sourceID || originId;
 			const { post } = await createPost({
-				kind, title: defaultEntry ? '' : formState.title, locale: code,
-				translate_of: defaultEntry || originId,
+				kind, title: '', locale: code,
+				translate_of: originalEntry,
 				author: formState.authorId || undefined, categories: formState.categoryIds,
 				tags: formState.tagIds, featured: formState.featured, seo_noindex: formState.noIndex
 			});
@@ -690,6 +697,7 @@
 			const { post } = await getPost(id);
 			if (postId !== id) return;
 			if ((post.kind ?? 'post') !== kind) throw new Error(`${contentLabel} not found.`);
+			groupID = post.translation_group ?? null;
 			siblings = post.translations ?? [];
 			const draft = post.status === 'published' ? await getWorkingDraft(id) : null;
 			if (postId !== id) return;
@@ -714,7 +722,7 @@
 
 	$effect(() => {
 		const currentPostId = postId;
-		siblings = []; translationError = '';
+		groupID = null; siblings = []; translationError = '';
 		const defaultAuthorId = auth.user?.id ?? '';
 		schedulePanelOpen = false;
 		scheduleFieldError = '';

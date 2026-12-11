@@ -385,7 +385,7 @@ func (s *Service) ListPosts(ctx context.Context, q PostListQuery) (PostListResul
 	posts := make([]Post, 0, len(rows))
 	for _, row := range rows {
 		if row.Title == "" && row.TranslationGroup != "" {
-			source, err := store.DefaultTranslation(ctx, s.db, row, false)
+			source, err := store.TranslationSource(ctx, s.db, row, false)
 			if err == nil {
 				row.Title = source.Title
 			} else if errors.Is(err, store.ErrNotFound) {
@@ -447,12 +447,12 @@ func (s *Service) CreatePost(ctx context.Context, in PostCreateInput) (Post, err
 		if err != nil && !errors.Is(err, store.ErrNotFound) {
 			return Post{}, err
 		}
-		settings, err := store.GetSettings(ctx, s.db)
-		if err != nil {
-			return Post{}, err
+		kind := in.Kind
+		if kind == "" {
+			kind = store.PostKindPost
 		}
-		if len(in.Locale) > 40 || source.ID == "" || source.Locale != settings.Locale || (in.Kind != "" && in.Kind != source.Kind) || (in.Kind == "" && source.Kind != store.PostKindPost) {
-			fields.set("translate_of", "Choose the default-language entry as the source.")
+		if len(in.Locale) > 40 || source.ID == "" || source.Kind != kind {
+			fields.set("translate_of", "Choose an entry of the same kind as the source.")
 		} else {
 			slugSource = strings.TrimRight(source.Slug[:min(len(source.Slug), MaxSlugLen-len(Slugify(in.Locale))-1)], "-") + "-" + Slugify(in.Locale)
 		}
@@ -608,11 +608,8 @@ func (s *Service) UpdatePost(ctx context.Context, id string, in PostUpdateInput)
 		}
 		update.CustomFields = custom
 		if in.TranslateOf != nil && strings.TrimSpace(*in.TranslateOf) != "" && update.TranslationGroup == "" {
-			group, err := store.NewID()
-			if err != nil {
-				return err
-			}
-			if err := store.SetPostTranslationGroup(ctx, tx, strings.TrimSpace(*in.TranslateOf), group); err != nil {
+			group := strings.TrimSpace(*in.TranslateOf)
+			if err := store.SetPostTranslationGroup(ctx, tx, group, group); err != nil {
 				return err
 			}
 			update.TranslationGroup = group
@@ -666,7 +663,7 @@ func validatePostUpdate(ctx context.Context, db store.DBTX, existing store.Post,
 		title = strings.TrimSpace(*in.Title)
 		switch {
 		case title == "":
-			_, err := store.DefaultTranslation(ctx, db, existing, false)
+			_, err := store.TranslationSource(ctx, db, existing, false)
 			if errors.Is(err, store.ErrNotFound) {
 				fields.set("title", "Title is required.")
 			} else if err != nil {

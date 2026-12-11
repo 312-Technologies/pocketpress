@@ -94,7 +94,7 @@ func entryCustomFields(ctx context.Context, db store.DBTX, row store.Post, patch
 	if row.TranslationGroup == "" {
 		return reconcileCustomFields(ctx, db, row.Kind, row.CustomFields, patch, required)
 	}
-	base, err := store.DefaultTranslation(ctx, db, row, required)
+	base, err := store.TranslationSource(ctx, db, row, required)
 	if errors.Is(err, store.ErrNotFound) {
 		return reconcileCustomFields(ctx, db, row.Kind, row.CustomFields, patch, required)
 	}

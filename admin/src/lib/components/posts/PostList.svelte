@@ -15,6 +15,8 @@
 		duplicatePost,
 		listCategories,
 		listPosts,
+		getSettings,
+		type Settings,
 		listTemplates,
 		type Category,
 		type PostKind,
@@ -65,6 +67,21 @@
 	let debouncedSearch = $state('');
 	let statusFilter = $state<'all' | PostStatus>('all');
 	let categoryFilter = $state('');
+	let localeFilter = $state('');
+	let languageSettings = $state<Settings | null>(null);
+	function languageName(code: string) {
+		const label = languageSettings?.locale_profiles?.[code]?.label;
+		if (label) return label;
+		try { return new Intl.DisplayNames([code], { type: 'language' }).of(code) || code; }
+		catch { return code; }
+	}
+	$effect(() => {
+		let active = true;
+		getSettings().then(({settings}) => {
+			if (active) languageSettings = settings;
+		}).catch(() => { /* Posts can still be browsed if settings are unavailable. */ });
+		return () => { active = false; };
+	});
 	let page = $state(1);
 	let sortKey = $state<SortKey>('updated_at');
 	let sortDesc = $state(true);
@@ -173,6 +190,7 @@
 				per_page: PER_PAGE,
 				status: statusFilter === 'all' ? undefined : statusFilter,
 				category: categoryFilter || undefined,
+				locale: localeFilter || undefined,
 				search: debouncedSearch || undefined,
 				sort: `${sortDesc ? '-' : ''}${sortKey}`
 			});
@@ -205,6 +223,7 @@
 		void debouncedSearch;
 		void statusFilter;
 		void categoryFilter;
+		void localeFilter;
 		void sortKey;
 		void sortDesc;
 		void page;
@@ -544,6 +563,16 @@
 				class="h-[var(--control-height-sm)] w-full rounded-md border border-control-border bg-[var(--theme-input-bg)] pr-2 pl-8 text-[13px] text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-control-border-hover focus-visible:border-primary"
 			/>
 		</div>
+		{#if languageSettings?.multilingual_enabled}
+			<label for="locale-filter" class="sr-only">Language</label>
+			<select id="locale-filter" class="h-[var(--control-height-sm)] max-w-full cursor-pointer rounded-md border border-control-border bg-control px-2 text-xs font-medium text-foreground outline-none hover:bg-control-hover focus-visible:border-primary"
+				value={localeFilter} onchange={event => { localeFilter = event.currentTarget.value; page = 1; }}>
+				<option value="">All languages</option>
+				{#each languageSettings.available_locales ?? [languageSettings.locale] as code}
+					<option value={code}>{languageName(code)}</option>
+				{/each}
+			</select>
+		{/if}
 		{#if !isPage}
 			<label for="category-filter" class="sr-only">Category</label>
 			<select
@@ -645,6 +674,9 @@
 								<a href={`${basePath}/${post.id}`} class="font-medium text-stone-900 underline-offset-2 hover:underline focus-visible:underline"
 									>{post.title}</a
 								>
+								{#if languageSettings?.multilingual_enabled && post.locale}
+									<span title={languageName(post.locale)} class="ml-1.5 whitespace-nowrap rounded border border-control-border px-1.5 py-0.5 align-middle text-[10px] uppercase tracking-wide text-muted-foreground">{post.locale}</span>
+								{/if}
 								{#if post.excerpt}
 									<p class="mt-0.5 truncate text-xs leading-4 text-stone-500">{post.excerpt}</p>
 								{/if}

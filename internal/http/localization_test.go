@@ -164,9 +164,9 @@ func TestTranslationFieldInheritance(t *testing.T) {
 		t.Fatal(profile)
 	}
 	for _, kind := range []string{"post", "page"} {
-		source := env.createPost(t, map[string]any{"kind": kind, "title": "Source " + kind, "slug": "source-" + kind, "excerpt": "One", "content_html": "<p>First body</p>", "metadata": map[string]any{"shared": "one", "extra": "original"}})
-		tr := env.createPost(t, map[string]any{"kind": kind, "title": "", "locale": "tr", "translate_of": source["id"], "metadata": map[string]any{"extra": "yerel"}})
-		if tr["title"] != "" || tr["content_html"] != "" || tr["slug"] != "source-"+kind+"-tr" {
+		source := env.createPost(t, map[string]any{"kind": kind, "locale": "tr", "title": "Source " + kind, "slug": "source-" + kind, "excerpt": "One", "content_html": "<p>First body</p>", "metadata": map[string]any{"shared": "one", "extra": "original"}})
+		tr := env.createPost(t, map[string]any{"kind": kind, "title": "", "locale": "en", "translate_of": source["id"], "metadata": map[string]any{"extra": "yerel"}})
+		if tr["title"] != "" || tr["content_html"] != "" || tr["slug"] != "source-"+kind+"-en" {
 			t.Fatal(tr)
 		}
 		env.publishPost(t, tr["id"].(string), time.Now().UTC().Add(-time.Hour))
@@ -203,7 +203,7 @@ func TestTranslationFieldInheritance(t *testing.T) {
 			t.Fatal(got)
 		}
 		patch(tr["id"].(string), map[string]any{"title": "", "excerpt": ""})
-		_, page := readJSON(t, env.do(t, http.MethodGet, "/api/v1/"+kind+"s?locale=tr&view=summary", nil))
+		_, page := readJSON(t, env.do(t, http.MethodGet, "/api/v1/"+kind+"s?locale=en&view=summary", nil))
 		card := page["data"].([]any)[0].(map[string]any)
 		if card["title"] != source["title"] || card["excerpt"] != "Two" {
 			t.Fatal(card)

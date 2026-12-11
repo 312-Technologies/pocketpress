@@ -55,6 +55,7 @@ function defaultPostsResponse() {
 /** Routes every fetch call by method + path prefix (query strings vary and
  * are inspected separately via fetchMock.mock.calls). */
 function routedFetch(overrides: {
+	settings?: () => ReturnType<typeof jsonResponse>;
 	posts?: () => ReturnType<typeof jsonResponse>;
 	duplicate?: () => ReturnType<typeof jsonResponse>;
 	delete?: () => ReturnType<typeof jsonResponse>;
@@ -67,6 +68,7 @@ function routedFetch(overrides: {
 		const url = typeof input === 'string' ? input : input.toString();
 		const method = (init?.method ?? 'GET').toUpperCase();
 
+		if (url === '/api/admin/v1/settings') return overrides.settings?.() ?? jsonResponse(200,true,{settings:{multilingual_enabled:false}});
 		if (url === '/api/admin/v1/templates') {
 			if (method === 'POST' && overrides.saveTemplate) return overrides.saveTemplate();
 			if (method === 'GET' && overrides.templates) return overrides.templates();
@@ -202,6 +204,26 @@ describe('Posts list', () => {
 			);
 			expect(calledWithStatus).toBe(true);
 		});
+	});
+
+	it('combines the language and status filters and clears the language independently', async () => {
+		const fetchMock = routedFetch({settings: () => jsonResponse(200,true,{ settings:{
+			multilingual_enabled:true, available_locales:['en','tr'], locale:'en'
+		}})});
+		vi.stubGlobal('fetch',fetchMock);
+		render(Page);
+		const language = await screen.findByRole('combobox',{name:'Language'});
+		await fireEvent.click(screen.getByRole('button',{name:'Drafts'}));
+		await fireEvent.change(language,{target:{value:'tr'}});
+		const lastQuery = () => {
+			const call = fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/admin/v1/posts?')).at(-1);
+			return new URL(String(call?.[0]), 'http://localhost').searchParams;
+		};
+		await waitFor(() => expect(lastQuery().get('locale')).toBe('tr'));
+		expect(lastQuery().get('status')).toBe('draft');
+		await fireEvent.change(language,{target:{value:''}});
+		await waitFor(() => expect(lastQuery().has('locale')).toBe(false));
+		expect(lastQuery().get('status')).toBe('draft');
 	});
 
 	it('requests category=<id> when the category filter changes', async () => {
