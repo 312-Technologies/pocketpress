@@ -208,18 +208,22 @@ describe('Posts list', () => {
 
 	it('combines the language and status filters and clears the language independently', async () => {
 		const fetchMock = routedFetch({settings: () => jsonResponse(200,true,{ settings:{
-			multilingual_enabled:true, available_locales:['en','tr'], locale:'en'
+			multilingual_enabled:true, available_locales:['en','tr'], locale:'tr'
 		}})});
 		vi.stubGlobal('fetch',fetchMock);
 		render(Page);
 		const language = await screen.findByRole('combobox',{name:'Language'});
+		expect(language).toHaveValue('tr');
+		const initial = fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/admin/v1/posts?'));
+		expect(initial.length).toBeGreaterThan(0);
+		expect(initial.every(([url]) => new URL(String(url),'http://localhost').searchParams.get('locale') === 'tr')).toBe(true);
 		await fireEvent.click(screen.getByRole('button',{name:'Drafts'}));
-		await fireEvent.change(language,{target:{value:'tr'}});
+		await fireEvent.change(language,{target:{value:'en'}});
 		const lastQuery = () => {
 			const call = fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/admin/v1/posts?')).at(-1);
 			return new URL(String(call?.[0]), 'http://localhost').searchParams;
 		};
-		await waitFor(() => expect(lastQuery().get('locale')).toBe('tr'));
+		await waitFor(() => expect(lastQuery().get('locale')).toBe('en'));
 		expect(lastQuery().get('status')).toBe('draft');
 		await fireEvent.change(language,{target:{value:''}});
 		await waitFor(() => expect(lastQuery().has('locale')).toBe(false));

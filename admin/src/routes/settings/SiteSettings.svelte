@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { languageName } from '$lib/language-name';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
@@ -272,8 +273,18 @@
 						</SettingsRow>
 					</SettingsSection>
 					<SettingsSection title="Regional settings">
-						<SettingsRow label="Locale" control="settings-locale">
-							<Input id="settings-locale" placeholder="en" bind:value={locale} aria-invalid={!!fieldErrors.locale} />
+						<SettingsRow label="Default language" control="settings-locale" hintId="default-language-help"
+							hint="Used for new entries and the initial language filter in Posts and Pages.">
+							{#if multilingual}
+								<select id="settings-locale" bind:value={locale} aria-invalid={!!fieldErrors.locale}
+									class="h-[var(--control-height-sm)] max-w-full rounded-md border border-control-border bg-control px-2 text-sm text-foreground">
+									{#each languageCodes as code (code)}
+										<option value={code}>{languageName(code, profiles[code]?.label)}</option>
+									{/each}
+								</select>
+							{:else}
+								<Input id="settings-locale" placeholder="en" bind:value={locale} aria-invalid={!!fieldErrors.locale} />
+							{/if}
 							{#if fieldErrors.locale}<p class="text-xs text-destructive">{fieldErrors.locale}</p>{/if}
 						</SettingsRow>
 						<SettingsRow label="Multilingual publishing" control="multilingual-enabled" hintId="multilingual-help"

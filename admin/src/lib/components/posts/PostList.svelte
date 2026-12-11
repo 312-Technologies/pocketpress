@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { languageName } from '$lib/language-name';
 	import { goto } from '$app/navigation';
 	import { Dialog, DropdownMenu } from 'bits-ui';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -68,18 +69,14 @@
 	let statusFilter = $state<'all' | PostStatus>('all');
 	let categoryFilter = $state('');
 	let localeFilter = $state('');
-	let languageSettings = $state<Settings | null>(null);
-	function languageName(code: string) {
-		const label = languageSettings?.locale_profiles?.[code]?.label;
-		if (label) return label;
-		try { return new Intl.DisplayNames([code], { type: 'language' }).of(code) || code; }
-		catch { return code; }
-	}
+	let languageSettings = $state<Settings | null>();
 	$effect(() => {
 		let active = true;
 		getSettings().then(({settings}) => {
-			if (active) languageSettings = settings;
-		}).catch(() => { /* Posts can still be browsed if settings are unavailable. */ });
+			if (!active) return;
+			localeFilter = settings.multilingual_enabled ? settings.locale : '';
+			languageSettings = settings;
+		}).catch(() => { if (active) languageSettings = null; });
 		return () => { active = false; };
 	});
 	let page = $state(1);
@@ -219,6 +216,7 @@
 	});
 
 	$effect(() => {
+		if (languageSettings === undefined) return;
 		// Re-fetch whenever any filter, the sort or the page changes.
 		void debouncedSearch;
 		void statusFilter;
@@ -569,7 +567,7 @@
 				value={localeFilter} onchange={event => { localeFilter = event.currentTarget.value; page = 1; }}>
 				<option value="">All languages</option>
 				{#each languageSettings.available_locales ?? [languageSettings.locale] as code}
-					<option value={code}>{languageName(code)}</option>
+					<option value={code}>{languageName(code, languageSettings.locale_profiles?.[code]?.label)}</option>
 				{/each}
 			</select>
 		{/if}
@@ -675,7 +673,7 @@
 									>{post.title}</a
 								>
 								{#if languageSettings?.multilingual_enabled && post.locale}
-									<span title={languageName(post.locale)} class="ml-1.5 whitespace-nowrap rounded border border-control-border px-1.5 py-0.5 align-middle text-[10px] uppercase tracking-wide text-muted-foreground">{post.locale}</span>
+									<span title={languageName(post.locale, languageSettings.locale_profiles?.[post.locale]?.label)} class="ml-1.5 whitespace-nowrap rounded border border-control-border px-1.5 py-0.5 align-middle text-[10px] uppercase tracking-wide text-muted-foreground">{post.locale}</span>
 								{/if}
 								{#if post.excerpt}
 									<p class="mt-0.5 truncate text-xs leading-4 text-stone-500">{post.excerpt}</p>

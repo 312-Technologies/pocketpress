@@ -115,7 +115,7 @@ describe('General settings page', () => {
 		expect((screen.getByLabelText('Site URL') as HTMLInputElement).value).toBe(
 			'https://example.com'
 		);
-		expect((screen.getByLabelText('Locale') as HTMLInputElement).value).toBe('en');
+		expect((screen.getByLabelText('Default language') as HTMLInputElement).value).toBe('en');
 		expect(screen.getByRole('button', { name: 'Timezone' })).toHaveTextContent('UTC');
 		expect(screen.queryByRole('checkbox', { name: 'Public API enabled' })).not.toBeInTheDocument();
 	});
@@ -136,11 +136,14 @@ describe('General settings page', () => {
 		await fireEvent.click(toggle);
 		await fireEvent.input(screen.getByLabelText('Available locales'), { target: { value: 'en\ntr' } });
 		expect(screen.getByText('tr · Language settings')).toBeInTheDocument();
+		const defaultLanguage = screen.getByRole('combobox', {name:'Default language'});
+		await fireEvent.change(defaultLanguage, {target:{value:'tr'}});
+		expect(defaultLanguage).toHaveValue('tr');
 		await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 		await waitFor(() => {
 			const call = fetchMock.mock.calls.find(([, init]) => init?.method === 'PATCH');
 			expect(JSON.parse(String(call?.[1]?.body))).toEqual({
-				multilingual_enabled: true, available_locales: ['en', 'tr']
+				locale: 'tr', multilingual_enabled: true, available_locales: ['tr', 'en']
 			});
 		});
 	});
