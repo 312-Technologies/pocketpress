@@ -388,9 +388,7 @@ footer.frame {border-top:0}
   .mast nav {order:2;width:100%;gap:20px}
 }
 
-.prompt-details {margin-block:14px}
-.prompt-details summary {cursor:pointer;color:var(--ink);font-size:.92rem}
-#build-prompt {margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;color:var(--muted)}
+
 
 .field-doc-link {color:var(--ink);text-decoration:underline;text-underline-offset:.18em}
 </style>
@@ -724,9 +722,8 @@ const { data: posts } = await blog.posts.list();</code></pre>
     </div>
     <div id="panel-vibe" class="audience-panel example-card" role="tabpanel" aria-labelledby="tab-vibe" tabindex="0" hidden>
       <h3>Give your AI editor a starting point.</h3>
-      <p>Copy this prompt into your AI editor to add a blog index and article pages to your existing site. Have your PocketPress URL ready.</p>
-      <details class="prompt-details"><summary>Read the full prompt</summary>
-        <div id="build-prompt">Add a blog to my existing website using PocketPress. I want to write in PocketPress and have published posts appear on my site.
+      <p>Connect your existing site to PocketPress with your AI editor.</p>
+      <template id="build-prompt">Add a blog to my existing website using PocketPress. I want to write in PocketPress and have published posts appear on my site.
 
 1. Get to know my site. Check which framework, routes, styles and components it already uses. Reuse them. If you cannot find my PocketPress URL, ask me for it. It is the address where I open PocketPress, for example https://press.example.com.
 
@@ -738,10 +735,10 @@ const { data: posts } = await blog.posts.list();</code></pre>
 
 5. Handle everyday cases. An empty blog should say “No posts yet.” A missing article should use the site&#x27;s 404 page. If PocketPress is temporarily unreachable, show a retry option. Keep the layouts readable on phones. Use real published posts and leave my content and drafts untouched.
 
-6. Check the result. Run the project’s build and relevant tests. Try opening the index, an article and a missing slug. Check pagination if there is a second page. Tell me which files changed, where to set the URL, and which local page to open. If I have no published posts yet, tell me how to publish the first one so I can verify the article layout.</div>
-      </details>
+6. Check the result. Run the project’s build and relevant tests. Try opening the index, an article and a missing slug. Check pagination if there is a second page. Tell me which files changed, where to set the URL, and which local page to open. If I have no published posts yet, tell me how to publish the first one so I can verify the article layout.</template>
       <button type="button" class="example-action" id="copy-prompt">Copy prompt</button>
       <span class="prompt-status" role="status" id="prompt-feedback"></span>
+      <a id="prompt-file" href="/docs/blog-prompt.md" hidden>Open prompt</a>
     </div>
     <div id="panel-custom" class="audience-panel example-card" role="tabpanel" aria-labelledby="tab-custom" tabindex="0" hidden>
       <h3>Bring your own layout.</h3>
@@ -1053,16 +1050,13 @@ document.getElementById('copy-prompt').addEventListener('click', async () => {
   const prompt = document.getElementById('build-prompt');
   const feedback = document.getElementById('prompt-feedback');
   try {
-    await navigator.clipboard.writeText(prompt.textContent);
+    await navigator.clipboard.writeText(prompt.content.textContent);
+    document.getElementById('prompt-file').hidden = true;
     feedback.textContent = 'Copied.';
   } catch {
     const range = document.createRange();
-    prompt.closest('details').open = true;
-    range.selectNodeContents(prompt);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    feedback.textContent = 'Prompt selected. Use your keyboard to copy.';
+    feedback.textContent = 'Clipboard unavailable.';
+    document.getElementById('prompt-file').hidden = false;
   }
 });
 

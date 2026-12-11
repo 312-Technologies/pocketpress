@@ -274,16 +274,13 @@ document.getElementById('copy-prompt').addEventListener('click', async () => {
   const prompt = document.getElementById('build-prompt');
   const feedback = document.getElementById('prompt-feedback');
   try {
-    await navigator.clipboard.writeText(prompt.textContent);
+    await navigator.clipboard.writeText(prompt.content.textContent);
+    document.getElementById('prompt-file').hidden = true;
     feedback.textContent = 'Copied.';
   } catch {
     const range = document.createRange();
-    prompt.closest('details').open = true;
-    range.selectNodeContents(prompt);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    feedback.textContent = 'Prompt selected. Use your keyboard to copy.';
+    feedback.textContent = 'Clipboard unavailable.';
+    document.getElementById('prompt-file').hidden = false;
   }
 });
 

@@ -221,12 +221,11 @@ const { data: posts } = await blog.posts.list();</code></pre>
     </div>
     <div id="panel-vibe" class="audience-panel example-card" role="tabpanel" aria-labelledby="tab-vibe" tabindex="0" hidden>
       <h3>Give your AI editor a starting point.</h3>
-      <p>Copy this prompt into your AI editor to add a blog index and article pages to your existing site. Have your PocketPress URL ready.</p>
-      <details class="prompt-details"><summary>Read the full prompt</summary>
-        <div id="build-prompt"><!-- blog integration prompt --></div>
-      </details>
+      <p>Connect your existing site to PocketPress with your AI editor.</p>
+      <template id="build-prompt"><!-- blog integration prompt --></template>
       <button type="button" class="example-action" id="copy-prompt">Copy prompt</button>
       <span class="prompt-status" role="status" id="prompt-feedback"></span>
+      <a id="prompt-file" href="/docs/blog-prompt.md" hidden>Open prompt</a>
     </div>
     <div id="panel-custom" class="audience-panel example-card" role="tabpanel" aria-labelledby="tab-custom" tabindex="0" hidden>
       <h3>Bring your own layout.</h3>
