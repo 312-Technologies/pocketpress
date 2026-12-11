@@ -42,3 +42,12 @@ func TestBlocksFromLegacyContent(t *testing.T) {
 		t.Fatal("expected empty array")
 	}
 }
+
+func TestFullTextFromNativeOnlyDocument(t *testing.T) {
+	var post content.Post
+	post.Row.ContentJSON = `{"root":{"type":"root","children":[{"type":"paragraph","children":[{"type":"text","text":"Read "},{"type":"link","children":[{"type":"text","text":"more"}]}]},{"type":"list","children":[{"type":"listitem","children":[{"type":"text","text":"First"}]},{"type":"listitem","children":[{"type":"text","text":"Last"}]}]}]}}`
+	d := detailDTO(httptest.NewRequest("GET", "/posts/text", nil), post)
+	if d.ContentText == nil || *d.ContentText != "Read more\n\nFirst\nLast" || d.Blocks != nil {
+		t.Fatalf("unexpected detail: %+v", d)
+	}
+}

@@ -11,10 +11,8 @@ export type {
   PocketPressErrorBody, PostListParams, PostListResponse, Seo, Translation,
 } from "./types.js";
 
-export interface Author {
-  id: string;
-  name: string;
-}
+export type { Author } from "./types.js";
+import type { Author, Translation } from "./types.js";
 
 export interface Term {
   id: string;
@@ -47,6 +45,12 @@ export type PublicCustomField = string | number | boolean | CoverImage | PublicC
 
 export interface Post {
   blocks?: LexicalBlock[];
+  content_text?: string;
+  kind?: "post" | "page";
+  created_at?: string;
+  locale: string;
+  translations: Translation[];
+  metadata: Record<string, unknown>;
   id: string;
   title: string;
   slug: string;

@@ -14,7 +14,8 @@ func TestStandalonePagesAreListedAndPublishedSeparately(t *testing.T) {
 	post := env.createPost(t, map[string]any{"title": "Blog entry", "slug": "blog"})
 	page := env.createPost(t, map[string]any{
 		"kind": "page", "title": "About us", "slug": "about",
-		"content_html": `<img src="/sample.png" width="320" style="display: block; margin-left: auto; margin-right: 0px; max-width: 100%; height: auto; position: fixed;">`,
+		"metadata": map[string]any{"layout": "wide"}, "seo_title": "About our team",
+		"content_html": `<p>First paragraph.</p><p>Last paragraph.</p><img src="/sample.png" width="320" style="display: block; margin-left: auto; margin-right: 0px; max-width: 100%; height: auto; position: fixed;">`,
 	})
 	if page["kind"] != "page" || page["status"] != "draft" {
 		t.Fatalf("expected page draft, got %#v", page)
@@ -50,6 +51,10 @@ func TestStandalonePagesAreListedAndPublishedSeparately(t *testing.T) {
 	request(http.MethodGet, "/api/v1/posts/about", http.StatusNotFound)
 	request(http.MethodGet, "/api/v1/pages/blog", http.StatusNotFound)
 	published := request(http.MethodGet, "/api/v1/pages/about", http.StatusOK)["data"].(map[string]any)
+	if published["content_text"] != "First paragraph.\n\nLast paragraph." || published["kind"] != "page" || published["created_at"] == nil ||
+		published["metadata"].(map[string]any)["layout"] != "wide" || published["seo"].(map[string]any)["title"] != "About our team" {
+		t.Fatalf("incomplete page detail: %v", published)
+	}
 	html := published["content_html"].(string)
 	for _, expected := range []string{`width="320"`, "display: block", "margin-left: auto", "margin-right: 0px", "max-width: 100%", "height: auto"} {
 		if !strings.Contains(html, expected) {

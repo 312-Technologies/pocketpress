@@ -57,9 +57,12 @@ type seoDTO struct {
 }
 
 // postDTO is the frozen public POST shape (development plan section 6).
-// It deliberately never carries status, content_json, content_text,
+// It deliberately never carries status, content_json,
 // scheduled_for or any other admin-only/internal field.
 type postDTO struct {
+	ContentText  *string          `json:"content_text,omitempty"`
+	Kind         string           `json:"kind,omitempty"`
+	CreatedAt    *time.Time       `json:"created_at,omitempty"`
 	Blocks       *[]publicBlock   `json:"blocks,omitempty"`
 	Locale       string           `json:"locale"`
 	Translations []translationDTO `json:"translations"`

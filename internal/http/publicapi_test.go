@@ -603,7 +603,7 @@ func TestPublicPostsListCacheControl(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 // TestPublicPostSerializerShape asserts the exact top-level JSON keys of a
-// public post (no admin-only leakage: status, content_json, content_text,
+// public post (no admin-only leakage: status, content_json,
 // scheduled_for, ...), cover_image null vs. populated, and seo nulls for
 // unset fields.
 func TestPublicPostSerializerShape(t *testing.T) {
@@ -635,7 +635,7 @@ func TestPublicPostSerializerShape(t *testing.T) {
 	wantKeys := []string{
 		"id", "title", "slug", "excerpt", "content_html", "cover_image", "author",
 		"categories", "tags", "featured", "locale", "translations", "seo", "metadata",
-		"published_at", "updated_at",
+		"published_at", "updated_at", "kind", "created_at", "content_text",
 	}
 	for _, k := range wantKeys {
 		if _, ok := data[k]; !ok {
@@ -645,7 +645,7 @@ func TestPublicPostSerializerShape(t *testing.T) {
 	if len(data) != len(wantKeys) {
 		t.Fatalf("data has %d keys, want %d (data = %v)", len(data), len(wantKeys), data)
 	}
-	for _, leaked := range []string{"status", "content_json", "content_text", "scheduled_for", "created_at"} {
+	for _, leaked := range []string{"status", "content_json", "scheduled_for", "review_note"} {
 		if _, ok := data[leaked]; ok {
 			t.Fatalf("data leaks internal field %q: %s", leaked, raw)
 		}

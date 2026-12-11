@@ -54,6 +54,7 @@ export interface Seo {
   canonical_url: string | null;
   /** Relative file URL of the Open Graph image, or null. */
   og_image_url: string | null;
+  noindex?: boolean;
 }
 
 /**
@@ -68,6 +69,10 @@ export interface Translation {
 
 export interface Post {
   blocks?: LexicalBlock[];
+  content_text?: string;
+  kind?: "post" | "page";
+  created_at?: string;
+  custom_fields?: Record<string, import("./index.js").PublicCustomField>;
   id: string;
   title: string;
   slug: string;

@@ -26,11 +26,55 @@ type publicBlock map[string]any
 
 func detailDTO(r *http.Request, p content.Post) postDTO {
 	dto := toPostDTO(p)
-	if r.URL.Query().Get("include") == "blocks" {
-		blocks := publishedBlocks(p.Row.ContentJSON, p.Row.ContentHTML)
-		dto.Blocks = &blocks
+	dto.Kind = p.Row.Kind
+	dto.CreatedAt = &p.Row.CreatedAt
+	text := p.Row.ContentText
+	if text == "" {
+		text = content.HTMLToText(p.Row.ContentHTML)
 	}
+	withBlocks := r.URL.Query().Get("include") == "blocks"
+	if withBlocks || (text == "" && p.Row.ContentJSON != "" && p.Row.ContentJSON != "{}") {
+		blocks := publishedBlocks(p.Row.ContentJSON, p.Row.ContentHTML)
+		if withBlocks {
+			dto.Blocks = &blocks
+		}
+		if text == "" {
+			var parts []string
+			for _, block := range blocks {
+				if line := strings.TrimSpace(blockText(block)); line != "" {
+					parts = append(parts, line)
+				}
+			}
+			text = strings.Join(parts, "\n\n")
+		}
+	}
+	dto.ContentText = &text
 	return dto
+}
+
+// Some API imports contain only the Lexical document, without rendered HTML.
+func blockText(block publicBlock) string {
+	switch block["type"] {
+	case "linebreak":
+		return "\n"
+	case "tab":
+		return "\t"
+	case "image":
+		alt, _ := block["altText"].(string)
+		return alt
+	}
+	if text, ok := block["text"].(string); ok {
+		return text
+	}
+	children, _ := block["children"].([]publicBlock)
+	var text strings.Builder
+	for i, child := range children {
+		if i > 0 && (block["type"] == "list" || child["type"] == "list" || child["type"] == "paragraph") {
+			text.WriteByte('\n')
+		}
+		text.WriteString(blockText(child))
+	}
+	return text.String()
 }
 
 func publishedBlocks(state, body string) []publicBlock {

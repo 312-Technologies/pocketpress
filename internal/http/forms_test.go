@@ -3,6 +3,8 @@ package http
 import (
 	"encoding/json"
 	"net/http"
+	"os"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -164,4 +166,33 @@ func TestPublicFormSubmissionCORSAndLimits(t *testing.T) {
 	// The form limiter is separate from customer login and form-definition reads.
 	roadmapJSON(t, env.doWith(t, env.srv.Client(), "GET", formPublicPath, nil), 200)
 	roadmapJSON(t, env.do(t, "POST", "/api/admin/v1/auth/login", map[string]string{"email": "owner@example.com", "password": "a-strong-password"}), 200)
+}
+
+// Publish the documented example through the designer API and read it back as a guest.
+func TestPublicFormFieldContract(t *testing.T) {
+	raw, err := os.ReadFile("../../api/examples.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Other operations have different response envelopes, so decode only this operation.
+	var entries map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &entries); err != nil {
+		t.Fatal(err)
+	}
+	const key = "get_api_v1_forms_slug"
+	var example struct {
+		Response struct{ Value struct{ Data map[string]any } }
+	}
+	if err := json.Unmarshal(entries[key], &example); err != nil {
+		t.Fatal(err)
+	}
+	def := example.Response.Value.Data
+	env := newTestEnv(t, false)
+	env.setup(t)
+	created := roadmapJSON(t, env.do(t, "POST", formAdminPath, def), 201)["form"].(map[string]any)
+	roadmapJSON(t, env.do(t, "POST", formAdminPath+"/"+created["id"].(string)+"/publish", nil), 200)
+	published := roadmapJSON(t, env.doWith(t, env.srv.Client(), "GET", formPublicPath, nil), 200)["data"].(map[string]any)
+	if !reflect.DeepEqual(def, published) {
+		t.Fatalf("public form differs from documented designer definition: %v", published)
+	}
 }
