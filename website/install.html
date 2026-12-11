@@ -14,84 +14,84 @@
 <body>
   <header><a class="brand" href="/"><img src="assets/pocketpress.svg" width="32" height="32" alt="">PocketPress</a><a href="https://github.com/312-Technologies/pocketpress#install-pocketpress">GitHub guide ↗</a></header>
   <main>
-    <div class="install-intro">
-      <h1>Install PocketPress.</h1>
-      <p>Run your blog on your own domain. Choose how to host it, then create your first owner account.</p>
-      <nav aria-label="On this page"><a href="#hosting">Choose a host</a><a href="#token-generator">Generate tokens</a><a href="#finish">Finish setup</a></nav>
-    </div>
-    <div class="install-layout">
-      <div class="install-guide">
-        <section id="hosting">
-          <h2>Choose your host</h2>
-          <details class="host-guide" open><summary>Docker Compose</summary><div>
-            <p>On a server with Git, Docker and the Compose plugin, download the release.</p>
-            <pre><code>git clone --branch v0.1.0-beta.11 --depth 1 https://github.com/312-Technologies/pocketpress.git
-cd pocketpress</code></pre>
-            <p><a href="#token-generator">Generate tokens</a> and select <strong>Copy all as .env</strong>. Paste the values into a private <code>.env</code> file beside <code>docker-compose.yml</code>. Add your public address and start the service.</p>
-            <pre><code># .env — replace with your domain
-PP_PUBLIC_URL=https://press.example.com</code></pre>
-            <pre><code>docker compose up -d --build</code></pre>
-            <p>Point your domain at the server. Configure your HTTPS reverse proxy to forward requests to <code>127.0.0.1:8090</code>. Compose keeps SQLite and uploads in the <code>pocketpress_data</code> volume.</p>
-          </div></details>
-          <details class="host-guide"><summary>Dokploy</summary><div>
-            <ol>
-              <li><a href="#token-generator">Generate tokens</a> and save your setup code. Expand <strong>Import into Dokploy</strong>, enter your domain and copy the configuration.</li>
-              <li>Create a Compose service and paste the configuration under <strong>Advanced → Import</strong>.</li>
-              <li>Point your domain at the Dokploy server. Check that the domain uses HTTPS and routes to <code>pocketpress</code> on port <code>8090</code>, then deploy.</li>
-            </ol>
-            <p>Already deployed from the catalog? Use the existing <code>PP_SETUP_TOKEN</code> from your service’s environment.</p>
-          </div></details>
-          <details class="host-guide"><summary>Debian or Ubuntu</summary><div>
-            <p>On a fresh server, point your domain at its IP address and allow inbound traffic on ports 80 and 443. The installer needs ports 80, 443 and 8090 available. Replace the example domain before running these commands.</p>
-            <pre><code>curl -fsSLo pocketpress-install.sh https://github.com/312-Technologies/pocketpress/releases/download/v0.1.0-beta.11/install.sh
-sudo sh pocketpress-install.sh press.example.com</code></pre>
-            <p>The installer configures HTTPS, generates the keys and prints your setup URL and code. Use that code in the wizard.</p>
-          </div></details>
-        </section>
-        <section id="finish">
-          <h2>Finish setup</h2>
-          <ol>
-            <li>Visit <code>/healthz</code> on your domain and check for <code>"status":"ok"</code>.</li>
-            <li>Open <code>/setup</code> on the same domain. Enter the setup code from your deployment and create the owner account.</li>
-            <li>Choose SQLite and local uploads for a single-server blog, or connect your PostgreSQL or MySQL database. Sign in and publish your first post.</li>
-          </ol>
-          <p>Before upgrading, back up your data and save a copy off the server. Reuse your volume and keys when you redeploy.</p>
-          <a class="next-guide" href="/docs/">Connect your frontend →</a>
-        </section>
+    <section class="install-hero" aria-labelledby="install-title">
+      <div class="install-intro">
+        <h1 id="install-title">Install PocketPress.</h1>
+        <p>Run your blog on your own domain. Choose how to host it, then create your first owner account.</p>
+        <nav aria-label="On this page"><a href="#hosting">Choose a host</a><a href="#token-generator">Generate tokens</a><a href="#finish">Finish setup</a></nav>
       </div>
       <div class="install-tools">
-      <section class="install-form" id="token-generator" aria-labelledby="tokens-title">
-        <h2 id="tokens-title">Installation tokens</h2>
-        <p>Create keys for a new deployment in this browser. Save them before reloading or closing the tab.</p>
-        <button class="primary" type="button" id="generate-tokens">Generate tokens</button>
-        <div id="install-package" hidden>
-          <div class="token-row"><span>Setup code <small>PP_SETUP_TOKEN</small></span><button type="button" data-copy="PP_SETUP_TOKEN" aria-label="Copy setup code">Copy</button></div>
-          <div class="token-row"><span>Application secret <small>PP_APP_SECRET</small></span><button type="button" data-copy="PP_APP_SECRET" aria-label="Copy application secret">Copy</button></div>
-          <div class="token-row"><span>Encryption key <small>PP_ENCRYPTION_KEY</small></span><button type="button" data-copy="PP_ENCRYPTION_KEY" aria-label="Copy encryption key">Copy</button></div>
-          <div class="export-actions"><button type="button" class="primary" id="copy-env">Copy all as .env</button><button type="button" id="download-txt">Download .txt</button></div>
-          <p>Save these values in your host’s environment settings before starting PocketPress. Enter the matching setup code at <code>/setup</code>. Keep the same keys across upgrades.</p>
-          <details class="dokploy-options"><summary>Import into Dokploy</summary>
-            <form id="dokploy-install">
-              <label for="install-host">PocketPress domain</label>
-              <input id="install-host" type="text" placeholder="press.example.com" required autocapitalize="none" spellcheck="false" autocomplete="off">
-              <button type="submit" class="primary">Copy Dokploy configuration</button>
-              <p>Paste into a new Compose service under Advanced → Import, point the domain at Dokploy, and deploy.</p>
-            </form>
-          </details>
-        </div>
-        <p id="install-secure" hidden><a href="https://pocketpress.312.sh/install/">Open the secure generator</a> to generate tokens.</p>
-        <span role="status" id="install-status" aria-live="polite"></span>
-      </section>
-      <!-- embedded Dokploy Compose -->
-      <aside class="sponsor" aria-label="Installation page sponsor">
-        <a class="bulgur" href="https://bulgur.dev/" target="_blank" rel="sponsored noopener noreferrer">
-          <span class="sponsor-label">Sponsored by</span>
-          <span class="sponsor-brand"><img src="/assets/bulgur-tane.svg" width="32" height="32" alt=""><img src="/assets/bulgur-wordmark.svg" width="70" height="24" alt="Bulgur"></span>
-          <span class="sponsor-copy">Keep your deployment secrets in a vault.</span>
-          <span class="bulgur-link">bulgur.dev ↗</span>
-        </a>
-      </aside>
+        <section class="install-form" id="token-generator" aria-labelledby="tokens-title">
+          <h2 id="tokens-title">Installation tokens</h2>
+          <p>Create keys for a new deployment in this browser. Save them before reloading or closing the tab.</p>
+          <button class="primary" type="button" id="generate-tokens">Generate tokens</button>
+          <div id="install-package" hidden>
+            <div class="token-row"><span>Setup code <small>PP_SETUP_TOKEN</small></span><button type="button" data-copy="PP_SETUP_TOKEN" aria-label="Copy setup code">Copy</button></div>
+            <div class="token-row"><span>Application secret <small>PP_APP_SECRET</small></span><button type="button" data-copy="PP_APP_SECRET" aria-label="Copy application secret">Copy</button></div>
+            <div class="token-row"><span>Encryption key <small>PP_ENCRYPTION_KEY</small></span><button type="button" data-copy="PP_ENCRYPTION_KEY" aria-label="Copy encryption key">Copy</button></div>
+            <div class="export-actions"><button type="button" class="primary" id="copy-env">Copy all as .env</button><button type="button" id="download-txt">Download .txt</button></div>
+            <p>Save these values in your host’s environment settings before starting PocketPress. Enter the matching setup code at <code>/setup</code>. Keep the same keys across upgrades.</p>
+            <details class="dokploy-options"><summary>Import into Dokploy</summary>
+              <form id="dokploy-install">
+                <label for="install-host">PocketPress domain</label>
+                <input id="install-host" type="text" placeholder="press.example.com" required autocapitalize="none" spellcheck="false" autocomplete="off">
+                <button type="submit" class="primary">Copy Dokploy configuration</button>
+                <p>Paste into a new Compose service under Advanced → Import, point the domain at Dokploy, and deploy.</p>
+              </form>
+            </details>
+          </div>
+          <p id="install-secure" hidden><a href="https://pocketpress.312.sh/install/">Open the secure generator</a> to generate tokens.</p>
+          <span role="status" id="install-status" aria-live="polite"></span>
+        </section>
+        <!-- embedded Dokploy Compose -->
+        <aside class="sponsor" aria-label="Installation page sponsor">
+          <a class="bulgur" href="https://bulgur.dev/" target="_blank" rel="sponsored noopener noreferrer">
+            <span class="sponsor-label">Sponsored by</span>
+            <span class="sponsor-brand"><img src="/assets/bulgur-tane.svg" width="32" height="32" alt=""><img src="/assets/bulgur-wordmark.svg" width="70" height="24" alt="Bulgur"></span>
+            <span class="sponsor-copy">Keep your deployment secrets in a vault.</span>
+            <span class="bulgur-link">bulgur.dev ↗</span>
+          </a>
+        </aside>
       </div>
+    </section>
+    <div class="install-guide">
+      <section id="hosting">
+        <h2>Choose your host</h2>
+        <details class="host-guide" open><summary>Docker Compose</summary><div>
+          <p>On a server with Git, Docker and the Compose plugin, download the release.</p>
+          <pre><code>git clone --branch v0.1.0-beta.11 --depth 1 https://github.com/312-Technologies/pocketpress.git
+cd pocketpress</code></pre>
+          <p><a href="#token-generator">Generate tokens</a> and select <strong>Copy all as .env</strong>. Paste the values into a private <code>.env</code> file beside <code>docker-compose.yml</code>. Add your public address and start the service.</p>
+          <pre><code># .env — replace with your domain
+PP_PUBLIC_URL=https://press.example.com</code></pre>
+          <pre><code>docker compose up -d --build</code></pre>
+          <p>Point your domain at the server. Configure your HTTPS reverse proxy to forward requests to <code>127.0.0.1:8090</code>. Compose keeps SQLite and uploads in the <code>pocketpress_data</code> volume.</p>
+        </div></details>
+        <details class="host-guide"><summary>Dokploy</summary><div>
+          <ol>
+            <li><a href="#token-generator">Generate tokens</a> and save your setup code. Expand <strong>Import into Dokploy</strong>, enter your domain and copy the configuration.</li>
+            <li>Create a Compose service and paste the configuration under <strong>Advanced → Import</strong>.</li>
+            <li>Point your domain at the Dokploy server. Check that the domain uses HTTPS and routes to <code>pocketpress</code> on port <code>8090</code>, then deploy.</li>
+          </ol>
+          <p>Already deployed from the catalog? Use the existing <code>PP_SETUP_TOKEN</code> from your service’s environment.</p>
+        </div></details>
+        <details class="host-guide"><summary>Debian or Ubuntu</summary><div>
+          <p>On a fresh server, point your domain at its IP address and allow inbound traffic on ports 80 and 443. The installer needs ports 80, 443 and 8090 available. Replace the example domain before running these commands.</p>
+          <pre><code>curl -fsSLo pocketpress-install.sh https://github.com/312-Technologies/pocketpress/releases/download/v0.1.0-beta.11/install.sh
+sudo sh pocketpress-install.sh press.example.com</code></pre>
+          <p>The installer configures HTTPS, generates the keys and prints your setup URL and code. Use that code in the wizard.</p>
+        </div></details>
+      </section>
+      <section id="finish">
+        <h2>Finish setup</h2>
+        <ol>
+          <li>Visit <code>/healthz</code> on your domain and check for <code>"status":"ok"</code>.</li>
+          <li>Open <code>/setup</code> on the same domain. Enter the setup code from your deployment and create the owner account.</li>
+          <li>Choose SQLite and local uploads for a single-server blog, or connect your PostgreSQL or MySQL database. Sign in and publish your first post.</li>
+        </ol>
+        <p>Before upgrading, back up your data and save a copy off the server. Reuse your volume and keys when you redeploy.</p>
+        <a class="next-guide" href="/docs/">Connect your frontend →</a>
+      </section>
     </div>
   </main>
 </body>
