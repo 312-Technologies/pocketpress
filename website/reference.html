@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <meta name="description" content="Request and response examples for the PocketPress content, administration and agent APIs.">
+  <title>Endpoint reference · PocketPress Docs</title>
+  <link rel="icon" href="assets/pocketpress.svg">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to endpoints</a>
+  <header><div class="bar"><a class="brand" href="/"><img src="assets/pocketpress.svg" width="30" height="30" alt="">PocketPress</a><span class="divider">/</span><a href="/docs/">Docs</a><span class="install">API reference</span></div></header>
+  <main>
+    <aside><nav aria-label="Endpoint groups"><p>API reference</p><a href="#content-api">Content and delivery</a><a href="#admin">Administration</a><a href="#agent">Agent API</a><a href="/docs/">Integration guide ↗</a></nav></aside>
+    <article id="content">
+      <div class="intro"><small>API v1 · Upcoming beta</small><h1>Endpoint reference</h1>
+        <p>Find a route, its access requirements and an example exchange. Replace path parameters and example credentials with values from your instance.</p>
+        <p><a href="./openapi.yaml" download>OpenAPI 3.1</a> · <a href="./examples.json" download>Example data</a> · <a href="https://github.com/312-Technologies/pocketpress/pull/25">API changes ↗</a></p>
+      </div>
+      <section><h2>Reading the examples</h2>
+        <p>Content reads return published entries. With the public API switched off, send a server-side <code>Authorization: Bearer</code> credential with <code>content:read</code>. Admin operations use the session cookie from login. Agent operations use an agent key with the scope shown for each route.</p>
+        <p>For a lightweight archive use <code>?view=summary&amp;page=1&amp;per_page=20</code>. Post, page and scoped post lists accept both <code>search</code> and <code>q</code>. On author, category and tag collections, add <code>page</code> or <code>per_page</code> to opt into pagination. These changes apply to the upcoming beta.</p>
+        <p>A failed request returns an HTTP status and a machine-readable error. For example, an anonymous request for posts on a private instance returns <code>404</code>.</p>
+        <pre><code><!-- error sample --></code></pre>
+      </section>
+      <div class="ref-search" hidden><label for="route-search">Find an endpoint</label><input id="route-search" type="search" placeholder="Search by path, method or permission"><p id="route-count" aria-live="polite"></p></div>
+      <!-- endpoint catalog -->
+    </article>
+  </main>
+</body>
+</html>

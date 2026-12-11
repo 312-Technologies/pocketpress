@@ -1,0 +1,6170 @@
+{
+  "delete_api_admin_v1_agent_keys_id": {
+    "method": "DELETE",
+    "path": "/api/admin/v1/agent-keys/{id}",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "DELETE /api/admin/v1/agent-keys/{id}"
+  },
+  "delete_api_admin_v1_api_keys_id": {
+    "method": "DELETE",
+    "path": "/api/admin/v1/api-keys/{id}",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "DELETE /api/admin/v1/api-keys/{id}"
+  },
+  "delete_api_admin_v1_categories_id": {
+    "method": "DELETE",
+    "path": "/api/admin/v1/categories/{id}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "DELETE /api/admin/v1/categories/{id}"
+  },
+  "delete_api_admin_v1_forms_id": {
+    "method": "DELETE",
+    "path": "/api/admin/v1/forms/{id}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "Delete a form that has no submissions"
+  },
+  "delete_api_admin_v1_forms_id_submissions_submissionID": {
+    "method": "DELETE",
+    "path": "/api/admin/v1/forms/{id}/submissions/{submissionID}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "Delete one response belonging to the specified form"
+  },
+  "delete_api_admin_v1_invitations_id": {
+    "method": "DELETE",
+    "path": "/api/admin/v1/invitations/{id}",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "Revoke the link and remove the outstanding invitation"
+  },
+  "delete_api_admin_v1_media_folders_id": {
+    "method": "DELETE",
+    "path": "/api/admin/v1/media-folders/{id}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "Delete an empty media folder"
+  },
+  "delete_api_admin_v1_media_id": {
+    "method": "DELETE",
+    "path": "/api/admin/v1/media/{id}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "DELETE /api/admin/v1/media/{id}"
+  },
+  "delete_api_admin_v1_posts_id": {
+    "method": "DELETE",
+    "path": "/api/admin/v1/posts/{id}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "DELETE /api/admin/v1/posts/{id}"
+  },
+  "delete_api_admin_v1_posts_id_working_draft": {
+    "method": "DELETE",
+    "path": "/api/admin/v1/posts/{id}/working-draft",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "If-Match": "\"<current-draft-etag>\""
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "DELETE /api/admin/v1/posts/{id}/working-draft"
+  },
+  "delete_api_admin_v1_tags_id": {
+    "method": "DELETE",
+    "path": "/api/admin/v1/tags/{id}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "DELETE /api/admin/v1/tags/{id}"
+  },
+  "delete_api_admin_v1_templates_id": {
+    "method": "DELETE",
+    "path": "/api/admin/v1/templates/{id}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "DELETE /api/admin/v1/templates/{id}"
+  },
+  "delete_api_admin_v1_webhooks_id": {
+    "method": "DELETE",
+    "path": "/api/admin/v1/webhooks/{id}",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "DELETE /api/admin/v1/webhooks/{id}"
+  },
+  "get_api_admin_v1_agent_keys": {
+    "method": "GET",
+    "path": "/api/admin/v1/agent-keys",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "keys": [
+          {
+            "id": "01a2639a-734c-7d52-8d2c-96e5259b3a9b",
+            "name": "Editorial agent",
+            "prefix": "EXAMPLE_PREFIX",
+            "scopes": [
+              "content:read",
+              "draft:write",
+              "media:read",
+              "preview:read"
+            ],
+            "expires_at": null,
+            "revoked_at": null
+          }
+        ]
+      }
+    },
+    "summary": "GET /api/admin/v1/agent-keys"
+  },
+  "get_api_admin_v1_api_keys": {
+    "method": "GET",
+    "path": "/api/admin/v1/api-keys",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "api_keys": [
+          {
+            "id": "01a2639a-495c-7e15-8cff-ce884dd95e45",
+            "name": "CI reader",
+            "prefix": "EXAMPLE_PREFIX",
+            "scopes": [
+              "content:read",
+              "preview:read"
+            ],
+            "expires_at": null,
+            "last_used_at": null,
+            "revoked_at": null,
+            "created_at": "2026-12-11T05:36:25Z"
+          }
+        ]
+      }
+    },
+    "summary": "GET /api/admin/v1/api-keys"
+  },
+  "get_api_admin_v1_auth_me": {
+    "method": "GET",
+    "path": "/api/admin/v1/auth/me",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "user": {
+          "id": "01a2639a-476e-795a-b386-02e87004cf98",
+          "name": "Writer",
+          "email": "writer@example.com",
+          "role": "editor",
+          "slug": "writer",
+          "bio": "",
+          "website": "",
+          "location": "",
+          "avatar": "",
+          "active": true,
+          "last_login_at": "2026-12-11T05:36:24Z",
+          "created_at": "2026-12-11T05:36:24Z"
+        }
+      }
+    },
+    "summary": "GET /api/admin/v1/auth/me"
+  },
+  "get_api_admin_v1_authors": {
+    "method": "GET",
+    "path": "/api/admin/v1/authors",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "authors": [
+          {
+            "id": "01a2639a-4ea4-70af-a390-8b393cffc838",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          {
+            "id": "01a2639a-4ebe-7dd6-9917-e792718b0850",
+            "name": "Ed Writer",
+            "slug": "ed-writer"
+          }
+        ]
+      }
+    },
+    "summary": "GET /api/admin/v1/authors"
+  },
+  "get_api_admin_v1_backups": {
+    "method": "GET",
+    "path": "/api/admin/v1/backups",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "archives": [
+          {
+            "name": "pocketpress-backup-20261201-120000-example.zip",
+            "created_at": "2026-12-01T12:00:00Z",
+            "size": 8452
+          }
+        ],
+        "can_create": true
+      }
+    },
+    "summary": "GET /api/admin/v1/backups"
+  },
+  "get_api_admin_v1_backups_name": {
+    "method": "GET",
+    "path": "/api/admin/v1/backups/{name}",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/zip",
+    "response": {
+      "value": "Binary application/zip bytes"
+    },
+    "summary": "GET /api/admin/v1/backups/{name}"
+  },
+  "get_api_admin_v1_calendar": {
+    "method": "GET",
+    "path": "/api/admin/v1/calendar",
+    "access": "Admin session",
+    "query": {
+      "from": "2026-12-09",
+      "to": "2026-12-25"
+    },
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "entries": [
+          {
+            "id": "01a2639a-4b99-7109-b983-9ae0198d1624",
+            "title": "Shipped",
+            "slug": "shipped",
+            "status": "published",
+            "locale": "en",
+            "author": {
+              "id": "01a2639a-4b95-7a7b-9204-60433d7c76d3",
+              "name": "Owner",
+              "slug": "owner"
+            },
+            "at": "2026-12-10T05:36:26Z",
+            "scheduled_for": null,
+            "published_at": "2026-12-10T05:36:26Z"
+          },
+          {
+            "id": "01a2639a-4b96-78ba-96db-dda03deac178",
+            "title": "Queued",
+            "slug": "queued",
+            "status": "scheduled",
+            "locale": "en",
+            "author": {
+              "id": "01a2639a-4b95-7a7b-9204-60433d7c76d3",
+              "name": "Owner",
+              "slug": "owner"
+            },
+            "at": "2026-12-18T05:36:26Z",
+            "scheduled_for": "2026-12-18T05:36:26Z",
+            "published_at": null
+          }
+        ]
+      }
+    },
+    "summary": "GET /api/admin/v1/calendar"
+  },
+  "get_api_admin_v1_categories": {
+    "method": "GET",
+    "path": "/api/admin/v1/categories",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "categories": []
+      }
+    },
+    "summary": "GET /api/admin/v1/categories"
+  },
+  "get_api_admin_v1_custom_field_groups": {
+    "method": "GET",
+    "path": "/api/admin/v1/custom-field-groups",
+    "access": "Admin session",
+    "query": {
+      "kind": "page"
+    },
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "groups": [
+          {
+            "id": "01a2639a-7211-7c5c-a344-bc1cba3257c3",
+            "name": "Hero",
+            "kind": "page",
+            "fields": [
+              {
+                "key": "headline",
+                "label": "Headline",
+                "type": "text",
+                "required": true
+              },
+              {
+                "key": "show_cta",
+                "label": "Show CTA",
+                "type": "boolean",
+                "required": false,
+                "default": false
+              },
+              {
+                "key": "hero_image",
+                "label": "Hero image",
+                "type": "media",
+                "required": false
+              },
+              {
+                "key": "serial",
+                "label": "Serial number",
+                "type": "number",
+                "required": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "summary": "GET /api/admin/v1/custom-field-groups"
+  },
+  "get_api_admin_v1_forms": {
+    "method": "GET",
+    "path": "/api/admin/v1/forms",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "forms": [
+          {
+            "id": "01a2639a-64c1-7222-9630-7303bdc20799",
+            "draft": {
+              "name": "Contact",
+              "slug": "contact",
+              "fields": [
+                {
+                  "key": "email",
+                  "label": "Your email",
+                  "type": "email",
+                  "required": true
+                }
+              ],
+              "submit_label": "Get in touch",
+              "success_message": "Your message is on its way."
+            },
+            "published": null,
+            "slug_locked": false,
+            "created_at": "2026-12-11T05:36:32.449137Z",
+            "updated_at": "2026-12-11T05:36:32.449137Z",
+            "published_at": null,
+            "submission_count": 0
+          }
+        ]
+      }
+    },
+    "summary": "List forms with their drafts and published definitions"
+  },
+  "get_api_admin_v1_forms_captcha_providers": {
+    "method": "GET",
+    "path": "/api/admin/v1/forms/captcha-providers",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "providers": [
+          {
+            "provider": "turnstile",
+            "site_key": "EXAMPLE_SITE_KEY"
+          }
+        ]
+      }
+    },
+    "summary": "List configured CAPTCHA providers and their public widget keys"
+  },
+  "get_api_admin_v1_forms_id": {
+    "method": "GET",
+    "path": "/api/admin/v1/forms/{id}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "form": {
+          "id": "01a2639a-640d-7ca6-8d5b-3419be88ce1d",
+          "draft": {
+            "captcha_provider": "hcaptcha",
+            "name": "Contact",
+            "slug": "contact",
+            "fields": [
+              {
+                "key": "email",
+                "label": "Your email",
+                "type": "email",
+                "required": true
+              }
+            ],
+            "submit_label": "Get in touch",
+            "success_message": "Your message is on its way."
+          },
+          "published": null,
+          "slug_locked": false,
+          "created_at": "2026-12-11T05:36:32.269827Z",
+          "updated_at": "2026-12-11T05:36:32.269827Z",
+          "published_at": null,
+          "submission_count": 0
+        }
+      }
+    },
+    "summary": "Read a form including its current draft"
+  },
+  "get_api_admin_v1_forms_id_submissions": {
+    "method": "GET",
+    "path": "/api/admin/v1/forms/{id}/submissions",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "submissions": [
+          {
+            "id": "01a2639a-6410-7101-ac66-b4abae2994f9",
+            "form_id": "01a2639a-640d-7ca6-8d5b-3419be88ce1d",
+            "created_at": "2026-12-11T05:36:32.272032Z",
+            "schema": {
+              "captcha_provider": "turnstile",
+              "name": "Contact",
+              "slug": "contact",
+              "fields": [
+                {
+                  "key": "email",
+                  "label": "Your email",
+                  "type": "email",
+                  "required": true
+                }
+              ],
+              "submit_label": "Get in touch",
+              "success_message": "Your message is on its way."
+            },
+            "values": {
+              "email": "visitor@example.com"
+            }
+          }
+        ],
+        "total_items": 1,
+        "page": 1,
+        "per_page": 20
+      }
+    },
+    "summary": "Read saved visitor responses with their corresponding form definitions"
+  },
+  "get_api_admin_v1_invitations": {
+    "method": "GET",
+    "path": "/api/admin/v1/invitations",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "invitations": [
+          {
+            "id": "01a2639a-68c6-7b2f-a71b-28a84a4fcc47",
+            "email": "new-editor@example.com",
+            "role": "editor",
+            "status": "pending",
+            "created_at": "2026-12-11T05:36:33Z",
+            "expires_at": "2026-12-18T05:36:33Z"
+          }
+        ],
+        "smtp_configured": false
+      }
+    },
+    "summary": "List pending and expired invitations as an owner"
+  },
+  "get_api_admin_v1_media": {
+    "method": "GET",
+    "path": "/api/admin/v1/media",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "media": [
+          {
+            "id": "01a2639a-530e-7007-9ba6-3aa2670506b5",
+            "url": "/api/files/01a2639a-530e-7007-9ba6-3aa2670506b5/gamma-report.png",
+            "filename": "gamma-report.png",
+            "mime": "image/png",
+            "size": 84,
+            "width": 4,
+            "height": 3,
+            "alt": "",
+            "created_at": "2026-12-11T05:36:27Z"
+          },
+          {
+            "id": "01a2639a-530d-7392-92e4-c3940789413e",
+            "url": "/api/files/01a2639a-530d-7392-92e4-c3940789413e/beta.png",
+            "filename": "beta.png",
+            "mime": "image/png",
+            "size": 84,
+            "width": 4,
+            "height": 3,
+            "alt": "",
+            "created_at": "2026-12-11T05:36:27Z"
+          },
+          {
+            "id": "01a2639a-530b-7c15-b401-817888b3c924",
+            "url": "/api/files/01a2639a-530b-7c15-b401-817888b3c924/alpha.png",
+            "filename": "alpha.png",
+            "mime": "image/png",
+            "size": 84,
+            "width": 4,
+            "height": 3,
+            "alt": "",
+            "created_at": "2026-12-11T05:36:27Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "per_page": 40,
+          "total_items": 3,
+          "total_pages": 1
+        }
+      }
+    },
+    "summary": "List media across the library or in a single folder"
+  },
+  "get_api_admin_v1_media_folders": {
+    "method": "GET",
+    "path": "/api/admin/v1/media-folders",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "folders": [
+          {
+            "id": "01a2639a-6a5e-70a0-9068-5b301dcd7f4a",
+            "name": "Archive",
+            "parent_id": ""
+          },
+          {
+            "id": "01a2639a-6a5d-78ae-acea-73eacc04cbaa",
+            "name": "Campaigns",
+            "parent_id": ""
+          },
+          {
+            "id": "01a2639a-6a5e-7e6b-a92c-f74e4efda06a",
+            "name": "Hero",
+            "parent_id": "01a2639a-6a5e-75b8-976d-d5bcef7803da"
+          },
+          {
+            "id": "01a2639a-6a5e-75b8-976d-d5bcef7803da",
+            "name": "Visuals",
+            "parent_id": ""
+          }
+        ]
+      }
+    },
+    "summary": "List all media folders and their parent IDs"
+  },
+  "get_api_admin_v1_posts": {
+    "method": "GET",
+    "path": "/api/admin/v1/posts",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "meta": {
+          "page": 1,
+          "per_page": 20,
+          "total_items": 3,
+          "total_pages": 1
+        },
+        "posts": [
+          {
+            "locale": "en",
+            "review_status": "none",
+            "review_note": "",
+            "reviewed_by": null,
+            "reviewed_at": null,
+            "submitted_for_review_at": null,
+            "id": "01a2639a-4de2-73e4-86c9-28895fd1ae27",
+            "title": "Gamma",
+            "slug": "gamma",
+            "status": "draft",
+            "excerpt": "",
+            "featured": false,
+            "author": {
+              "id": "01a2639a-4dde-7367-836e-0b195e8af953",
+              "name": "Owner",
+              "slug": "owner"
+            },
+            "categories": [],
+            "tags": [],
+            "cover_image": null,
+            "og_image": null,
+            "scheduled_for": null,
+            "published_at": null,
+            "created_at": "2026-12-11T05:36:26Z",
+            "updated_at": "2026-12-11T05:36:26Z"
+          },
+          {
+            "locale": "en",
+            "review_status": "none",
+            "review_note": "",
+            "reviewed_by": null,
+            "reviewed_at": null,
+            "submitted_for_review_at": null,
+            "id": "01a2639a-4de1-781e-a7d7-f9600778b0ad",
+            "title": "Beta",
+            "slug": "beta",
+            "status": "archived",
+            "excerpt": "",
+            "featured": false,
+            "author": {
+              "id": "01a2639a-4dde-7367-836e-0b195e8af953",
+              "name": "Owner",
+              "slug": "owner"
+            },
+            "categories": [],
+            "tags": [],
+            "cover_image": null,
+            "og_image": null,
+            "scheduled_for": null,
+            "published_at": null,
+            "created_at": "2026-12-11T05:36:26Z",
+            "updated_at": "2026-12-11T05:36:26Z"
+          },
+          {
+            "locale": "en",
+            "review_status": "none",
+            "review_note": "",
+            "reviewed_by": null,
+            "reviewed_at": null,
+            "submitted_for_review_at": null,
+            "id": "01a2639a-4de0-756e-976c-1337e1550722",
+            "title": "Alpha",
+            "slug": "alpha",
+            "status": "draft",
+            "excerpt": "",
+            "featured": false,
+            "author": {
+              "id": "01a2639a-4dde-7367-836e-0b195e8af953",
+              "name": "Owner",
+              "slug": "owner"
+            },
+            "categories": [
+              {
+                "id": "01a2639a-4ddf-7655-ba3d-e3391cc24a92",
+                "name": "News",
+                "slug": "news"
+              }
+            ],
+            "tags": [],
+            "cover_image": null,
+            "og_image": null,
+            "scheduled_for": null,
+            "published_at": null,
+            "created_at": "2026-12-11T05:36:26Z",
+            "updated_at": "2026-12-11T05:36:26Z"
+          }
+        ]
+      }
+    },
+    "summary": "GET /api/admin/v1/posts"
+  },
+  "get_api_admin_v1_posts_id": {
+    "method": "GET",
+    "path": "/api/admin/v1/posts/{id}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-4e67-7459-9dae-10f8ece7b04d",
+          "title": "Fetch me",
+          "slug": "fetch-me",
+          "status": "draft",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-4e66-7664-a482-8b9daaafd979",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": null,
+          "created_at": "2026-12-11T05:36:26Z",
+          "updated_at": "2026-12-11T05:36:26Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "GET /api/admin/v1/posts/{id}"
+  },
+  "get_api_admin_v1_posts_id_agent_activity": {
+    "method": "GET",
+    "path": "/api/admin/v1/posts/{id}/agent-activity",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "activity": [
+          {
+            "id": "01a2639a-7354-706d-9cae-a442c2eda961",
+            "agent_id": "01a2639a-7353-791f-af55-66e9daea3026",
+            "agent_name": "Publisher",
+            "action": "published",
+            "created_at": "2026-12-11T05:36:36Z"
+          },
+          {
+            "id": "01a2639a-7352-73a1-8e56-c751c5355725",
+            "agent_id": "01a2639a-734c-7d52-8d2c-96e5259b3a9b",
+            "agent_name": "Editorial agent",
+            "action": "updated",
+            "created_at": "2026-12-11T05:36:36Z"
+          },
+          {
+            "id": "01a2639a-7350-7da4-b671-b522683a9d4a",
+            "agent_id": "01a2639a-734c-7d52-8d2c-96e5259b3a9b",
+            "agent_name": "Editorial agent",
+            "action": "created",
+            "created_at": "2026-12-11T05:36:36Z"
+          }
+        ]
+      }
+    },
+    "summary": "GET /api/admin/v1/posts/{id}/agent-activity"
+  },
+  "get_api_admin_v1_posts_id_review": {
+    "method": "GET",
+    "path": "/api/admin/v1/posts/{id}/review",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "review": {
+          "id": "01a2639a-638c-781a-b451-5c2f7ea64161",
+          "content_id": "01a2639a-638b-7add-9f1e-5c4f54d81493",
+          "kind": "post",
+          "working_copy": false,
+          "title": "post under review",
+          "status": "changes_requested",
+          "note": "Add the source.",
+          "submitted_by": "Copywriter",
+          "submitted_by_agent": true,
+          "submitted_at": "2026-12-11T05:36:32.140531Z"
+        }
+      }
+    },
+    "summary": "GET /api/admin/v1/posts/{id}/review"
+  },
+  "get_api_admin_v1_posts_id_revisions": {
+    "method": "GET",
+    "path": "/api/admin/v1/posts/{id}/revisions",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "revisions": [
+          {
+            "id": "01a2639a-59f3-740f-bb8a-bea362cb396c",
+            "title": "Second title",
+            "editor_name": "Editor",
+            "created_at": "2026-12-11T05:36:29Z"
+          },
+          {
+            "id": "01a2639a-59f2-7101-b393-358c8270a86d",
+            "title": "First title",
+            "editor_name": "Owner",
+            "created_at": "2026-12-11T05:36:29Z"
+          }
+        ]
+      }
+    },
+    "summary": "GET /api/admin/v1/posts/{id}/revisions"
+  },
+  "get_api_admin_v1_posts_id_revisions_revisionId": {
+    "method": "GET",
+    "path": "/api/admin/v1/posts/{id}/revisions/{revisionId}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "revision": {
+          "id": "01a2639a-59f2-7101-b393-358c8270a86d",
+          "title": "First title",
+          "excerpt": "First excerpt",
+          "content_json": "{}",
+          "content_html": "<p>First body</p>",
+          "custom_fields": {}
+        }
+      }
+    },
+    "summary": "GET /api/admin/v1/posts/{id}/revisions/{revisionId}"
+  },
+  "get_api_admin_v1_posts_id_working_draft": {
+    "method": "GET",
+    "path": "/api/admin/v1/posts/{id}/working-draft",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-6323-7042-b7da-1fda51dde4d3",
+          "title": "Campaign announcement",
+          "slug": "campaign",
+          "status": "draft",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-6321-7bf2-9ffe-6134faa2cce2",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": "2026-12-11T05:35:32Z",
+          "created_at": "2026-12-11T05:36:32Z",
+          "updated_at": "2026-12-11T05:36:32.037499Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": true,
+          "canonical_url": ""
+        },
+        "working_draft": {
+          "id": "01a2639a-6325-7753-bcb9-b1dab60873a4",
+          "scheduled_for": null,
+          "updated_at": "2026-12-11T05:36:32.037499Z"
+        }
+      }
+    },
+    "summary": "GET /api/admin/v1/posts/{id}/working-draft"
+  },
+  "get_api_admin_v1_reviews": {
+    "method": "GET",
+    "path": "/api/admin/v1/reviews",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "reviews": [
+          {
+            "id": "01a2639a-638c-781a-b451-5c2f7ea64161",
+            "content_id": "01a2639a-638b-7add-9f1e-5c4f54d81493",
+            "kind": "post",
+            "working_copy": false,
+            "title": "post under review",
+            "status": "pending",
+            "note": "",
+            "submitted_by": "Copywriter",
+            "submitted_by_agent": true,
+            "submitted_at": "2026-12-11T05:36:32.140531Z"
+          }
+        ]
+      }
+    },
+    "summary": "GET /api/admin/v1/reviews"
+  },
+  "get_api_admin_v1_settings": {
+    "method": "GET",
+    "path": "/api/admin/v1/settings",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "settings": {
+          "available_locales": [
+            "en"
+          ],
+          "require_review_before_publish": false,
+          "site_name": "My Blog",
+          "site_url": "https://example.com",
+          "admin_title": "PocketPress",
+          "locale": "en",
+          "timezone": "UTC",
+          "default_author": null,
+          "cors_origins": [],
+          "public_api_enabled": true,
+          "preview_url_template": null,
+          "post_url_template": null,
+          "page_url_template": null,
+          "webhook_user_agent": "PocketPress"
+        }
+      }
+    },
+    "summary": "GET /api/admin/v1/settings"
+  },
+  "get_api_admin_v1_setup_status": {
+    "method": "GET",
+    "path": "/api/admin/v1/setup/status",
+    "access": "First-run setup",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "initialized": true,
+        "branding": {
+          "title": "Studio Desk",
+          "logo": {
+            "id": "01a2639a-4b5c-7052-b6f5-162fe9ba1b77",
+            "url": "/api/files/01a2639a-4b5c-7052-b6f5-162fe9ba1b77/studio-logo.png"
+          }
+        }
+      }
+    },
+    "summary": "GET /api/admin/v1/setup/status"
+  },
+  "get_api_admin_v1_tags": {
+    "method": "GET",
+    "path": "/api/admin/v1/tags",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "tags": [
+          {
+            "id": "01a2639a-4c19-7196-8f17-72dbcc326587",
+            "name": "Go Lang",
+            "slug": "go-lang",
+            "created_at": "2026-12-11T05:36:26Z",
+            "updated_at": "2026-12-11T05:36:26Z"
+          }
+        ]
+      }
+    },
+    "summary": "GET /api/admin/v1/tags"
+  },
+  "get_api_admin_v1_templates": {
+    "method": "GET",
+    "path": "/api/admin/v1/templates",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "templates": [
+          {
+            "id": "01a2639a-5a37-755b-a03f-e90ea3d4367c",
+            "name": "Changelog",
+            "description": "Monthly changelog starter",
+            "title": "Changelog entry",
+            "excerpt": "What shipped this month.",
+            "content_json": "{}",
+            "content_html": "<p>Highlights</p>",
+            "cover_image": null,
+            "categories": [
+              {
+                "id": "01a2639a-5a35-7557-8d41-45b9e3346d90",
+                "name": "News",
+                "slug": "news"
+              }
+            ],
+            "tags": [
+              {
+                "id": "01a2639a-5a36-7226-9b6d-6b4b92924a4a",
+                "name": "Release",
+                "slug": "release"
+              }
+            ],
+            "featured": true,
+            "seo_title": "Changelog SEO",
+            "seo_description": "",
+            "canonical_url": "",
+            "og_image": null,
+            "locale": "en",
+            "created_by": "01a2639a-5a34-75c8-a8bb-7d472a445479",
+            "created_at": "2026-12-11T05:36:29Z",
+            "updated_at": "2026-12-11T05:36:29Z"
+          }
+        ]
+      }
+    },
+    "summary": "GET /api/admin/v1/templates"
+  },
+  "get_api_admin_v1_templates_id": {
+    "method": "GET",
+    "path": "/api/admin/v1/templates/{id}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "template": {
+          "id": "01a2639a-5a37-755b-a03f-e90ea3d4367c",
+          "name": "Changelog",
+          "description": "Monthly changelog starter",
+          "title": "Changelog entry",
+          "excerpt": "What shipped this month.",
+          "content_json": "{}",
+          "content_html": "<p>Highlights</p>",
+          "cover_image": null,
+          "categories": [
+            {
+              "id": "01a2639a-5a35-7557-8d41-45b9e3346d90",
+              "name": "News",
+              "slug": "news"
+            }
+          ],
+          "tags": [
+            {
+              "id": "01a2639a-5a36-7226-9b6d-6b4b92924a4a",
+              "name": "Release",
+              "slug": "release"
+            }
+          ],
+          "featured": true,
+          "seo_title": "Changelog SEO",
+          "seo_description": "",
+          "canonical_url": "",
+          "og_image": null,
+          "locale": "en",
+          "created_by": "01a2639a-5a34-75c8-a8bb-7d472a445479",
+          "created_at": "2026-12-11T05:36:29Z",
+          "updated_at": "2026-12-11T05:36:29Z"
+        }
+      }
+    },
+    "summary": "GET /api/admin/v1/templates/{id}"
+  },
+  "get_api_admin_v1_users": {
+    "method": "GET",
+    "path": "/api/admin/v1/users",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "users": [
+          {
+            "id": "01a2639a-5d87-75df-9493-3bae6216b7fe",
+            "name": "Owner",
+            "email": "owner@example.com",
+            "role": "owner",
+            "slug": "owner",
+            "bio": "",
+            "website": "",
+            "location": "",
+            "avatar": "",
+            "active": true,
+            "last_login_at": null,
+            "created_at": "2026-12-11T05:36:30Z"
+          }
+        ]
+      }
+    },
+    "summary": "GET /api/admin/v1/users"
+  },
+  "get_api_admin_v1_webhooks": {
+    "method": "GET",
+    "path": "/api/admin/v1/webhooks",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "webhooks": [
+          {
+            "filters": {
+              "category_ids": [],
+              "tag_ids": []
+            },
+            "id": "01a2639a-6055-7cc9-9ecf-4cf4e845049d",
+            "name": "Rebuild site",
+            "url": "https://example.com/api/pocketpress-webhook",
+            "events": [
+              "post.published",
+              "post.updated"
+            ],
+            "category_ids": [],
+            "tag_ids": [],
+            "active": true,
+            "created_at": "2026-12-11T05:36:31Z"
+          }
+        ]
+      }
+    },
+    "summary": "GET /api/admin/v1/webhooks"
+  },
+  "get_api_admin_v1_webhooks_id_deliveries": {
+    "method": "GET",
+    "path": "/api/admin/v1/webhooks/{id}/deliveries",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "deliveries": [
+          {
+            "id": "01a2639a-61f3-78f1-8785-3d7395c755e5",
+            "event": "webhook.test",
+            "event_id": "evt_01a2639a-61f3-78ae-84ce-83f5b2e41d7b",
+            "status": "pending",
+            "attempt": 0,
+            "response_code": null,
+            "response_body": null,
+            "next_attempt_at": "2026-12-11T05:36:31Z",
+            "delivered_at": null,
+            "created_at": "2026-12-11T05:36:31Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "per_page": 20,
+          "total_items": 1,
+          "total_pages": 1
+        }
+      }
+    },
+    "summary": "GET /api/admin/v1/webhooks/{id}/deliveries"
+  },
+  "get_api_agent_v1_capabilities": {
+    "method": "GET",
+    "path": "/api/agent/v1/capabilities",
+    "access": "Agent key",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "name": "Editorial agent",
+        "scopes": [
+          "content:read",
+          "draft:write",
+          "media:read",
+          "preview:read"
+        ]
+      }
+    },
+    "summary": "GET /api/agent/v1/capabilities"
+  },
+  "get_api_agent_v1_categories": {
+    "method": "GET",
+    "path": "/api/agent/v1/categories",
+    "access": "Agent key · content:read",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "categories": []
+      }
+    },
+    "summary": "GET /api/agent/v1/categories"
+  },
+  "get_api_agent_v1_content": {
+    "method": "GET",
+    "path": "/api/agent/v1/content",
+    "access": "Agent key · content:read",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "meta": {
+          "page": 1,
+          "per_page": 20,
+          "total_items": 3,
+          "total_pages": 1
+        },
+        "posts": [
+          {
+            "locale": "en",
+            "review_status": "none",
+            "review_note": "",
+            "reviewed_by": null,
+            "reviewed_at": null,
+            "submitted_for_review_at": null,
+            "id": "01a2639a-4de2-73e4-86c9-28895fd1ae27",
+            "title": "Gamma",
+            "slug": "gamma",
+            "status": "draft",
+            "excerpt": "",
+            "featured": false,
+            "author": {
+              "id": "01a2639a-4dde-7367-836e-0b195e8af953",
+              "name": "Owner",
+              "slug": "owner"
+            },
+            "categories": [],
+            "tags": [],
+            "cover_image": null,
+            "og_image": null,
+            "scheduled_for": null,
+            "published_at": null,
+            "created_at": "2026-12-11T05:36:26Z",
+            "updated_at": "2026-12-11T05:36:26Z"
+          },
+          {
+            "locale": "en",
+            "review_status": "none",
+            "review_note": "",
+            "reviewed_by": null,
+            "reviewed_at": null,
+            "submitted_for_review_at": null,
+            "id": "01a2639a-4de1-781e-a7d7-f9600778b0ad",
+            "title": "Beta",
+            "slug": "beta",
+            "status": "archived",
+            "excerpt": "",
+            "featured": false,
+            "author": {
+              "id": "01a2639a-4dde-7367-836e-0b195e8af953",
+              "name": "Owner",
+              "slug": "owner"
+            },
+            "categories": [],
+            "tags": [],
+            "cover_image": null,
+            "og_image": null,
+            "scheduled_for": null,
+            "published_at": null,
+            "created_at": "2026-12-11T05:36:26Z",
+            "updated_at": "2026-12-11T05:36:26Z"
+          },
+          {
+            "locale": "en",
+            "review_status": "none",
+            "review_note": "",
+            "reviewed_by": null,
+            "reviewed_at": null,
+            "submitted_for_review_at": null,
+            "id": "01a2639a-4de0-756e-976c-1337e1550722",
+            "title": "Alpha",
+            "slug": "alpha",
+            "status": "draft",
+            "excerpt": "",
+            "featured": false,
+            "author": {
+              "id": "01a2639a-4dde-7367-836e-0b195e8af953",
+              "name": "Owner",
+              "slug": "owner"
+            },
+            "categories": [
+              {
+                "id": "01a2639a-4ddf-7655-ba3d-e3391cc24a92",
+                "name": "News",
+                "slug": "news"
+              }
+            ],
+            "tags": [],
+            "cover_image": null,
+            "og_image": null,
+            "scheduled_for": null,
+            "published_at": null,
+            "created_at": "2026-12-11T05:36:26Z",
+            "updated_at": "2026-12-11T05:36:26Z"
+          }
+        ]
+      }
+    },
+    "summary": "GET /api/agent/v1/content"
+  },
+  "get_api_agent_v1_content_id": {
+    "method": "GET",
+    "path": "/api/agent/v1/content/{id}",
+    "access": "Agent key · content:read",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-4e67-7459-9dae-10f8ece7b04d",
+          "title": "Fetch me",
+          "slug": "fetch-me",
+          "status": "draft",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-4e66-7664-a482-8b9daaafd979",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": null,
+          "created_at": "2026-12-11T05:36:26Z",
+          "updated_at": "2026-12-11T05:36:26Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "GET /api/agent/v1/content/{id}"
+  },
+  "get_api_agent_v1_content_id_review": {
+    "method": "GET",
+    "path": "/api/agent/v1/content/{id}/review",
+    "access": "Agent key · content:read",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "review": {
+          "id": "01a2639a-638c-781a-b451-5c2f7ea64161",
+          "content_id": "01a2639a-638b-7add-9f1e-5c4f54d81493",
+          "kind": "post",
+          "working_copy": false,
+          "title": "post under review",
+          "status": "changes_requested",
+          "note": "Add the source.",
+          "submitted_by": "Copywriter",
+          "submitted_by_agent": true,
+          "submitted_at": "2026-12-11T05:36:32.140531Z"
+        }
+      }
+    },
+    "summary": "GET /api/agent/v1/content/{id}/review"
+  },
+  "get_api_agent_v1_content_id_working_draft": {
+    "method": "GET",
+    "path": "/api/agent/v1/content/{id}/working-draft",
+    "access": "Agent key · content:read",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-6323-7042-b7da-1fda51dde4d3",
+          "title": "Campaign announcement",
+          "slug": "campaign",
+          "status": "draft",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-6321-7bf2-9ffe-6134faa2cce2",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": "2026-12-11T05:35:32Z",
+          "created_at": "2026-12-11T05:36:32Z",
+          "updated_at": "2026-12-11T05:36:32.037499Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": true,
+          "canonical_url": ""
+        },
+        "working_draft": {
+          "id": "01a2639a-6325-7753-bcb9-b1dab60873a4",
+          "scheduled_for": null,
+          "updated_at": "2026-12-11T05:36:32.037499Z"
+        }
+      }
+    },
+    "summary": "GET /api/agent/v1/content/{id}/working-draft"
+  },
+  "get_api_agent_v1_custom_field_groups": {
+    "method": "GET",
+    "path": "/api/agent/v1/custom-field-groups",
+    "access": "Agent key · content:read",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "groups": [
+          {
+            "id": "01a2639a-7211-7c5c-a344-bc1cba3257c3",
+            "name": "Hero",
+            "kind": "page",
+            "fields": [
+              {
+                "key": "headline",
+                "label": "Headline",
+                "type": "text",
+                "required": true
+              },
+              {
+                "key": "show_cta",
+                "label": "Show CTA",
+                "type": "boolean",
+                "required": false,
+                "default": false
+              },
+              {
+                "key": "hero_image",
+                "label": "Hero image",
+                "type": "media",
+                "required": false
+              },
+              {
+                "key": "serial",
+                "label": "Serial number",
+                "type": "number",
+                "required": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "summary": "GET /api/agent/v1/custom-field-groups"
+  },
+  "get_api_agent_v1_media": {
+    "method": "GET",
+    "path": "/api/agent/v1/media",
+    "access": "Agent key · media:read",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "media": [
+          {
+            "id": "01a2639a-530e-7007-9ba6-3aa2670506b5",
+            "url": "/api/files/01a2639a-530e-7007-9ba6-3aa2670506b5/gamma-report.png",
+            "filename": "gamma-report.png",
+            "mime": "image/png",
+            "size": 84,
+            "width": 4,
+            "height": 3,
+            "alt": "",
+            "created_at": "2026-12-11T05:36:27Z"
+          },
+          {
+            "id": "01a2639a-530d-7392-92e4-c3940789413e",
+            "url": "/api/files/01a2639a-530d-7392-92e4-c3940789413e/beta.png",
+            "filename": "beta.png",
+            "mime": "image/png",
+            "size": 84,
+            "width": 4,
+            "height": 3,
+            "alt": "",
+            "created_at": "2026-12-11T05:36:27Z"
+          },
+          {
+            "id": "01a2639a-530b-7c15-b401-817888b3c924",
+            "url": "/api/files/01a2639a-530b-7c15-b401-817888b3c924/alpha.png",
+            "filename": "alpha.png",
+            "mime": "image/png",
+            "size": 84,
+            "width": 4,
+            "height": 3,
+            "alt": "",
+            "created_at": "2026-12-11T05:36:27Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "per_page": 40,
+          "total_items": 3,
+          "total_pages": 1
+        }
+      }
+    },
+    "summary": "GET /api/agent/v1/media"
+  },
+  "get_api_agent_v1_tags": {
+    "method": "GET",
+    "path": "/api/agent/v1/tags",
+    "access": "Agent key · content:read",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "tags": [
+          {
+            "id": "01a2639a-4c19-7196-8f17-72dbcc326587",
+            "name": "Go Lang",
+            "slug": "go-lang",
+            "created_at": "2026-12-11T05:36:26Z",
+            "updated_at": "2026-12-11T05:36:26Z"
+          }
+        ]
+      }
+    },
+    "summary": "GET /api/agent/v1/tags"
+  },
+  "get_api_files_id_filename": {
+    "method": "GET",
+    "path": "/api/files/{id}/{filename}",
+    "access": "Public",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "image/png",
+    "response": {
+      "value": "Binary image/png bytes"
+    },
+    "summary": "Get the original image or a generated variant"
+  },
+  "get_api_v1_atom_xml": {
+    "method": "GET",
+    "path": "/api/v1/atom.xml",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/atom+xml",
+    "response": {
+      "value": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<feed xmlns=\"http://www.w3.org/2005/Atom\"><id>https://example.com</id><title>My Blog</title><updated>2026-12-11T05:36:31Z</updated><author><name>My Blog</name></author><link rel=\"alternate\" href=\"https://example.com\"></link><entry><id>urn:uuid:01a2639a-62b0-7e2c-99d4-47f8c6496fbb</id><title>live</title><link rel=\"alternate\" href=\"https://product.example.com/blog/live\"></link><published>2026-12-11T04:36:31Z</published><updated>2026-12-11T05:36:31Z</updated><summary type=\"text\"></summary><author><name>Owner</name></author></entry></feed>"
+    },
+    "summary": "Atom feed of the latest published posts"
+  },
+  "get_api_v1_authors": {
+    "method": "GET",
+    "path": "/api/v1/authors",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {
+      "page": 1,
+      "per_page": 20
+    },
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": [
+          {
+            "id": "01a2639a-6b99-7874-8787-216889b68c72",
+            "name": "Owner",
+            "slug": "yunus",
+            "bio": "Writes about tiny blogs.",
+            "website": "https://example.com",
+            "location": "Berlin",
+            "avatar": null
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "per_page": 20,
+          "total_items": 1,
+          "total_pages": 1
+        }
+      }
+    },
+    "summary": "List active authors"
+  },
+  "get_api_v1_authors_slug": {
+    "method": "GET",
+    "path": "/api/v1/authors/{slug}",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": {
+          "id": "01a2639a-6b99-7874-8787-216889b68c72",
+          "name": "Owner",
+          "slug": "yunus",
+          "bio": "Writes about tiny blogs.",
+          "website": "https://example.com",
+          "location": "Berlin",
+          "avatar": null
+        }
+      }
+    },
+    "summary": "Get an author by slug"
+  },
+  "get_api_v1_authors_slug_posts": {
+    "method": "GET",
+    "path": "/api/v1/authors/{slug}/posts",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": [
+          {
+            "locale": "en",
+            "translations": [],
+            "metadata": {},
+            "id": "01a2639a-6b9a-7f1f-b097-872e8ee44c7e",
+            "title": "Hello Authors",
+            "slug": "hello-authors",
+            "excerpt": "",
+            "content_html": "",
+            "cover_image": null,
+            "author": {
+              "id": "01a2639a-6b99-7874-8787-216889b68c72",
+              "name": "Owner",
+              "slug": "yunus",
+              "bio": "Writes about tiny blogs.",
+              "website": "https://example.com",
+              "location": "Berlin",
+              "avatar": null
+            },
+            "categories": [],
+            "tags": [],
+            "featured": false,
+            "seo": {
+              "title": null,
+              "description": null,
+              "canonical_url": null,
+              "og_image_url": null
+            },
+            "published_at": "2026-12-11T05:35:34Z",
+            "updated_at": "2026-12-11T05:36:34Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "per_page": 20,
+          "total_items": 1,
+          "total_pages": 1
+        }
+      }
+    },
+    "summary": "List published posts by an author"
+  },
+  "get_api_v1_categories": {
+    "method": "GET",
+    "path": "/api/v1/categories",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {
+      "page": 1,
+      "per_page": 20
+    },
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": [
+          {
+            "id": "01a2639a-6fbc-7269-808e-731588b40d1b",
+            "name": "News",
+            "slug": "news",
+            "description": ""
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "per_page": 20,
+          "total_items": 1,
+          "total_pages": 1
+        }
+      }
+    },
+    "summary": "List all categories"
+  },
+  "get_api_v1_categories_slug": {
+    "method": "GET",
+    "path": "/api/v1/categories/{slug}",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": {
+          "id": "01a2639a-6fbc-7269-808e-731588b40d1b",
+          "name": "News",
+          "slug": "news",
+          "description": ""
+        }
+      }
+    },
+    "summary": "Get a category by slug"
+  },
+  "get_api_v1_categories_slug_posts": {
+    "method": "GET",
+    "path": "/api/v1/categories/{slug}/posts",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {
+      "search": "cafe subma",
+      "per_page": "1",
+      "sort": "title"
+    },
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": [
+          {
+            "locale": "en",
+            "translations": [],
+            "metadata": {},
+            "id": "01a2639a-6b52-78a6-a1b2-6bbbc796767a",
+            "title": "Public review",
+            "slug": "public-review",
+            "excerpt": "Café update",
+            "content_html": "<p>Unique submarine launch</p>",
+            "cover_image": null,
+            "author": {
+              "id": "01a2639a-6b50-7ecd-8b1f-0974e5679a58",
+              "name": "Owner",
+              "slug": "owner",
+              "bio": null,
+              "website": null,
+              "location": null,
+              "avatar": null
+            },
+            "categories": [
+              {
+                "id": "01a2639a-6b51-7b1b-9f79-110c299a91b0",
+                "name": "News",
+                "slug": "news"
+              }
+            ],
+            "tags": [
+              {
+                "id": "01a2639a-6b52-715b-a7e1-d12776263613",
+                "name": "Release",
+                "slug": "release"
+              }
+            ],
+            "featured": false,
+            "seo": {
+              "title": null,
+              "description": null,
+              "canonical_url": null,
+              "og_image_url": null
+            },
+            "published_at": "2026-12-11T04:36:34Z",
+            "updated_at": "2026-12-11T05:36:34Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "per_page": 1,
+          "total_items": 1,
+          "total_pages": 1
+        }
+      }
+    },
+    "summary": "List published posts in a category"
+  },
+  "get_api_v1_feed_atom": {
+    "method": "GET",
+    "path": "/api/v1/feed.atom",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/atom+xml",
+    "response": {
+      "value": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<feed xmlns=\"http://www.w3.org/2005/Atom\">\n  <title>My Blog</title>\n  <link rel=\"alternate\" href=\"https://example.com\"></link>\n  <link rel=\"self\" href=\"https://press.example.com/api/v1/feed.atom\" type=\"application/atom+xml\"></link>\n  <id>https://example.com</id>\n  <updated>2026-12-11T05:36:34Z</updated>\n  <entry>\n    <title>Newer Post</title>\n    <link rel=\"alternate\" href=\"https://example.com/blog/newer-post\"></link>\n    <id>urn:uuid:01a2639a-6bed-7ae1-a38a-4d95bc9a4ec0</id>\n    <published>2026-12-11T04:36:34Z</published>\n    <updated>2026-12-11T05:36:34Z</updated>\n    <author>\n      <name>Owner</name>\n    </author>\n    <summary>Newer excerpt.</summary>\n    <content type=\"html\">&lt;p&gt;Newer body&lt;/p&gt;</content>\n  </entry>\n  <entry>\n    <title>Older Post</title>\n    <link rel=\"alternate\" href=\"https://example.com/older-post\"></link>\n    <id>urn:uuid:01a2639a-6bec-7785-b066-cdc7d1aacba1</id>\n    <published>2026-12-11T03:36:34Z</published>\n    <updated>2026-12-11T05:36:34Z</updated>\n    <author>\n      <name>Owner</name>\n    </author>\n    <summary>Older excerpt.</summary>\n    <content type=\"html\">&lt;p&gt;Older body&lt;/p&gt;</content>\n  </entry>\n</feed>\n"
+    },
+    "summary": "Atom 1.0 feed of published posts"
+  },
+  "get_api_v1_feed_rss": {
+    "method": "GET",
+    "path": "/api/v1/feed.rss",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/rss+xml",
+    "response": {
+      "value": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\">\n  <channel>\n    <title>My Blog</title>\n    <link>https://example.com</link>\n    <description>Posts from My Blog</description>\n    <lastBuildDate>Fri, 11 Dec 2026 05:36:34 +0000</lastBuildDate>\n    <item>\n      <title>Newer Post</title>\n      <link>https://example.com/blog/newer-post</link>\n      <guid isPermaLink=\"false\">urn:uuid:01a2639a-6bed-7ae1-a38a-4d95bc9a4ec0</guid>\n      <pubDate>Fri, 11 Dec 2026 04:36:34 +0000</pubDate>\n      <description>Newer excerpt.</description>\n    </item>\n    <item>\n      <title>Older Post</title>\n      <link>https://example.com/older-post</link>\n      <guid isPermaLink=\"false\">urn:uuid:01a2639a-6bec-7785-b066-cdc7d1aacba1</guid>\n      <pubDate>Fri, 11 Dec 2026 03:36:34 +0000</pubDate>\n      <description>Older excerpt.</description>\n    </item>\n  </channel>\n</rss>\n"
+    },
+    "summary": "RSS 2.0 feed of published posts"
+  },
+  "get_api_v1_feed_xml": {
+    "method": "GET",
+    "path": "/api/v1/feed.xml",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/rss+xml",
+    "response": {
+      "value": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\"><channel><title>My Blog</title><link>https://example.com</link><description>Latest posts from My Blog</description><language>en</language><lastBuildDate>Fri, 11 Dec 2026 05:36:31 +0000</lastBuildDate><item><title>live</title><link>https://product.example.com/blog/live</link><description></description><guid isPermaLink=\"false\">urn:uuid:01a2639a-62b0-7e2c-99d4-47f8c6496fbb</guid><pubDate>Fri, 11 Dec 2026 04:36:31 +0000</pubDate><creator xmlns=\"http://purl.org/dc/elements/1.1/\">Owner</creator></item></channel></rss>"
+    },
+    "summary": "RSS 2.0 feed of the latest published posts"
+  },
+  "get_api_v1_forms_slug": {
+    "method": "GET",
+    "path": "/api/v1/forms/{slug}",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": {
+          "captcha_provider": "turnstile",
+          "name": "Contact",
+          "slug": "contact",
+          "fields": [
+            {
+              "key": "email",
+              "label": "Your email",
+              "type": "email",
+              "required": true
+            }
+          ],
+          "submit_label": "Get in touch",
+          "success_message": "Your message is on its way.",
+          "captcha_site_key": "EXAMPLE_CAPTCHA_SITE_KEY"
+        }
+      }
+    },
+    "summary": "Load the current published form for the hosted page or a headless frontend"
+  },
+  "get_api_v1_pages": {
+    "method": "GET",
+    "path": "/api/v1/pages",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": [
+          {
+            "locale": "en",
+            "translations": [],
+            "metadata": {},
+            "id": "01a2639a-6457-76a7-a1cc-041eb4bb970f",
+            "title": "page",
+            "slug": "page",
+            "excerpt": "",
+            "content_html": "<p>Before</p><iframe src=\"/f/contact\" title=\"Public &lt;Contact&gt; &amp; team\" loading=\"lazy\" width=\"100%\" height=\"620\" style=\"border:0\"></iframe><pre><code>[form slug=&#34;contact&#34;]</code></pre><p>After</p>",
+            "cover_image": null,
+            "author": {
+              "id": "01a2639a-6449-794a-a13f-e3eebba9cf2d",
+              "name": "Owner",
+              "slug": "owner",
+              "bio": null,
+              "website": null,
+              "location": null,
+              "avatar": null
+            },
+            "categories": [],
+            "tags": [],
+            "featured": false,
+            "seo": {
+              "title": null,
+              "description": null,
+              "canonical_url": null,
+              "og_image_url": null
+            },
+            "published_at": "2026-12-11T05:36:32Z",
+            "updated_at": "2026-12-11T05:36:32Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "per_page": 20,
+          "total_items": 1,
+          "total_pages": 1
+        }
+      }
+    },
+    "summary": "List published standalone pages"
+  },
+  "get_api_v1_pages_slug": {
+    "method": "GET",
+    "path": "/api/v1/pages/{slug}",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": {
+          "locale": "en",
+          "translations": [],
+          "metadata": {},
+          "id": "01a2639a-6323-7b90-ab37-5c5a8d5e65de",
+          "title": "Confirmation",
+          "slug": "confirmation",
+          "excerpt": "",
+          "content_html": "",
+          "cover_image": null,
+          "author": {
+            "id": "01a2639a-6321-7bf2-9ffe-6134faa2cce2",
+            "name": "Owner",
+            "slug": "owner",
+            "bio": null,
+            "website": null,
+            "location": null,
+            "avatar": null
+          },
+          "categories": [],
+          "tags": [],
+          "featured": false,
+          "seo": {
+            "title": null,
+            "description": null,
+            "canonical_url": null,
+            "og_image_url": null,
+            "noindex": true
+          },
+          "published_at": "2026-12-11T05:35:32Z",
+          "updated_at": "2026-12-11T05:36:32Z"
+        }
+      }
+    },
+    "summary": "Get a published standalone page by slug"
+  },
+  "get_api_v1_posts": {
+    "method": "GET",
+    "path": "/api/v1/posts",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {
+      "page": 1,
+      "per_page": 20,
+      "view": "summary"
+    },
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": [
+          {
+            "id": "01a2639a-4ae6-70bf-99b6-b68c4040fd28",
+            "title": "Hello",
+            "slug": "hello",
+            "excerpt": "",
+            "published_at": "2026-12-11T05:36:25Z",
+            "cover_image": null
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "per_page": 20,
+          "total_items": 1,
+          "total_pages": 1
+        }
+      }
+    },
+    "summary": "List published posts"
+  },
+  "get_api_v1_posts_slug": {
+    "method": "GET",
+    "path": "/api/v1/posts/{slug}",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": {
+          "locale": "en",
+          "translations": [],
+          "metadata": {
+            "flags": [
+              "a",
+              "b"
+            ],
+            "hero": "shipped"
+          },
+          "id": "01a2639a-556b-7670-9929-f73453fca443",
+          "title": "Meta Post",
+          "slug": "meta-post",
+          "excerpt": "",
+          "content_html": "",
+          "cover_image": null,
+          "author": {
+            "id": "01a2639a-556a-78f4-b800-7c5fad605375",
+            "name": "Owner",
+            "slug": "owner",
+            "bio": null,
+            "website": null,
+            "location": null,
+            "avatar": null
+          },
+          "categories": [],
+          "tags": [],
+          "featured": false,
+          "seo": {
+            "title": null,
+            "description": null,
+            "canonical_url": null,
+            "og_image_url": null
+          },
+          "published_at": "2026-12-11T05:35:28Z",
+          "updated_at": "2026-12-11T05:36:28Z"
+        }
+      }
+    },
+    "summary": "Get a published post by slug"
+  },
+  "get_api_v1_preview_pages_slug": {
+    "method": "GET",
+    "path": "/api/v1/preview/pages/{slug}",
+    "access": "Post or page preview token, or API key · preview:read",
+    "query": {
+      "token": "EXAMPLE_TOKEN"
+    },
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": {
+          "locale": "en",
+          "translations": [],
+          "metadata": {},
+          "id": "01a2639a-6457-76a7-a1cc-041eb4bb970f",
+          "title": "page",
+          "slug": "page",
+          "excerpt": "",
+          "content_html": "<p>Before</p><iframe src=\"/f/contact\" title=\"Public &lt;Contact&gt; &amp; team\" loading=\"lazy\" width=\"100%\" height=\"620\" style=\"border:0\"></iframe><pre><code>[form slug=&#34;contact&#34;]</code></pre><p>After</p>",
+          "cover_image": null,
+          "author": {
+            "id": "01a2639a-6449-794a-a13f-e3eebba9cf2d",
+            "name": "Owner",
+            "slug": "owner",
+            "bio": null,
+            "website": null,
+            "location": null,
+            "avatar": null
+          },
+          "categories": [],
+          "tags": [],
+          "featured": false,
+          "seo": {
+            "title": null,
+            "description": null,
+            "canonical_url": null,
+            "og_image_url": null
+          },
+          "published_at": null,
+          "updated_at": "2026-12-11T05:36:32Z"
+        }
+      }
+    },
+    "summary": "Preview a standalone page with a signed token"
+  },
+  "get_api_v1_preview_posts_slug": {
+    "method": "GET",
+    "path": "/api/v1/preview/posts/{slug}",
+    "access": "Post or page preview token, or API key · preview:read",
+    "query": {
+      "token": "EXAMPLE_TOKEN"
+    },
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": {
+          "locale": "en",
+          "translations": [],
+          "metadata": {},
+          "id": "01a2639a-4ae6-70bf-99b6-b68c4040fd28",
+          "title": "Hello",
+          "slug": "hello",
+          "excerpt": "",
+          "content_html": "",
+          "cover_image": null,
+          "author": {
+            "id": "01a2639a-4ae5-70af-86d3-2f922af80e85",
+            "name": "Owner",
+            "slug": "owner",
+            "bio": null,
+            "website": null,
+            "location": null,
+            "avatar": null
+          },
+          "categories": [],
+          "tags": [],
+          "featured": false,
+          "seo": {
+            "title": null,
+            "description": null,
+            "canonical_url": null,
+            "og_image_url": null
+          },
+          "published_at": "2026-12-11T05:36:25Z",
+          "updated_at": "2026-12-11T05:36:25Z"
+        }
+      }
+    },
+    "summary": "Preview a post by slug with a signed token"
+  },
+  "get_api_v1_redirects_pages_slug": {
+    "method": "GET",
+    "path": "/api/v1/redirects/pages/{slug}",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": {
+          "from_slug": "page-one",
+          "status": 301,
+          "to_slug": "page-three"
+        }
+      }
+    },
+    "summary": "Resolve a former public slug to the entry's current slug"
+  },
+  "get_api_v1_redirects_posts_slug": {
+    "method": "GET",
+    "path": "/api/v1/redirects/posts/{slug}",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": {
+          "from_slug": "post-one",
+          "status": 301,
+          "to_slug": "post-three"
+        }
+      }
+    },
+    "summary": "Resolve a former public slug to the entry's current slug"
+  },
+  "get_api_v1_sitemap_xml": {
+    "method": "GET",
+    "path": "/api/v1/sitemap.xml",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/xml",
+    "response": {
+      "value": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>https://product.example.com/blog/live</loc><lastmod>2026-12-11T05:36:31Z</lastmod></url></urlset>"
+    },
+    "summary": "XML sitemap of published post and page URLs"
+  },
+  "get_api_v1_tags": {
+    "method": "GET",
+    "path": "/api/v1/tags",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {
+      "page": 1,
+      "per_page": 20
+    },
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": [
+          {
+            "id": "01a2639a-6fbc-7a4c-bb49-be2e8102ad7e",
+            "name": "Go",
+            "slug": "go"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "per_page": 20,
+          "total_items": 1,
+          "total_pages": 1
+        }
+      }
+    },
+    "summary": "List all tags"
+  },
+  "get_api_v1_tags_slug": {
+    "method": "GET",
+    "path": "/api/v1/tags/{slug}",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": {
+          "id": "01a2639a-6fbc-7a4c-bb49-be2e8102ad7e",
+          "name": "Go",
+          "slug": "go"
+        }
+      }
+    },
+    "summary": "Get a tag by slug"
+  },
+  "get_api_v1_tags_slug_posts": {
+    "method": "GET",
+    "path": "/api/v1/tags/{slug}/posts",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {
+      "search": "cafe subma",
+      "per_page": "1",
+      "sort": "title"
+    },
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": [
+          {
+            "locale": "en",
+            "translations": [],
+            "metadata": {},
+            "id": "01a2639a-6b52-78a6-a1b2-6bbbc796767a",
+            "title": "Public review",
+            "slug": "public-review",
+            "excerpt": "Café update",
+            "content_html": "<p>Unique submarine launch</p>",
+            "cover_image": null,
+            "author": {
+              "id": "01a2639a-6b50-7ecd-8b1f-0974e5679a58",
+              "name": "Owner",
+              "slug": "owner",
+              "bio": null,
+              "website": null,
+              "location": null,
+              "avatar": null
+            },
+            "categories": [
+              {
+                "id": "01a2639a-6b51-7b1b-9f79-110c299a91b0",
+                "name": "News",
+                "slug": "news"
+              }
+            ],
+            "tags": [
+              {
+                "id": "01a2639a-6b52-715b-a7e1-d12776263613",
+                "name": "Release",
+                "slug": "release"
+              }
+            ],
+            "featured": false,
+            "seo": {
+              "title": null,
+              "description": null,
+              "canonical_url": null,
+              "og_image_url": null
+            },
+            "published_at": "2026-12-11T04:36:34Z",
+            "updated_at": "2026-12-11T05:36:34Z"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "per_page": 1,
+          "total_items": 1,
+          "total_pages": 1
+        }
+      }
+    },
+    "summary": "List published posts with a tag"
+  },
+  "get_healthz": {
+    "method": "GET",
+    "path": "/healthz",
+    "access": "Public",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "status": "ok",
+        "version": "0.1.0-test"
+      }
+    },
+    "summary": "Liveness probe"
+  },
+  "patch_api_admin_v1_auth_me": {
+    "method": "PATCH",
+    "path": "/api/admin/v1/auth/me",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "name": "Publisher"
+      }
+    },
+    "response": {
+      "value": {
+        "user": {
+          "id": "01a2639a-4755-7616-8772-fbf7c2833e26",
+          "name": "Publisher",
+          "email": "owner@example.com",
+          "role": "owner",
+          "slug": "owner",
+          "bio": "",
+          "website": "",
+          "location": "",
+          "avatar": "",
+          "active": true,
+          "last_login_at": null,
+          "created_at": "2026-12-11T05:36:24Z"
+        }
+      }
+    },
+    "summary": "PATCH /api/admin/v1/auth/me"
+  },
+  "patch_api_admin_v1_categories_id": {
+    "method": "PATCH",
+    "path": "/api/admin/v1/categories/{id}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "name": "Technology"
+      }
+    },
+    "response": {
+      "value": {
+        "category": {
+          "id": "01a2639a-4bda-75f7-821b-6ce210c1b30a",
+          "name": "Technology",
+          "slug": "tech",
+          "description": "",
+          "created_at": "2026-12-11T05:36:26Z",
+          "updated_at": "2026-12-11T05:36:26Z"
+        }
+      }
+    },
+    "summary": "PATCH /api/admin/v1/categories/{id}"
+  },
+  "patch_api_admin_v1_media_folders_id": {
+    "method": "PATCH",
+    "path": "/api/admin/v1/media-folders/{id}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "name": "Visuals",
+        "parent_id": "01a2639a-6a5e-70a0-9068-5b301dcd7f4a"
+      }
+    },
+    "response": {
+      "value": {
+        "folder": {
+          "id": "01a2639a-6a5e-75b8-976d-d5bcef7803da",
+          "name": "Visuals",
+          "parent_id": "01a2639a-6a5e-70a0-9068-5b301dcd7f4a"
+        }
+      }
+    },
+    "summary": "Rename a folder or move its subtree to a new parent"
+  },
+  "patch_api_admin_v1_media_id": {
+    "method": "PATCH",
+    "path": "/api/admin/v1/media/{id}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "alt": "A scenic photo"
+      }
+    },
+    "response": {
+      "value": {
+        "media": {
+          "id": "01a2639a-537c-7e11-bd73-ace6c7ec24a5",
+          "url": "/api/files/01a2639a-537c-7e11-bd73-ace6c7ec24a5/photo.png",
+          "filename": "photo.png",
+          "mime": "image/png",
+          "size": 84,
+          "width": 4,
+          "height": 3,
+          "alt": "A scenic photo",
+          "created_at": "2026-12-11T05:36:28Z"
+        }
+      }
+    },
+    "summary": "PATCH /api/admin/v1/media/{id}"
+  },
+  "patch_api_admin_v1_posts_id": {
+    "method": "PATCH",
+    "path": "/api/admin/v1/posts/{id}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "title": "Second Renamed"
+      }
+    },
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-4c98-73a1-a6b1-5aa386e8ab1d",
+          "title": "Second Renamed",
+          "slug": "custom-slug",
+          "status": "draft",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-4c96-75a9-a5ad-d28df84b81d2",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": null,
+          "created_at": "2026-12-11T05:36:26Z",
+          "updated_at": "2026-12-11T05:36:26Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "PATCH /api/admin/v1/posts/{id}"
+  },
+  "patch_api_admin_v1_posts_id_working_draft": {
+    "method": "PATCH",
+    "path": "/api/admin/v1/posts/{id}/working-draft",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json",
+      "If-Match": "\"<current-draft-etag>\""
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "seo_noindex": true
+      }
+    },
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-6323-7042-b7da-1fda51dde4d3",
+          "title": "Campaign announcement",
+          "slug": "campaign",
+          "status": "draft",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-6321-7bf2-9ffe-6134faa2cce2",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": "2026-12-11T05:35:32Z",
+          "created_at": "2026-12-11T05:36:32Z",
+          "updated_at": "2026-12-11T05:36:32.037499Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": true,
+          "canonical_url": ""
+        },
+        "working_draft": {
+          "id": "01a2639a-6325-7753-bcb9-b1dab60873a4",
+          "scheduled_for": null,
+          "updated_at": "2026-12-11T05:36:32.037499Z"
+        }
+      }
+    },
+    "summary": "PATCH /api/admin/v1/posts/{id}/working-draft"
+  },
+  "patch_api_admin_v1_settings": {
+    "method": "PATCH",
+    "path": "/api/admin/v1/settings",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "admin_title": "Studio Desk"
+      }
+    },
+    "response": {
+      "value": {
+        "settings": {
+          "available_locales": [
+            "en"
+          ],
+          "require_review_before_publish": false,
+          "site_name": "My Blog",
+          "site_url": "https://example.com",
+          "admin_title": "Studio Desk",
+          "locale": "en",
+          "timezone": "UTC",
+          "default_author": null,
+          "cors_origins": [],
+          "public_api_enabled": true,
+          "preview_url_template": null,
+          "post_url_template": null,
+          "page_url_template": null,
+          "webhook_user_agent": "PocketPress"
+        }
+      }
+    },
+    "summary": "PATCH /api/admin/v1/settings"
+  },
+  "patch_api_admin_v1_tags_id": {
+    "method": "PATCH",
+    "path": "/api/admin/v1/tags/{id}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "name": "Design"
+      }
+    },
+    "response": {
+      "value": {
+        "tag": {
+          "id": "01a2639a-4c19-7196-8f17-72dbcc326587",
+          "name": "Design",
+          "slug": "go-lang",
+          "created_at": "2026-12-11T05:36:26.137104Z",
+          "updated_at": "2026-12-11T05:36:26.137104Z"
+        }
+      }
+    },
+    "summary": "PATCH /api/admin/v1/tags/{id}"
+  },
+  "patch_api_admin_v1_templates_id": {
+    "method": "PATCH",
+    "path": "/api/admin/v1/templates/{id}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "name": "Release notes"
+      }
+    },
+    "response": {
+      "value": {
+        "template": {
+          "id": "01a2639a-5a37-755b-a03f-e90ea3d4367c",
+          "name": "Release notes",
+          "description": "Monthly changelog starter",
+          "title": "Changelog entry",
+          "excerpt": "What shipped this month.",
+          "content_json": "{}",
+          "content_html": "<p>Highlights</p>",
+          "cover_image": null,
+          "categories": [
+            {
+              "id": "01a2639a-5a35-7557-8d41-45b9e3346d90",
+              "name": "News",
+              "slug": "news"
+            }
+          ],
+          "tags": [
+            {
+              "id": "01a2639a-5a36-7226-9b6d-6b4b92924a4a",
+              "name": "Release",
+              "slug": "release"
+            }
+          ],
+          "featured": true,
+          "seo_title": "Changelog SEO",
+          "seo_description": "",
+          "canonical_url": "",
+          "og_image": null,
+          "locale": "en",
+          "created_by": "01a2639a-5a34-75c8-a8bb-7d472a445479",
+          "created_at": "2026-12-11T05:36:29Z",
+          "updated_at": "2026-12-11T05:36:29Z"
+        }
+      }
+    },
+    "summary": "PATCH /api/admin/v1/templates/{id}"
+  },
+  "patch_api_admin_v1_users_id": {
+    "method": "PATCH",
+    "path": "/api/admin/v1/users/{id}",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "active": false
+      }
+    },
+    "response": {
+      "value": {
+        "user": {
+          "id": "01a2639a-4ebe-7dd6-9917-e792718b0850",
+          "name": "Ed Writer",
+          "email": "editor@example.com",
+          "role": "editor",
+          "slug": "ed-writer",
+          "bio": "",
+          "website": "",
+          "location": "",
+          "avatar": "",
+          "active": false,
+          "last_login_at": null,
+          "created_at": "2026-12-11T05:36:26Z"
+        }
+      }
+    },
+    "summary": "PATCH /api/admin/v1/users/{id}"
+  },
+  "patch_api_admin_v1_webhooks_id": {
+    "method": "PATCH",
+    "path": "/api/admin/v1/webhooks/{id}",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "active": false,
+        "events": [
+          "post.deleted"
+        ],
+        "name": "Rebuild (staging)"
+      }
+    },
+    "response": {
+      "value": {
+        "webhook": {
+          "filters": {
+            "category_ids": [],
+            "tag_ids": []
+          },
+          "id": "01a2639a-6055-7cc9-9ecf-4cf4e845049d",
+          "name": "Rebuild (staging)",
+          "url": "https://example.com/api/pocketpress-webhook",
+          "events": [
+            "post.deleted"
+          ],
+          "category_ids": [],
+          "tag_ids": [],
+          "active": false,
+          "created_at": "2026-12-11T05:36:31Z"
+        }
+      }
+    },
+    "summary": "PATCH /api/admin/v1/webhooks/{id}"
+  },
+  "patch_api_agent_v1_content_id": {
+    "method": "PATCH",
+    "path": "/api/agent/v1/content/{id}",
+    "access": "Agent key · draft:write",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "content_html": "<p>Revised draft</p>"
+      }
+    },
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "kind": "page",
+          "id": "01a2639a-7350-79df-94cd-7b689bf55a6e",
+          "title": "Agent draft",
+          "slug": "agent-draft",
+          "status": "draft",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-730f-7710-8093-c05092f568e0",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": {
+            "id": "01a2639a-734e-74c2-8ca5-8e6a8b8bda76",
+            "url": "/api/files/01a2639a-734e-74c2-8ca5-8e6a8b8bda76/agent.png",
+            "alt": "",
+            "width": 4,
+            "height": 3
+          },
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": null,
+          "created_at": "2026-12-11T05:36:36Z",
+          "updated_at": "2026-12-11T05:36:36Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "<p>Revised draft</p>",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "PATCH /api/agent/v1/content/{id}"
+  },
+  "patch_api_agent_v1_content_id_working_draft": {
+    "method": "PATCH",
+    "path": "/api/agent/v1/content/{id}/working-draft",
+    "access": "Agent key · draft:write",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY",
+      "Content-Type": "application/json",
+      "If-Match": "\"<current-draft-etag>\""
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "title": "Suggested title"
+      }
+    },
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-74a0-762a-9f71-c382141fde2b",
+          "title": "Suggested title",
+          "slug": "public-title",
+          "status": "draft",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-749f-7956-84b6-1c10c231cf10",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": "2026-12-11T05:36:36Z",
+          "created_at": "2026-12-11T05:36:36Z",
+          "updated_at": "2026-12-11T05:36:36.515012Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        },
+        "working_draft": {
+          "id": "01a2639a-74a2-7f0b-9fbc-f7f16fb24ab9",
+          "scheduled_for": null,
+          "updated_at": "2026-12-11T05:36:36.515012Z"
+        }
+      }
+    },
+    "summary": "PATCH /api/agent/v1/content/{id}/working-draft"
+  },
+  "post_api_admin_v1_agent_keys": {
+    "method": "POST",
+    "path": "/api/admin/v1/agent-keys",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "name": "Copywriter"
+      }
+    },
+    "response": {
+      "value": {
+        "key": {
+          "id": "01a2639a-638a-795a-b610-06d65b74d3fd",
+          "name": "Copywriter",
+          "prefix": "EXAMPLE_PREFIX",
+          "scopes": [
+            "content:read",
+            "draft:write",
+            "media:read",
+            "preview:read"
+          ],
+          "expires_at": null,
+          "revoked_at": null
+        },
+        "token": "EXAMPLE_TOKEN"
+      }
+    },
+    "summary": "POST /api/admin/v1/agent-keys"
+  },
+  "post_api_admin_v1_api_keys": {
+    "method": "POST",
+    "path": "/api/admin/v1/api-keys",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "name": "CI reader",
+        "scopes": [
+          "content:read",
+          "preview:read"
+        ]
+      }
+    },
+    "response": {
+      "value": {
+        "api_key": {
+          "id": "01a2639a-495c-7e15-8cff-ce884dd95e45",
+          "name": "CI reader",
+          "prefix": "EXAMPLE_PREFIX",
+          "scopes": [
+            "content:read",
+            "preview:read"
+          ],
+          "expires_at": null,
+          "last_used_at": null,
+          "revoked_at": null,
+          "created_at": "2026-12-11T05:36:25.436924Z"
+        },
+        "key": "EXAMPLE_API_KEY"
+      }
+    },
+    "summary": "POST /api/admin/v1/api-keys"
+  },
+  "post_api_admin_v1_api_keys_id_revoke": {
+    "method": "POST",
+    "path": "/api/admin/v1/api-keys/{id}/revoke",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "api_key": {
+          "id": "01a2639a-495c-7e15-8cff-ce884dd95e45",
+          "name": "CI reader",
+          "prefix": "EXAMPLE_PREFIX",
+          "scopes": [
+            "content:read",
+            "preview:read"
+          ],
+          "expires_at": null,
+          "last_used_at": null,
+          "revoked_at": "2026-12-11T05:36:25Z",
+          "created_at": "2026-12-11T05:36:25Z"
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/api-keys/{id}/revoke"
+  },
+  "post_api_admin_v1_auth_login": {
+    "method": "POST",
+    "path": "/api/admin/v1/auth/login",
+    "access": "Login credentials",
+    "query": {},
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "email": "writer@example.com",
+        "password": "EXAMPLE_PASSWORD"
+      }
+    },
+    "response": {
+      "value": {
+        "user": {
+          "id": "01a2639a-476e-795a-b386-02e87004cf98",
+          "name": "Writer",
+          "email": "writer@example.com",
+          "role": "editor",
+          "slug": "writer",
+          "bio": "",
+          "website": "",
+          "location": "",
+          "avatar": "",
+          "active": true,
+          "last_login_at": "2026-12-11T05:36:24.965847Z",
+          "created_at": "2026-12-11T05:36:24Z"
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/auth/login"
+  },
+  "post_api_admin_v1_auth_logout": {
+    "method": "POST",
+    "path": "/api/admin/v1/auth/logout",
+    "access": "Current session, if present",
+    "query": {},
+    "headers": {},
+    "status": 204,
+    "responseType": "",
+    "summary": "POST /api/admin/v1/auth/logout"
+  },
+  "post_api_admin_v1_backups": {
+    "method": "POST",
+    "path": "/api/admin/v1/backups",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {}
+    },
+    "response": {
+      "value": {
+        "name": "pocketpress-backup-20261201-120000-example.zip",
+        "created_at": "2026-12-01T12:00:00Z",
+        "size": 8452
+      }
+    },
+    "summary": "POST /api/admin/v1/backups"
+  },
+  "post_api_admin_v1_categories": {
+    "method": "POST",
+    "path": "/api/admin/v1/categories",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "name": "Big News"
+      }
+    },
+    "response": {
+      "value": {
+        "category": {
+          "id": "01a2639a-4bd8-7e0d-a05d-c71c653538c3",
+          "name": "Big News",
+          "slug": "big-news",
+          "description": "",
+          "created_at": "2026-12-11T05:36:26.072921Z",
+          "updated_at": "2026-12-11T05:36:26.072921Z"
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/categories"
+  },
+  "post_api_admin_v1_custom_field_groups": {
+    "method": "POST",
+    "path": "/api/admin/v1/custom-field-groups",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "fields": [
+          {
+            "key": "password",
+            "label": "Password",
+            "type": "password"
+          },
+          {
+            "key": "accent",
+            "label": "Accent",
+            "type": "color_picker"
+          },
+          {
+            "key": "media",
+            "label": "Gallery",
+            "type": "gallery"
+          },
+          {
+            "key": "target",
+            "label": "Page Link",
+            "type": "page_link"
+          },
+          {
+            "key": "sizes",
+            "label": "Sizes",
+            "options": [
+              "Small",
+              "Large"
+            ],
+            "type": "checkbox"
+          },
+          {
+            "key": "priority",
+            "label": "Priority",
+            "max": 10,
+            "min": 0,
+            "step": 2,
+            "type": "range"
+          },
+          {
+            "fields": [
+              {
+                "key": "email",
+                "label": "Email",
+                "required": true,
+                "type": "email"
+              }
+            ],
+            "key": "rows",
+            "label": "Contacts",
+            "type": "repeater"
+          },
+          {
+            "key": "layout",
+            "label": "Layout",
+            "layouts": [
+              {
+                "fields": [
+                  {
+                    "key": "headline",
+                    "label": "Headline",
+                    "type": "text"
+                  },
+                  {
+                    "key": "picture",
+                    "label": "Picture",
+                    "type": "media"
+                  },
+                  {
+                    "key": "internal",
+                    "label": "Internal",
+                    "type": "password"
+                  }
+                ],
+                "key": "featured",
+                "label": "Featured"
+              }
+            ],
+            "type": "flexible_content"
+          },
+          {
+            "instructions": "For editors.",
+            "key": "notice",
+            "label": "Notice",
+            "type": "message"
+          },
+          {
+            "key": "body",
+            "label": "Body",
+            "type": "wysiwyg"
+          }
+        ],
+        "kind": "both",
+        "name": "Team settings"
+      }
+    },
+    "response": {
+      "value": {
+        "group": {
+          "id": "01a2639a-6273-78a2-a258-7cf1ba469ed5",
+          "name": "Team settings",
+          "kind": "both",
+          "fields": [
+            {
+              "key": "password",
+              "label": "Password",
+              "type": "password",
+              "required": false
+            },
+            {
+              "key": "accent",
+              "label": "Accent",
+              "type": "color_picker",
+              "required": false
+            },
+            {
+              "key": "media",
+              "label": "Gallery",
+              "type": "gallery",
+              "required": false
+            },
+            {
+              "key": "target",
+              "label": "Page Link",
+              "type": "page_link",
+              "required": false
+            },
+            {
+              "key": "sizes",
+              "label": "Sizes",
+              "type": "checkbox",
+              "required": false,
+              "options": [
+                "Small",
+                "Large"
+              ]
+            },
+            {
+              "key": "priority",
+              "label": "Priority",
+              "type": "range",
+              "required": false,
+              "min": 0,
+              "max": 10,
+              "step": 2
+            },
+            {
+              "key": "rows",
+              "label": "Contacts",
+              "type": "repeater",
+              "required": false,
+              "fields": [
+                {
+                  "key": "email",
+                  "label": "Email",
+                  "type": "email",
+                  "required": true
+                }
+              ]
+            },
+            {
+              "key": "layout",
+              "label": "Layout",
+              "type": "flexible_content",
+              "required": false,
+              "layouts": [
+                {
+                  "key": "featured",
+                  "label": "Featured",
+                  "fields": [
+                    {
+                      "key": "headline",
+                      "label": "Headline",
+                      "type": "text",
+                      "required": false
+                    },
+                    {
+                      "key": "picture",
+                      "label": "Picture",
+                      "type": "media",
+                      "required": false
+                    },
+                    {
+                      "key": "internal",
+                      "label": "Internal",
+                      "type": "password",
+                      "required": false
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "notice",
+              "label": "Notice",
+              "type": "message",
+              "required": false,
+              "instructions": "For editors."
+            },
+            {
+              "key": "body",
+              "label": "Body",
+              "type": "wysiwyg",
+              "required": false
+            }
+          ]
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/custom-field-groups"
+  },
+  "post_api_admin_v1_deliveries_id_retry": {
+    "method": "POST",
+    "path": "/api/admin/v1/deliveries/{id}/retry",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 202,
+    "responseType": "",
+    "summary": "POST /api/admin/v1/deliveries/{id}/retry"
+  },
+  "post_api_admin_v1_forms": {
+    "method": "POST",
+    "path": "/api/admin/v1/forms",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "captcha_provider": "hcaptcha",
+        "fields": [
+          {
+            "key": "email",
+            "label": "Your email",
+            "required": true,
+            "type": "email"
+          }
+        ],
+        "name": "Contact",
+        "slug": "contact",
+        "submit_label": "Get in touch",
+        "success_message": "Your message is on its way."
+      }
+    },
+    "response": {
+      "value": {
+        "form": {
+          "id": "01a2639a-640d-7ca6-8d5b-3419be88ce1d",
+          "draft": {
+            "captcha_provider": "hcaptcha",
+            "name": "Contact",
+            "slug": "contact",
+            "fields": [
+              {
+                "key": "email",
+                "label": "Your email",
+                "type": "email",
+                "required": true
+              }
+            ],
+            "submit_label": "Get in touch",
+            "success_message": "Your message is on its way."
+          },
+          "published": null,
+          "slug_locked": false,
+          "created_at": "2026-12-11T05:36:32.269827Z",
+          "updated_at": "2026-12-11T05:36:32.269827Z",
+          "published_at": null,
+          "submission_count": 0
+        }
+      }
+    },
+    "summary": "Create a draft form"
+  },
+  "post_api_admin_v1_forms_id_publish": {
+    "method": "POST",
+    "path": "/api/admin/v1/forms/{id}/publish",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "form": {
+          "id": "01a2639a-640d-7ca6-8d5b-3419be88ce1d",
+          "draft": {
+            "captcha_provider": "turnstile",
+            "name": "Contact",
+            "slug": "contact",
+            "fields": [
+              {
+                "key": "email",
+                "label": "Your email",
+                "type": "email",
+                "required": true
+              }
+            ],
+            "submit_label": "Get in touch",
+            "success_message": "Your message is on its way."
+          },
+          "published": {
+            "captcha_provider": "turnstile",
+            "name": "Contact",
+            "slug": "contact",
+            "fields": [
+              {
+                "key": "email",
+                "label": "Your email",
+                "type": "email",
+                "required": true
+              }
+            ],
+            "submit_label": "Get in touch",
+            "success_message": "Your message is on its way."
+          },
+          "slug_locked": true,
+          "created_at": "2026-12-11T05:36:32.269827Z",
+          "updated_at": "2026-12-11T05:36:32.271089Z",
+          "published_at": "2026-12-11T05:36:32.271089Z",
+          "submission_count": 0
+        }
+      }
+    },
+    "summary": "Publish the current draft, replacing any live definition"
+  },
+  "post_api_admin_v1_forms_id_unpublish": {
+    "method": "POST",
+    "path": "/api/admin/v1/forms/{id}/unpublish",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "form": {
+          "id": "01a2639a-644a-73f3-bc16-e9c236cd1155",
+          "draft": {
+            "name": "Unpublished name",
+            "slug": "contact",
+            "fields": [
+              {
+                "key": "email",
+                "label": "Your email",
+                "type": "email",
+                "required": true
+              }
+            ],
+            "submit_label": "Get in touch",
+            "success_message": "Your message is on its way."
+          },
+          "published": null,
+          "slug_locked": true,
+          "created_at": "2026-12-11T05:36:32.330256Z",
+          "updated_at": "2026-12-11T05:36:32.349794Z",
+          "published_at": null,
+          "submission_count": 0
+        }
+      }
+    },
+    "summary": "Close public submissions and remove the live form definition"
+  },
+  "post_api_admin_v1_invitations": {
+    "method": "POST",
+    "path": "/api/admin/v1/invitations",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "email": "new-editor@example.com",
+        "role": "editor"
+      }
+    },
+    "response": {
+      "value": {
+        "delivery": "manual",
+        "invitation": {
+          "id": "01a2639a-68c6-7b2f-a71b-28a84a4fcc47",
+          "email": "new-editor@example.com",
+          "role": "editor",
+          "status": "pending",
+          "created_at": "2026-12-11T05:36:33Z",
+          "expires_at": "2026-12-18T05:36:33Z"
+        },
+        "invite_url": "https://press.example.com/invite?token=EXAMPLE_TOKEN"
+      }
+    },
+    "summary": "Invite an owner or editor"
+  },
+  "post_api_admin_v1_invitations_accept": {
+    "method": "POST",
+    "path": "/api/admin/v1/invitations/accept",
+    "access": "Invitation token",
+    "query": {},
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "name": "Editor",
+        "password": "EXAMPLE_PASSWORD",
+        "token": "EXAMPLE_TOKEN"
+      }
+    },
+    "response": {
+      "value": {
+        "user": {
+          "id": "01a2639a-68df-792b-8ecf-bb5226eceb17",
+          "name": "Editor",
+          "email": "new-editor@example.com",
+          "role": "editor",
+          "slug": "01a2639a-68df-792b-8ecf-bb5226eceb17",
+          "bio": "",
+          "website": "",
+          "location": "",
+          "avatar": "",
+          "active": true,
+          "last_login_at": "2026-12-11T05:36:33.503522Z",
+          "created_at": "2026-12-11T05:36:33.503601Z"
+        }
+      }
+    },
+    "summary": "Exchange an invitation for a new account and admin session"
+  },
+  "post_api_admin_v1_invitations_lookup": {
+    "method": "POST",
+    "path": "/api/admin/v1/invitations/lookup",
+    "access": "Invitation token",
+    "query": {},
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "token": "EXAMPLE_TOKEN"
+      }
+    },
+    "response": {
+      "value": {
+        "invitation": {
+          "email": "new-editor@example.com",
+          "expires_at": "2026-12-18T05:36:33Z",
+          "role": "editor"
+        }
+      }
+    },
+    "summary": "Read the email, role and expiry for an invitation token"
+  },
+  "post_api_admin_v1_invitations_id_reissue": {
+    "method": "POST",
+    "path": "/api/admin/v1/invitations/{id}/reissue",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "delivery": "manual",
+        "invitation": {
+          "id": "01a2639a-68c6-7b2f-a71b-28a84a4fcc47",
+          "email": "new-editor@example.com",
+          "role": "editor",
+          "status": "pending",
+          "created_at": "2026-12-11T05:36:33Z",
+          "expires_at": "2026-12-18T05:36:33Z"
+        },
+        "invite_url": "https://press.example.com/invite?token=EXAMPLE_TOKEN"
+      }
+    },
+    "summary": "Replace an outstanding invitation link and reset its seven-day expiry"
+  },
+  "post_api_admin_v1_media": {
+    "method": "POST",
+    "path": "/api/admin/v1/media",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "multipart/form-data"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "file": "@cover.png"
+      }
+    },
+    "response": {
+      "value": {
+        "media": {
+          "id": "01a2639a-4b5c-7052-b6f5-162fe9ba1b77",
+          "url": "/api/files/01a2639a-4b5c-7052-b6f5-162fe9ba1b77/studio-logo.png",
+          "filename": "studio-logo.png",
+          "mime": "image/png",
+          "size": 84,
+          "width": 4,
+          "height": 3,
+          "alt": "",
+          "created_at": "2026-12-11T05:36:25.948257Z"
+        }
+      }
+    },
+    "summary": "Upload an image to the root or a specified folder"
+  },
+  "post_api_admin_v1_media_folders": {
+    "method": "POST",
+    "path": "/api/admin/v1/media-folders",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "name": "Press",
+        "parent_id": ""
+      }
+    },
+    "response": {
+      "value": {
+        "folder": {
+          "id": "01a2639a-5345-7e8a-96ac-251a0e44ca58",
+          "name": "Press",
+          "parent_id": ""
+        }
+      }
+    },
+    "summary": "Create a folder in the root or an existing folder"
+  },
+  "post_api_admin_v1_posts": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "slug": "hello",
+        "title": "Hello"
+      }
+    },
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-4ae6-70bf-99b6-b68c4040fd28",
+          "title": "Hello",
+          "slug": "hello",
+          "status": "draft",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-4ae5-70af-86d3-2f922af80e85",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": null,
+          "created_at": "2026-12-11T05:36:25Z",
+          "updated_at": "2026-12-11T05:36:25Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/posts"
+  },
+  "post_api_admin_v1_posts_import_export": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/import/export",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "posts": [
+          {
+            "title": "First import",
+            "slug": "first-import",
+            "excerpt": "",
+            "categories": [
+              "News"
+            ],
+            "tags": [
+              "Release"
+            ],
+            "content_html": "<p>Ready to edit</p>",
+            "content_json": "{\"root\":{\"type\":\"root\",\"children\":[{\"type\":\"paragraph\",\"children\":[]}]}}"
+          },
+          {
+            "title": "Second import",
+            "slug": "second-import",
+            "excerpt": "",
+            "categories": [
+              "News"
+            ],
+            "tags": [
+              "Release"
+            ],
+            "content_html": "<p>Ready to edit</p>",
+            "content_json": "{\"root\":{\"type\":\"root\",\"children\":[{\"type\":\"paragraph\",\"children\":[]}]}}"
+          }
+        ]
+      }
+    },
+    "response": {
+      "value": {
+        "posts": [
+          {
+            "id": "01a2639a-4fa5-714c-a810-bea2b473d89b",
+            "title": "First import",
+            "slug": "first-import"
+          },
+          {
+            "id": "01a2639a-4fa5-7451-9c1b-a95ad5180187",
+            "title": "Second import",
+            "slug": "second-import"
+          }
+        ]
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/import/export"
+  },
+  "post_api_admin_v1_posts_import_export_preview": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/import/export/preview",
+    "access": "Admin session",
+    "query": {
+      "format": "ghost"
+    },
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "data": {
+          "posts": [
+            {
+              "title": "Existing post",
+              "html": "<h2>Body</h2>",
+              "custom_excerpt": "<p>Summary</p>"
+            },
+            {
+              "title": "Second post",
+              "html": "<p>Hello</p>",
+              "status": "published"
+            },
+            {
+              "title": "Page item",
+              "type": "page"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "value": {
+        "posts": [
+          {
+            "title": "Existing post",
+            "slug": "existing-post",
+            "excerpt": "Summary",
+            "categories": [],
+            "tags": [],
+            "content_html": "<h2>Body</h2>",
+            "slug_taken": true,
+            "warnings": []
+          },
+          {
+            "title": "Second post",
+            "slug": "second-post",
+            "excerpt": "",
+            "categories": [],
+            "tags": [],
+            "content_html": "<p>Hello</p>",
+            "slug_taken": false,
+            "warnings": []
+          }
+        ],
+        "skipped": 1
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/import/export/preview"
+  },
+  "post_api_admin_v1_posts_import_ghost": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/import/ghost",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "posts": [
+          {
+            "id": "1",
+            "title": "Ghost Import",
+            "slug": "ghost-import",
+            "html": "<p>Hello <strong>Ghost</strong>.</p>",
+            "type": "post",
+            "status": "draft"
+          }
+        ],
+        "tags": [],
+        "posts_tags": []
+      }
+    },
+    "response": {
+      "value": {
+        "failed": [],
+        "imported": [
+          {
+            "post": {
+              "translation_group": null,
+              "translations": [],
+              "metadata": {},
+              "locale": "en",
+              "review_status": "none",
+              "review_note": "",
+              "reviewed_by": null,
+              "reviewed_at": null,
+              "submitted_for_review_at": null,
+              "id": "01a2639a-4fe5-7700-b5f1-b115bb26453a",
+              "title": "Ghost Import",
+              "slug": "ghost-import",
+              "status": "draft",
+              "excerpt": "",
+              "featured": false,
+              "author": {
+                "id": "01a2639a-4fe3-75bc-9bc2-e41977c69138",
+                "name": "Owner",
+                "slug": "owner"
+              },
+              "categories": [],
+              "tags": [],
+              "cover_image": null,
+              "og_image": null,
+              "scheduled_for": null,
+              "published_at": null,
+              "created_at": "2026-12-11T05:36:27Z",
+              "updated_at": "2026-12-11T05:36:27Z",
+              "custom_fields": {},
+              "content_json": "{\"root\":{\"children\":[{\"children\":[{\"detail\":0,\"format\":0,\"mode\":\"normal\",\"style\":\"\",\"text\":\"Hello\",\"type\":\"text\",\"version\":1},{\"detail\":0,\"format\":1,\"mode\":\"normal\",\"style\":\"\",\"text\":\"Ghost\",\"type\":\"text\",\"version\":1},{\"detail\":0,\"format\":0,\"mode\":\"normal\",\"style\":\"\",\"text\":\".\",\"type\":\"text\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"paragraph\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"root\",\"version\":1}}",
+              "content_html": "<p>Hello <strong>Ghost</strong>.</p>",
+              "seo_title": "",
+              "seo_description": "",
+              "seo_noindex": false,
+              "canonical_url": ""
+            },
+            "source_key": "ghost-import"
+          }
+        ]
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/import/ghost"
+  },
+  "post_api_admin_v1_posts_import_markdown": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/import/markdown",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "content_html": "<h1>Hello</h1><p>Body</p>",
+        "content_json": "{\"root\":{\"type\":\"root\",\"children\":[]}}",
+        "filename": "release.md",
+        "markdown": "---\ntitle: Imported article\ncategories: [News]\ntags: [Release]\n---\n# Hello\n\nBody"
+      }
+    },
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-5126-75a9-a48d-06f60c2384dc",
+          "title": "Imported article",
+          "slug": "imported-article",
+          "status": "draft",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-510c-75e3-89dd-88ddc4a9862f",
+            "name": "Editor",
+            "slug": "editor"
+          },
+          "categories": [
+            {
+              "id": "01a2639a-5126-74b3-9791-5d971656924b",
+              "name": "News",
+              "slug": "news"
+            }
+          ],
+          "tags": [
+            {
+              "id": "01a2639a-5126-751c-8d02-d18bbb6d078c",
+              "name": "Release",
+              "slug": "release"
+            }
+          ],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": null,
+          "created_at": "2026-12-11T05:36:27Z",
+          "updated_at": "2026-12-11T05:36:27Z",
+          "custom_fields": {},
+          "content_json": "{\"root\":{\"type\":\"root\",\"children\":[]}}",
+          "content_html": "<h1>Hello</h1><p>Body</p>",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/import/markdown"
+  },
+  "post_api_admin_v1_posts_import_markdown_batch": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/import/markdown/batch",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "documents": [
+          {
+            "filename": "release.md",
+            "markdown": "# Release notes"
+          }
+        ]
+      }
+    },
+    "response": {
+      "value": {
+        "imported": [
+          {
+            "filename": "release.md",
+            "post": {
+              "translation_group": null,
+              "translations": [],
+              "metadata": {},
+              "locale": "en",
+              "review_status": "none",
+              "review_note": "",
+              "reviewed_by": null,
+              "reviewed_at": null,
+              "submitted_for_review_at": null,
+              "id": "01a2639a-4ae6-70bf-99b6-b68c4040fd28",
+              "title": "Release notes",
+              "slug": "release-notes",
+              "status": "draft",
+              "excerpt": "",
+              "featured": false,
+              "author": {
+                "id": "01a2639a-4ae5-70af-86d3-2f922af80e85",
+                "name": "Owner",
+                "slug": "owner"
+              },
+              "categories": [],
+              "tags": [],
+              "cover_image": null,
+              "og_image": null,
+              "scheduled_for": null,
+              "published_at": null,
+              "created_at": "2026-12-11T05:36:25Z",
+              "updated_at": "2026-12-11T05:36:25Z",
+              "custom_fields": {},
+              "content_json": "{}",
+              "content_html": "",
+              "seo_title": "",
+              "seo_description": "",
+              "seo_noindex": false,
+              "canonical_url": ""
+            }
+          }
+        ],
+        "failed": []
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/import/markdown/batch"
+  },
+  "post_api_admin_v1_posts_import_markdown_preview": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/import/markdown/preview",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "content_html": "<h1>Hello</h1><p>Body</p>",
+        "content_json": "{\"root\":{\"type\":\"root\",\"children\":[]}}",
+        "filename": "release.md",
+        "markdown": "---\ntitle: Imported article\ncategories: [News]\ntags: [Release]\n---\n# Hello\n\nBody"
+      }
+    },
+    "response": {
+      "value": {
+        "preview": {
+          "title": "Imported article",
+          "slug": "imported-article",
+          "excerpt": "",
+          "content_json": "{\"root\":{\"type\":\"root\",\"children\":[]}}",
+          "content_html": "<h1>Hello</h1><p>Body</p>",
+          "categories": [
+            {
+              "name": "News",
+              "slug": "news",
+              "existing_id": ""
+            }
+          ],
+          "tags": [
+            {
+              "name": "Release",
+              "slug": "release",
+              "existing_id": ""
+            }
+          ],
+          "warnings": [],
+          "errors": {}
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/import/markdown/preview"
+  },
+  "post_api_admin_v1_posts_import_wordpress": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/import/wordpress",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "multipart/form-data"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "file": "@export.xml"
+      }
+    },
+    "response": {
+      "value": {
+        "failed": [],
+        "imported": [
+          {
+            "post": {
+              "translation_group": null,
+              "translations": [],
+              "metadata": {},
+              "locale": "en",
+              "review_status": "none",
+              "review_note": "",
+              "reviewed_by": null,
+              "reviewed_at": null,
+              "submitted_for_review_at": null,
+              "id": "01a2639a-5066-7cb5-a829-b550b34dc284",
+              "title": "WP Import",
+              "slug": "wp-import",
+              "status": "published",
+              "excerpt": "",
+              "featured": false,
+              "author": {
+                "id": "01a2639a-5065-7dda-9bbd-4e2cc42464d1",
+                "name": "Owner",
+                "slug": "owner"
+              },
+              "categories": [],
+              "tags": [],
+              "cover_image": null,
+              "og_image": null,
+              "scheduled_for": null,
+              "published_at": "2024-01-01T00:00:00Z",
+              "created_at": "2026-12-11T05:36:27Z",
+              "updated_at": "2026-12-11T05:36:27Z",
+              "custom_fields": {},
+              "content_json": "{\"root\":{\"children\":[{\"children\":[{\"detail\":0,\"format\":0,\"mode\":\"normal\",\"style\":\"\",\"text\":\"Hello\",\"type\":\"text\",\"version\":1},{\"detail\":0,\"format\":2,\"mode\":\"normal\",\"style\":\"\",\"text\":\"WP\",\"type\":\"text\",\"version\":1},{\"detail\":0,\"format\":0,\"mode\":\"normal\",\"style\":\"\",\"text\":\".\",\"type\":\"text\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"paragraph\",\"version\":1}],\"direction\":\"ltr\",\"format\":\"\",\"indent\":0,\"type\":\"root\",\"version\":1}}",
+              "content_html": "<p>Hello <em>WP</em>.</p>",
+              "seo_title": "",
+              "seo_description": "",
+              "seo_noindex": false,
+              "canonical_url": ""
+            },
+            "source_key": "wp-import"
+          }
+        ]
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/import/wordpress"
+  },
+  "post_api_admin_v1_posts_id_approve_review": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/{id}/approve-review",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "approved",
+          "review_note": "",
+          "reviewed_by": "01a2639a-5883-7b6d-a176-a563e2daf62d",
+          "reviewed_at": "2026-12-11T05:36:29Z",
+          "submitted_for_review_at": "2026-12-11T05:36:29Z",
+          "id": "01a2639a-5884-78e9-9de0-25e678560e73",
+          "title": "Review me",
+          "slug": "review-me",
+          "status": "draft",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-5883-7b6d-a176-a563e2daf62d",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": null,
+          "created_at": "2026-12-11T05:36:29Z",
+          "updated_at": "2026-12-11T05:36:29Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/{id}/approve-review"
+  },
+  "post_api_admin_v1_posts_id_archive": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/{id}/archive",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-55a1-7abe-a046-c366c5b19862",
+          "title": "Pub archived",
+          "slug": "pub-c",
+          "status": "archived",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-559d-7b23-abd3-1c745b1d2ca4",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": null,
+          "created_at": "2026-12-11T05:36:28Z",
+          "updated_at": "2026-12-11T05:36:28Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/{id}/archive"
+  },
+  "post_api_admin_v1_posts_id_duplicate": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/{id}/duplicate",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-4da1-78fc-9081-657ab064532c",
+          "title": "Copy of Original",
+          "slug": "original-copy",
+          "status": "draft",
+          "excerpt": "",
+          "featured": true,
+          "author": {
+            "id": "01a2639a-4d9e-7f1f-98eb-3615523e3d91",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [
+            {
+              "id": "01a2639a-4d9f-7ac1-9ace-a6ac8774d4c5",
+              "name": "News",
+              "slug": "news"
+            }
+          ],
+          "tags": [
+            {
+              "id": "01a2639a-4da0-7242-af69-2f9bcf5d3f90",
+              "name": "Go",
+              "slug": "go"
+            }
+          ],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": null,
+          "created_at": "2026-12-11T05:36:26Z",
+          "updated_at": "2026-12-11T05:36:26Z",
+          "custom_fields": {},
+          "content_json": "{\"k\":\"v\"}",
+          "content_html": "<p>body</p>",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/{id}/duplicate"
+  },
+  "post_api_admin_v1_posts_id_preview_token": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/{id}/preview-token",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "token": "EXAMPLE_TOKEN",
+        "expires_at": "2026-12-11T05:51:28Z",
+        "preview_url": null
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/{id}/preview-token"
+  },
+  "post_api_admin_v1_posts_id_publish": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/{id}/publish",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-4ae6-70bf-99b6-b68c4040fd28",
+          "title": "Hello",
+          "slug": "hello",
+          "status": "published",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-4ae5-70af-86d3-2f922af80e85",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": "2026-12-11T05:36:25Z",
+          "created_at": "2026-12-11T05:36:25Z",
+          "updated_at": "2026-12-11T05:36:25Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/{id}/publish"
+  },
+  "post_api_admin_v1_posts_id_request_changes": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/{id}/request-changes",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "note": "Tighten the intro."
+      }
+    },
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "changes_requested",
+          "review_note": "Tighten the intro.",
+          "reviewed_by": "01a2639a-58b6-72a7-a762-e802b0cbf90b",
+          "reviewed_at": "2026-12-11T05:36:29Z",
+          "submitted_for_review_at": "2026-12-11T05:36:29Z",
+          "id": "01a2639a-58b7-7177-9696-1ff49c303ce8",
+          "title": "Needs work",
+          "slug": "needs-work",
+          "status": "draft",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-58b6-72a7-a762-e802b0cbf90b",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": null,
+          "created_at": "2026-12-11T05:36:29Z",
+          "updated_at": "2026-12-11T05:36:29Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/{id}/request-changes"
+  },
+  "post_api_admin_v1_posts_id_review_changes": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/{id}/review/changes",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "note": "Add the source.",
+        "review_id": "01a2639a-638c-781a-b451-5c2f7ea64161"
+      }
+    },
+    "response": {
+      "value": {
+        "review": {
+          "id": "01a2639a-638c-781a-b451-5c2f7ea64161",
+          "content_id": "01a2639a-638b-7add-9f1e-5c4f54d81493",
+          "kind": "post",
+          "working_copy": false,
+          "title": "post under review",
+          "status": "changes_requested",
+          "note": "Add the source.",
+          "submitted_by": "Copywriter",
+          "submitted_by_agent": true,
+          "submitted_at": "2026-12-11T05:36:32.140531Z"
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/{id}/review/changes"
+  },
+  "post_api_admin_v1_posts_id_review_publish": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/{id}/review/publish",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "note": "",
+        "review_id": "01a2639a-6390-702a-9eb1-d3cfd48e3646"
+      }
+    },
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-638b-7add-9f1e-5c4f54d81493",
+          "title": "post under review",
+          "slug": "post-under-review",
+          "status": "published",
+          "excerpt": "Last-minute change",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-635a-7f1f-a861-0f3179bce78d",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": "2026-12-11T05:36:32Z",
+          "created_at": "2026-12-11T05:36:32Z",
+          "updated_at": "2026-12-11T05:36:32Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/{id}/review/publish"
+  },
+  "post_api_admin_v1_posts_id_review_submit": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/{id}/review/submit",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "review": {
+          "id": "01a2639a-6390-702a-9eb1-d3cfd48e3646",
+          "content_id": "01a2639a-638b-7add-9f1e-5c4f54d81493",
+          "kind": "post",
+          "working_copy": false,
+          "title": "post under review",
+          "status": "pending",
+          "note": "",
+          "submitted_by": "Owner",
+          "submitted_by_agent": false,
+          "submitted_at": "2026-12-11T05:36:32.144011Z"
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/{id}/review/submit"
+  },
+  "post_api_admin_v1_posts_id_schedule": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/{id}/schedule",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "scheduled_for": "2026-12-18T05:36:26Z"
+      }
+    },
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-4b96-78ba-96db-dda03deac178",
+          "title": "Queued",
+          "slug": "queued",
+          "status": "scheduled",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-4b95-7a7b-9204-60433d7c76d3",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": "2026-12-18T05:36:26Z",
+          "published_at": null,
+          "created_at": "2026-12-11T05:36:26Z",
+          "updated_at": "2026-12-11T05:36:26Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/{id}/schedule"
+  },
+  "post_api_admin_v1_posts_id_submit_review": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/{id}/submit-review",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "pending",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": "2026-12-11T05:36:29Z",
+          "id": "01a2639a-5884-78e9-9de0-25e678560e73",
+          "title": "Review me",
+          "slug": "review-me",
+          "status": "draft",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-5883-7b6d-a176-a563e2daf62d",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": null,
+          "created_at": "2026-12-11T05:36:29Z",
+          "updated_at": "2026-12-11T05:36:29Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/{id}/submit-review"
+  },
+  "post_api_admin_v1_posts_id_unpublish": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/{id}/unpublish",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-55d4-7d4e-8eb6-4f19730ff955",
+          "title": "Once",
+          "slug": "once",
+          "status": "draft",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-55d4-7288-b0d1-3af8416bcdf1",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": "2026-12-11T05:36:28Z",
+          "created_at": "2026-12-11T05:36:28Z",
+          "updated_at": "2026-12-11T05:36:28Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/{id}/unpublish"
+  },
+  "post_api_admin_v1_posts_id_withdraw_review": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/{id}/withdraw-review",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-58eb-71d4-a23b-a64acb8dce46",
+          "title": "Withdraw me",
+          "slug": "withdraw-me",
+          "status": "draft",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-58ea-748c-9b57-92ee2bef4925",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": null,
+          "created_at": "2026-12-11T05:36:29Z",
+          "updated_at": "2026-12-11T05:36:29Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/{id}/withdraw-review"
+  },
+  "post_api_admin_v1_posts_id_working_draft_preview_token": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/{id}/working-draft/preview-token",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "token": "EXAMPLE_TOKEN",
+        "expires_at": "2026-12-11T05:51:32Z",
+        "preview_url": null,
+        "preview_api_path": "/api/v1/preview/posts/campaign?token=EXAMPLE_TOKEN"
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/{id}/working-draft/preview-token"
+  },
+  "post_api_admin_v1_posts_id_working_draft_publish": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/{id}/working-draft/publish",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "If-Match": "\"<current-draft-etag>\""
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-6323-7042-b7da-1fda51dde4d3",
+          "title": "Campaign announcement",
+          "slug": "campaign",
+          "status": "published",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-6321-7bf2-9ffe-6134faa2cce2",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": "2026-12-11T05:35:32Z",
+          "created_at": "2026-12-11T05:36:32Z",
+          "updated_at": "2026-12-11T05:36:32Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": true,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/{id}/working-draft/publish"
+  },
+  "post_api_admin_v1_posts_id_working_draft_schedule": {
+    "method": "POST",
+    "path": "/api/admin/v1/posts/{id}/working-draft/schedule",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json",
+      "If-Match": "\"<current-draft-etag>\""
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "scheduled_for": "2026-12-11T06:36:36.437462Z"
+      }
+    },
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "kind": "page",
+          "id": "01a2639a-744f-77bc-9676-ee00587812b1",
+          "title": "Redesigned landing",
+          "slug": "new-home",
+          "status": "scheduled",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-744e-7493-9848-0fbb8d22079c",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": "2026-12-11T06:36:36.437462Z",
+          "published_at": "2026-12-11T05:36:36Z",
+          "created_at": "2026-12-11T05:36:36Z",
+          "updated_at": "2026-12-11T05:36:36.437754Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        },
+        "working_draft": {
+          "id": "01a2639a-7453-78f1-9a4f-9dcec081e2d4",
+          "scheduled_for": "2026-12-11T06:36:36.437462Z",
+          "updated_at": "2026-12-11T05:36:36.437754Z"
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/posts/{id}/working-draft/schedule"
+  },
+  "post_api_admin_v1_setup": {
+    "method": "POST",
+    "path": "/api/admin/v1/setup",
+    "access": "First-run setup",
+    "query": {},
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "owner_email": "owner@example.com",
+        "owner_name": "Owner",
+        "password": "EXAMPLE_PASSWORD",
+        "site_name": "My Blog",
+        "site_url": "https://example.com",
+        "timezone": "UTC",
+        "database_setup_token": "EXAMPLE_SETUP_TOKEN"
+      }
+    },
+    "response": {
+      "value": {
+        "user": {
+          "id": "01a2639a-4755-7616-8772-fbf7c2833e26",
+          "name": "Owner",
+          "email": "owner@example.com",
+          "role": "owner",
+          "slug": "owner",
+          "bio": "",
+          "website": "",
+          "location": "",
+          "avatar": "",
+          "active": true,
+          "last_login_at": null,
+          "created_at": "2026-12-11T05:36:24.917399Z"
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/setup"
+  },
+  "post_api_admin_v1_setup_database_test": {
+    "method": "POST",
+    "path": "/api/admin/v1/setup/database/test",
+    "access": "First-run setup",
+    "query": {},
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "status": 204,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "database_driver": "sqlite"
+      }
+    },
+    "summary": "POST /api/admin/v1/setup/database/test"
+  },
+  "post_api_admin_v1_tags": {
+    "method": "POST",
+    "path": "/api/admin/v1/tags",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "name": "Go Lang"
+      }
+    },
+    "response": {
+      "value": {
+        "tag": {
+          "id": "01a2639a-4c19-7196-8f17-72dbcc326587",
+          "name": "Go Lang",
+          "slug": "go-lang",
+          "created_at": "2026-12-11T05:36:26.137104Z",
+          "updated_at": "2026-12-11T05:36:26.137104Z"
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/tags"
+  },
+  "post_api_admin_v1_templates": {
+    "method": "POST",
+    "path": "/api/admin/v1/templates",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "categories": [
+          "01a2639a-5a35-7557-8d41-45b9e3346d90"
+        ],
+        "content_html": "<p>Highlights</p>",
+        "description": "Monthly changelog starter",
+        "excerpt": "What shipped this month.",
+        "featured": true,
+        "name": "Changelog",
+        "seo_title": "Changelog SEO",
+        "tags": [
+          "01a2639a-5a36-7226-9b6d-6b4b92924a4a"
+        ],
+        "title": "Changelog entry"
+      }
+    },
+    "response": {
+      "value": {
+        "template": {
+          "id": "01a2639a-5a37-755b-a03f-e90ea3d4367c",
+          "name": "Changelog",
+          "description": "Monthly changelog starter",
+          "title": "Changelog entry",
+          "excerpt": "What shipped this month.",
+          "content_json": "{}",
+          "content_html": "<p>Highlights</p>",
+          "cover_image": null,
+          "categories": [
+            {
+              "id": "01a2639a-5a35-7557-8d41-45b9e3346d90",
+              "name": "News",
+              "slug": "news"
+            }
+          ],
+          "tags": [
+            {
+              "id": "01a2639a-5a36-7226-9b6d-6b4b92924a4a",
+              "name": "Release",
+              "slug": "release"
+            }
+          ],
+          "featured": true,
+          "seo_title": "Changelog SEO",
+          "seo_description": "",
+          "canonical_url": "",
+          "og_image": null,
+          "locale": "en",
+          "created_by": "01a2639a-5a34-75c8-a8bb-7d472a445479",
+          "created_at": "2026-12-11T05:36:29Z",
+          "updated_at": "2026-12-11T05:36:29Z"
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/templates"
+  },
+  "post_api_admin_v1_templates_id_create_post": {
+    "method": "POST",
+    "path": "/api/admin/v1/templates/{id}/create-post",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-5a3a-740b-aa25-fac0264138ba",
+          "title": "Changelog entry",
+          "slug": "changelog-entry",
+          "status": "draft",
+          "excerpt": "What shipped this month.",
+          "featured": true,
+          "author": {
+            "id": "01a2639a-5a34-75c8-a8bb-7d472a445479",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [
+            {
+              "id": "01a2639a-5a35-7557-8d41-45b9e3346d90",
+              "name": "News",
+              "slug": "news"
+            }
+          ],
+          "tags": [
+            {
+              "id": "01a2639a-5a36-7226-9b6d-6b4b92924a4a",
+              "name": "Release",
+              "slug": "release"
+            }
+          ],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": null,
+          "created_at": "2026-12-11T05:36:29Z",
+          "updated_at": "2026-12-11T05:36:29Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "<p>Highlights</p>",
+          "seo_title": "Changelog SEO",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/templates/{id}/create-post"
+  },
+  "post_api_admin_v1_users": {
+    "method": "POST",
+    "path": "/api/admin/v1/users",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "email": "writer@example.com",
+        "name": "Writer",
+        "password": "EXAMPLE_PASSWORD",
+        "role": "editor"
+      }
+    },
+    "response": {
+      "value": {
+        "user": {
+          "id": "01a2639a-476e-795a-b386-02e87004cf98",
+          "name": "Writer",
+          "email": "writer@example.com",
+          "role": "editor",
+          "slug": "writer",
+          "bio": "",
+          "website": "",
+          "location": "",
+          "avatar": "",
+          "active": true,
+          "last_login_at": null,
+          "created_at": "2026-12-11T05:36:24.942613Z"
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/users"
+  },
+  "post_api_admin_v1_webhooks": {
+    "method": "POST",
+    "path": "/api/admin/v1/webhooks",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "events": [
+          "post.published",
+          "post.updated"
+        ],
+        "name": "Rebuild site",
+        "url": "https://example.com/api/pocketpress-webhook"
+      }
+    },
+    "response": {
+      "value": {
+        "secret": "EXAMPLE_SECRET",
+        "webhook": {
+          "filters": {
+            "category_ids": [],
+            "tag_ids": []
+          },
+          "id": "01a2639a-6055-7cc9-9ecf-4cf4e845049d",
+          "name": "Rebuild site",
+          "url": "https://example.com/api/pocketpress-webhook",
+          "events": [
+            "post.published",
+            "post.updated"
+          ],
+          "category_ids": [],
+          "tag_ids": [],
+          "active": true,
+          "created_at": "2026-12-11T05:36:31.31784Z"
+        }
+      }
+    },
+    "summary": "POST /api/admin/v1/webhooks"
+  },
+  "post_api_admin_v1_webhooks_id_rotate_secret": {
+    "method": "POST",
+    "path": "/api/admin/v1/webhooks/{id}/rotate-secret",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "secret": "EXAMPLE_SECRET"
+      }
+    },
+    "summary": "POST /api/admin/v1/webhooks/{id}/rotate-secret"
+  },
+  "post_api_admin_v1_webhooks_id_test": {
+    "method": "POST",
+    "path": "/api/admin/v1/webhooks/{id}/test",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 202,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "delivery_id": "01a2639a-61f3-78f1-8785-3d7395c755e5"
+      }
+    },
+    "summary": "POST /api/admin/v1/webhooks/{id}/test"
+  },
+  "post_api_agent_v1_content": {
+    "method": "POST",
+    "path": "/api/agent/v1/content",
+    "access": "Agent key · draft:write",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY",
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "content_html": "<p>Draft copy</p>",
+        "cover_image": "01a2639a-734e-74c2-8ca5-8e6a8b8bda76",
+        "kind": "page",
+        "title": "Agent draft"
+      }
+    },
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "kind": "page",
+          "id": "01a2639a-7350-79df-94cd-7b689bf55a6e",
+          "title": "Agent draft",
+          "slug": "agent-draft",
+          "status": "draft",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-730f-7710-8093-c05092f568e0",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": {
+            "id": "01a2639a-734e-74c2-8ca5-8e6a8b8bda76",
+            "url": "/api/files/01a2639a-734e-74c2-8ca5-8e6a8b8bda76/agent.png",
+            "alt": "",
+            "width": 4,
+            "height": 3
+          },
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": null,
+          "created_at": "2026-12-11T05:36:36Z",
+          "updated_at": "2026-12-11T05:36:36Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "<p>Draft copy</p>",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/agent/v1/content"
+  },
+  "post_api_agent_v1_content_id_preview": {
+    "method": "POST",
+    "path": "/api/agent/v1/content/{id}/preview",
+    "access": "Agent key · preview:read",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "token": "EXAMPLE_TOKEN",
+        "expires_at": "2026-12-11T05:51:36Z",
+        "preview_url": null,
+        "preview_api_path": "/api/v1/preview/pages/agent-draft?token=EXAMPLE_TOKEN"
+      }
+    },
+    "summary": "POST /api/agent/v1/content/{id}/preview"
+  },
+  "post_api_agent_v1_content_id_publish": {
+    "method": "POST",
+    "path": "/api/agent/v1/content/{id}/publish",
+    "access": "Agent key · content:publish",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "kind": "page",
+          "id": "01a2639a-7350-79df-94cd-7b689bf55a6e",
+          "title": "Agent draft",
+          "slug": "agent-draft",
+          "status": "published",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-730f-7710-8093-c05092f568e0",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": {
+            "id": "01a2639a-734e-74c2-8ca5-8e6a8b8bda76",
+            "url": "/api/files/01a2639a-734e-74c2-8ca5-8e6a8b8bda76/agent.png",
+            "alt": "",
+            "width": 4,
+            "height": 3
+          },
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": "2026-12-11T05:36:36Z",
+          "created_at": "2026-12-11T05:36:36Z",
+          "updated_at": "2026-12-11T05:36:36Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "<p>Revised draft</p>",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/agent/v1/content/{id}/publish"
+  },
+  "post_api_agent_v1_content_id_review_submit": {
+    "method": "POST",
+    "path": "/api/agent/v1/content/{id}/review/submit",
+    "access": "Agent key · draft:write",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "review": {
+          "id": "01a2639a-638c-781a-b451-5c2f7ea64161",
+          "content_id": "01a2639a-638b-7add-9f1e-5c4f54d81493",
+          "kind": "post",
+          "working_copy": false,
+          "title": "post under review",
+          "status": "pending",
+          "note": "",
+          "submitted_by": "Copywriter",
+          "submitted_by_agent": true,
+          "submitted_at": "2026-12-11T05:36:32.140531Z"
+        }
+      }
+    },
+    "summary": "POST /api/agent/v1/content/{id}/review/submit"
+  },
+  "post_api_agent_v1_content_id_schedule": {
+    "method": "POST",
+    "path": "/api/agent/v1/content/{id}/schedule",
+    "access": "Agent key · content:publish",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "scheduled_for": "2026-12-18T05:36:26Z"
+      }
+    },
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-4b96-78ba-96db-dda03deac178",
+          "title": "Queued",
+          "slug": "queued",
+          "status": "scheduled",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-4b95-7a7b-9204-60433d7c76d3",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": "2026-12-18T05:36:26Z",
+          "published_at": null,
+          "created_at": "2026-12-11T05:36:26Z",
+          "updated_at": "2026-12-11T05:36:26Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/agent/v1/content/{id}/schedule"
+  },
+  "post_api_agent_v1_content_id_working_draft_preview": {
+    "method": "POST",
+    "path": "/api/agent/v1/content/{id}/working-draft/preview",
+    "access": "Agent key · preview:read",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "token": "EXAMPLE_TOKEN",
+        "expires_at": "2026-12-11T05:51:36Z",
+        "preview_url": null,
+        "preview_api_path": "/api/v1/preview/posts/public-title?token=EXAMPLE_TOKEN"
+      }
+    },
+    "summary": "POST /api/agent/v1/content/{id}/working-draft/preview"
+  },
+  "post_api_agent_v1_content_id_working_draft_publish": {
+    "method": "POST",
+    "path": "/api/agent/v1/content/{id}/working-draft/publish",
+    "access": "Agent key · content:publish",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY",
+      "If-Match": "\"<current-draft-etag>\""
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "id": "01a2639a-6323-7042-b7da-1fda51dde4d3",
+          "title": "Campaign announcement",
+          "slug": "campaign",
+          "status": "published",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-6321-7bf2-9ffe-6134faa2cce2",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": null,
+          "published_at": "2026-12-11T05:35:32Z",
+          "created_at": "2026-12-11T05:36:32Z",
+          "updated_at": "2026-12-11T05:36:32Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": true,
+          "canonical_url": ""
+        }
+      }
+    },
+    "summary": "POST /api/agent/v1/content/{id}/working-draft/publish"
+  },
+  "post_api_agent_v1_content_id_working_draft_schedule": {
+    "method": "POST",
+    "path": "/api/agent/v1/content/{id}/working-draft/schedule",
+    "access": "Agent key · content:publish",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY",
+      "Content-Type": "application/json",
+      "If-Match": "\"<current-draft-etag>\""
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "scheduled_for": "2026-12-11T06:36:36.437462Z"
+      }
+    },
+    "response": {
+      "value": {
+        "post": {
+          "translation_group": null,
+          "translations": [],
+          "metadata": {},
+          "locale": "en",
+          "review_status": "none",
+          "review_note": "",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "submitted_for_review_at": null,
+          "kind": "page",
+          "id": "01a2639a-744f-77bc-9676-ee00587812b1",
+          "title": "Redesigned landing",
+          "slug": "new-home",
+          "status": "scheduled",
+          "excerpt": "",
+          "featured": false,
+          "author": {
+            "id": "01a2639a-744e-7493-9848-0fbb8d22079c",
+            "name": "Owner",
+            "slug": "owner"
+          },
+          "categories": [],
+          "tags": [],
+          "cover_image": null,
+          "og_image": null,
+          "scheduled_for": "2026-12-11T06:36:36.437462Z",
+          "published_at": "2026-12-11T05:36:36Z",
+          "created_at": "2026-12-11T05:36:36Z",
+          "updated_at": "2026-12-11T05:36:36.437754Z",
+          "custom_fields": {},
+          "content_json": "{}",
+          "content_html": "",
+          "seo_title": "",
+          "seo_description": "",
+          "seo_noindex": false,
+          "canonical_url": ""
+        },
+        "working_draft": {
+          "id": "01a2639a-7453-78f1-9a4f-9dcec081e2d4",
+          "scheduled_for": "2026-12-11T06:36:36.437462Z",
+          "updated_at": "2026-12-11T05:36:36.437754Z"
+        }
+      }
+    },
+    "summary": "POST /api/agent/v1/content/{id}/working-draft/schedule"
+  },
+  "post_api_agent_v1_media": {
+    "method": "POST",
+    "path": "/api/agent/v1/media",
+    "access": "Agent key · media:write",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_AGENT_KEY",
+      "Content-Type": "multipart/form-data"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "file": "@cover.png"
+      }
+    },
+    "response": {
+      "value": {
+        "media": {
+          "id": "01a2639a-4b5c-7052-b6f5-162fe9ba1b77",
+          "url": "/api/files/01a2639a-4b5c-7052-b6f5-162fe9ba1b77/studio-logo.png",
+          "filename": "studio-logo.png",
+          "mime": "image/png",
+          "size": 84,
+          "width": 4,
+          "height": 3,
+          "alt": "",
+          "created_at": "2026-12-11T05:36:25.948257Z"
+        }
+      }
+    },
+    "summary": "POST /api/agent/v1/media"
+  },
+  "post_api_v1_forms_slug_submissions": {
+    "method": "POST",
+    "path": "/api/v1/forms/{slug}/submissions",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {},
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "captcha_token": "EXAMPLE_CAPTCHA_TOKEN",
+        "values": {
+          "email": "visitor@example.com"
+        }
+      }
+    },
+    "response": {
+      "value": {
+        "data": {
+          "submitted": true
+        }
+      }
+    },
+    "summary": "Submit visitor responses to a published form"
+  },
+  "put_api_admin_v1_custom_field_groups_id": {
+    "method": "PUT",
+    "path": "/api/admin/v1/custom-field-groups/{id}",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "fields": [
+          {
+            "key": "cta",
+            "label": "CTA",
+            "required": true,
+            "type": "text"
+          }
+        ],
+        "kind": "both",
+        "name": "cta"
+      }
+    },
+    "response": {
+      "value": {
+        "group": {
+          "id": "01a2639a-72a7-79b0-94cc-b9206bf55aed",
+          "name": "cta",
+          "kind": "both",
+          "fields": [
+            {
+              "key": "cta",
+              "label": "CTA",
+              "type": "text",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    "summary": "PUT /api/admin/v1/custom-field-groups/{id}"
+  },
+  "put_api_admin_v1_forms_id": {
+    "method": "PUT",
+    "path": "/api/admin/v1/forms/{id}",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "captcha_provider": "turnstile",
+        "fields": [
+          {
+            "key": "email",
+            "label": "Your email",
+            "required": true,
+            "type": "email"
+          }
+        ],
+        "name": "Contact",
+        "slug": "contact",
+        "submit_label": "Get in touch",
+        "success_message": "Your message is on its way."
+      }
+    },
+    "response": {
+      "value": {
+        "form": {
+          "id": "01a2639a-640d-7ca6-8d5b-3419be88ce1d",
+          "draft": {
+            "captcha_provider": "turnstile",
+            "name": "Contact",
+            "slug": "contact",
+            "fields": [
+              {
+                "key": "email",
+                "label": "Your email",
+                "type": "email",
+                "required": true
+              }
+            ],
+            "submit_label": "Get in touch",
+            "success_message": "Your message is on its way."
+          },
+          "published": null,
+          "slug_locked": false,
+          "created_at": "2026-12-11T05:36:32.269827Z",
+          "updated_at": "2026-12-11T05:36:32.270604Z",
+          "published_at": null,
+          "submission_count": 0
+        }
+      }
+    },
+    "summary": "Replace the complete draft definition"
+  },
+  "put_api_admin_v1_media_id_folder": {
+    "method": "PUT",
+    "path": "/api/admin/v1/media/{id}/folder",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "folder_id": "01a2639a-6ad4-77a8-b7c3-18c453604002"
+      }
+    },
+    "response": {
+      "value": {
+        "media": {
+          "folder_id": "01a2639a-6ad4-77a8-b7c3-18c453604002",
+          "id": "01a2639a-6ad5-7b3b-a62c-bab6b259971a",
+          "url": "/api/files/01a2639a-6ad5-7b3b-a62c-bab6b259971a/portrait.png",
+          "filename": "portrait.png",
+          "mime": "image/png",
+          "size": 84,
+          "width": 4,
+          "height": 3,
+          "alt": "Portrait in profile",
+          "created_at": "2026-12-11T05:36:34Z"
+        }
+      }
+    },
+    "summary": "Move a file into a folder or back to the root"
+  },
+  "put_api_admin_v1_settings_branding": {
+    "method": "PUT",
+    "path": "/api/admin/v1/settings/branding",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "request": {
+      "value": {
+        "logo_id": "01a2639a-4b5c-7052-b6f5-162fe9ba1b77"
+      }
+    },
+    "response": {
+      "value": {
+        "branding": {
+          "title": "Studio Desk",
+          "logo": {
+            "id": "01a2639a-4b5c-7052-b6f5-162fe9ba1b77",
+            "url": "/api/files/01a2639a-4b5c-7052-b6f5-162fe9ba1b77/studio-logo.png"
+          }
+        }
+      }
+    },
+    "summary": "PUT /api/admin/v1/settings/branding"
+  }
+}

@@ -2,7 +2,10 @@
 from base64 import b64encode
 from html import escape
 from pathlib import Path
+import json
 import re
+
+from reference import render
 
 root = Path(__file__).resolve().parent
 
@@ -16,6 +19,9 @@ def asset_uri(match):
 
 def build_page(source, stylesheet, script, destination):
     page = (root / source).read_text()
+    if source == "reference.html":
+        catalog = json.loads((root / "docs/reference/examples.json").read_text())
+        page = render(page, catalog)
     css = (root / stylesheet).read_text()
     page = page.replace(f'<link rel="stylesheet" href="{stylesheet}">', f"<style>\n{css}</style>")
     if script:
@@ -36,3 +42,4 @@ if __name__ == "__main__":
     build_page("page.html", "style.css", "tour.js", "index.html")
     build_page("install.html", "install.css", "setup.js", "install/index.html")
     build_page("docs.html", "docs.css", None, "docs/index.html")
+    build_page("reference.html", "docs.css", "reference.js", "docs/reference/index.html")

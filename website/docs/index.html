@@ -48,6 +48,19 @@ dd {border-bottom:1px solid var(--line);padding:4px 0 14px}
   nav p {width:100%;margin:0}
   .bar {height:60px;gap:8px}
 }
+.ref-search {margin-top:32px}
+.ref-search label {display:block;margin-bottom:8px;font-weight:550}
+.ref-search input {width:100%;padding:12px 16px;font:inherit;color:inherit;background:#181818;border:1px solid #555;border-radius:8px}
+.ref-search p {font-size:.875rem}
+.endpoint {border-bottom:1px solid var(--line);scroll-margin-top:16px}
+.endpoint summary {display:flex;align-items:baseline;gap:12px;padding:14px 0;cursor:pointer;overflow-wrap:anywhere}
+.endpoint summary::after {content:"+";margin-left:auto;color:var(--muted)}
+.endpoint[open] summary::after {content:"−"}
+.endpoint[open] {padding-bottom:20px}
+.endpoint .method {min-width:52px;color:var(--muted);font-size:.76rem;letter-spacing:.04em}
+.endpoint h3 {margin:20px 0 0;font-size:1rem}
+.endpoint pre {margin-top:8px;max-height:28rem}
+.endpoint small {display:block;margin-top:8px}
 </style>
 <!-- Bundled asset licenses
 Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
@@ -233,6 +246,7 @@ const { data: posts } = await blog.posts.list({ page: 1 });</code></pre>
         <p>Follow the <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/docs/integration.md">frontend integration guide</a> for framework examples.</p>
       </section>
       <section id="reference"><h2>Endpoint reference</h2>
+        <p><a href="/docs/reference/">Browse all endpoints with request and response examples ↗</a>. The full reference includes upcoming beta changes.</p>
         <p>Append these paths to <code>/api/v1</code> on your instance. Use the <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/api/openapi.yaml">OpenAPI specification ↗</a> for request schemas and response fields.</p>
         <dl class="routes">
           <dt>GET /posts · /pages</dt><dd>List published content. Append <code>/{slug}</code> to read one entry.</dd>
