@@ -380,9 +380,9 @@ footer.frame {border-top:0}
 .feature-family article:target h4 {text-decoration:underline;text-underline-offset:4px}
 .feature-family article p {font-size:.92rem;line-height:1.55}
 .setup-console {padding:0}
-.origins {padding:36px 0 12px;background:none;border:0;justify-content:flex-start}
+.origins {padding:36px 0 12px;background:none;border:0;justify-content:center;text-align:center;text-wrap:balance}
 .origins::before {content:none}
-.origins img {width:26px;height:26px}
+.origins strong {color:var(--ink);font-weight:550}
 .origins p {font-size:.92rem;max-width:none}
 footer.frame {margin-top:16px;border-top:1px solid var(--rule);padding-block:15px}
 @media (min-width:800px) and (max-width:980px) {

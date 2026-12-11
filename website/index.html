@@ -390,9 +390,9 @@ footer.frame {border-top:0}
 .feature-family article:target h4 {text-decoration:underline;text-underline-offset:4px}
 .feature-family article p {font-size:.92rem;line-height:1.55}
 .setup-console {padding:0}
-.origins {padding:36px 0 12px;background:none;border:0;justify-content:flex-start}
+.origins {padding:36px 0 12px;background:none;border:0;justify-content:center;text-align:center;text-wrap:balance}
 .origins::before {content:none}
-.origins img {width:26px;height:26px}
+.origins strong {color:var(--ink);font-weight:550}
 .origins p {font-size:.92rem;max-width:none}
 footer.frame {margin-top:16px;border-top:1px solid var(--rule);padding-block:15px}
 @media (min-width:800px) and (max-width:980px) {
@@ -808,7 +808,7 @@ const { data: posts } = await res.json();</code></pre>
       </div>
     </div>
   </section>
-  <aside class="origins frame beam-surface" aria-label="Project inspirations"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTA4IDExMDgiIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiPgogIDx0aXRsZT5Qb2NrZXRQcmVzczwvdGl0bGU+CiAgPHJlY3Qgd2lkdGg9IjExMDgiIGhlaWdodD0iMTEwOCIgcng9IjIzMiIgZmlsbD0iIzE2MTYxNiIvPgogIDxnIGZpbGw9IiNmZmY3ZWQiPgogICAgPHBhdGggZD0iTTI0NSAyMDAgNjg1IDExMiA2OTggMTc2IDMwNyAyNDYgMzU2IDQ5NiAzMTAgNDgyWiIvPgogICAgPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMzUzIDI1OCA4MjYgMTc5IDg1MSA0MDAgMzc2IDQ5M1ogTTQxNiAzMjAgNDIzIDM3NCA3ODcgMzA5IDc4MCAyNTdaIi8+CiAgICA8cGF0aCBkPSJNMjQ5IDQ4NiAzNTQgNTE5IDg3MSA0MjAgODY4IDc3MVE4NjggODIwIDgyNyA4MzlMNTg3IDk2NVE1NjEgOTc5IDUzMyA5NjZMMjkxIDg0MVEyNDggODIxIDI0OCA3NzJaIi8+CiAgPC9nPgo8L3N2Zz4K" width="46" height="46" alt=""><p>Inspired by the simplicity of <a href="https://pocketbase.io/">PocketBase</a> and the publishing experience of <a href="https://wordpress.org/">WordPress</a>.</p></aside>
+  <aside class="origins frame beam-surface" aria-label="Project inspirations"><p><strong>PocketPress</strong> is inspired by the simplicity of <a href="https://pocketbase.io/">PocketBase</a> and the publishing experience of <a href="https://wordpress.org/">WordPress</a>.</p></aside>
 </main>
 <dialog id="preview-dialog" aria-labelledby="dialog-title">
   <span class="sr" id="dialog-title">Preview</span><form method="dialog" class="preview-close"><button autofocus aria-label="Close preview">×</button></form>
