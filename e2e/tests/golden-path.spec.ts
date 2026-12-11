@@ -441,7 +441,7 @@ test('Markdown import: preview is read-only, confirmation creates an editable dr
   await test.step('drag a paragraph before the heading and persist the block order', async () => {
     const content = page.getByRole('textbox', { name: 'Content', exact: true });
     const blocks = content.locator(':scope > *');
-    await content.getByText('bold', { exact: true }).click();
+    await content.getByText('bold', { exact: true }).hover();
     const handle = page.getByRole('button', { name: 'Block actions', exact: true });
     await handle.dragTo(content.getByRole('heading', { name: 'Imported heading' }), {
       targetPosition: { x: 8, y: 1 },

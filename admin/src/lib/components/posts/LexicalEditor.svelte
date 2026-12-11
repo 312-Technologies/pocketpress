@@ -864,17 +864,37 @@
 	}
 
 	// --- Block drag/move handle -------------------------------------------------
-	let blockHandle = $state<{ open: boolean; top: number }>({ open: false, top: 0 });
+	let blockHandle = $state<{ open: boolean; top: number; key: string | null }>({ open: false, top: 0, key: null });
+	let hoveredBlock = $state<{ key: string; top: number } | null>(null);
+
+	function hoverBlock(event: PointerEvent) {
+		if (event.pointerType === 'touch' || drag || blockHandle.open || !rootEl) return;
+		// Keep the handle under the mouse while crossing the gap into the gutter.
+		const rootBounds = rootEl.getBoundingClientRect();
+		const element = Array.from(rootEl.children).find(child => {
+			const bounds = child.getBoundingClientRect();
+			return event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+		});
+		if (!element) return;
+		const key = editor.getEditorState().read(() => getNearestNodeFromDOMNode(element)?.getKey());
+		const top = addButtonTop(element.getBoundingClientRect(), rootBounds);
+		if (key && (hoveredBlock?.key !== key || hoveredBlock.top !== top)) hoveredBlock = { key, top };
+	}
+
+	function leaveBlockGutter() {
+		if (!drag) hoveredBlock = null;
+	}
 	let drag: { pointerId: number; key: string; x: number; y: number; moved: boolean } | null = null;
 	let dropLine = $state<number | null>(null);
 	let ignoreHandleClick = false;
 
 	function startBlockDrag(event: PointerEvent) {
-		if (!event.isPrimary || event.button !== 0 || !activeBlockKey) return;
+		const key = hoveredBlock?.key ?? activeBlockKey;
+		if (!event.isPrimary || event.button !== 0 || !key) return;
 		ignoreHandleClick = false;
 		event.preventDefault();
 		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-		drag = { pointerId: event.pointerId, key: activeBlockKey, x: event.clientX, y: event.clientY, moved: false };
+		drag = { pointerId: event.pointerId, key, x: event.clientX, y: event.clientY, moved: false };
 	}
 
 	function blockDropTarget(event: PointerEvent) {
@@ -926,11 +946,11 @@
 
 	function toggleHandleMenu(event: MouseEvent) {
 		if (ignoreHandleClick && event.detail > 0) return;
-		blockHandle = { open: !blockHandle.open, top: addBtn.top };
+		blockHandle = { open: !blockHandle.open, top: hoveredBlock?.top ?? addBtn.top, key: hoveredBlock?.key ?? activeBlockKey };
 	}
 
 	function moveBlock(dir: 'up' | 'down') {
-		const key = activeBlockKey;
+		const key = blockHandle.key;
 		blockHandle = { ...blockHandle, open: false };
 		if (!key) return;
 		editor.update(() => {
@@ -948,7 +968,7 @@
 	}
 
 	function deleteBlock() {
-		const key = activeBlockKey;
+		const key = blockHandle.key;
 		blockHandle = { ...blockHandle, open: false };
 		if (!key) return;
 		editor.update(() => getNodeByKey(key)?.remove());
@@ -1168,8 +1188,8 @@
 	</div>
 {/if}
 <div bind:this={containerEl} class={cn('pp-rt relative rounded-b-lg bg-card', invalid && 'ring-1 ring-inset ring-destructive')}>
-	<div class="relative">
-		{#if addBtn.visible || blockMenu.open || blockHandle.open}
+	<div class="relative" role="group" aria-label="Writing surface" onpointermove={hoverBlock} onpointerleave={leaveBlockGutter}>
+		{#if hoveredBlock || addBtn.visible || blockHandle.open}
 			<!-- Drag to reorder, or open the keyboard-accessible actions menu. -->
 			<button
 				type="button"
@@ -1177,7 +1197,7 @@
 				title="Drag to move block, or click for actions"
 				aria-expanded={blockHandle.open}
 				class="absolute left-0 z-[3] flex h-6 w-5 touch-none cursor-grab active:cursor-grabbing items-center justify-center rounded-[3px] text-stone-300 transition-colors hover:bg-stone-100 hover:text-stone-600"
-				style={`top:${addBtn.top + 2}px`}
+				style={`top:${(blockHandle.open ? blockHandle.top : hoveredBlock?.top ?? addBtn.top) + 2}px`}
 				onmousedown={(e) => e.preventDefault()}
 				onpointerdown={startBlockDrag}
 				onpointermove={trackBlockDrag}
@@ -1188,6 +1208,8 @@
 			>
 				<svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="4" r="1.2" /><circle cx="7" cy="4" r="1.2" /><circle cx="3" cy="8" r="1.2" /><circle cx="7" cy="8" r="1.2" /><circle cx="3" cy="12" r="1.2" /><circle cx="7" cy="12" r="1.2" /></svg>
 			</button>
+		{/if}
+		{#if addBtn.visible || blockMenu.open}
 			<!-- "+" inserter -->
 			<button
 				type="button"
