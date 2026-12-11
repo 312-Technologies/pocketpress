@@ -64,23 +64,13 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible {
 .dokploy-options form {padding-top:16px}
 input {width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#0b0b0b}
 #install-secure a {text-decoration:underline}
-.sponsor {margin-top:10px;container-type:inline-size}
-.bulgur {display:grid;width:100%;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:0 10px;padding:6px 12px;border:1px solid #83713e52;border-radius:7px;background:linear-gradient(115deg,#1b1a13,#10100e)}
-.sponsor-label {color:#b8b4a7;font-size:.65rem;line-height:1.35;letter-spacing:.025em}
-.sponsor-brand {display:inline-flex;align-items:center;gap:4px}
+.bulgur {display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:9px 16px;margin-top:14px;padding:20px clamp(20px,3vw,30px);border:1px solid #83713e66;border-radius:10px;background:linear-gradient(115deg,#211f15,#10100e)}
+.sponsor-label {grid-column:1/-1;color:#b8b4a7;font-size:.65rem;line-height:1.35;letter-spacing:.025em}
+.sponsor-brand {display:inline-flex;align-items:center;gap:6px}
 .sponsor-brand img {display:block}
-.sponsor-copy {color:#d4d0c3;font-size:.8rem;line-height:1.45}
+.sponsor-copy {grid-column:1/-1;color:#c7c4b8;font-size:.89rem}
+.bulgur-link {grid-column:2;grid-row:2;align-self:center;color:#edd574;font-size:.85rem;white-space:nowrap}
 .bulgur:hover {text-decoration:none;border-color:#857c53}
-.bulgur:is(:hover,:focus-visible) .sponsor-copy {text-decoration:underline;text-underline-offset:.2em}
-@container (max-width:360px) {
-  .bulgur {grid-template-columns:auto minmax(0,1fr)}
-  .sponsor-copy {grid-column:2;grid-row:1 / 3}
-  .sponsor-brand {grid-column:1;grid-row:2}
-}
-@container (max-width:260px) {
-  .sponsor-brand {grid-area:1 / 2}
-  .sponsor-copy {grid-area:2 / 1 / 3 / -1}
-}
 </style>
 <link rel="canonical" href="https://pocketpress.312.sh/install/">
 <meta property="og:type" content="website">
@@ -272,8 +262,9 @@ volumes:
         <aside class="sponsor" aria-label="Installation page sponsor">
           <a class="bulgur" href="https://bulgur.dev/" target="_blank" rel="sponsored noopener noreferrer">
             <span class="sponsor-label">Sponsored by</span>
-            <span class="sponsor-brand"><img src="/assets/bulgur-tane.svg" width="23" height="23" alt=""><img src="/assets/bulgur-wordmark.svg" width="52" height="18" alt="Bulgur"></span>
+            <span class="sponsor-brand"><img src="/assets/bulgur-tane.svg" width="32" height="32" alt=""><img src="/assets/bulgur-wordmark.svg" width="70" height="24" alt="Bulgur"></span>
             <span class="sponsor-copy">Keep your deployment secrets in your bulgur vault.</span>
+            <span class="bulgur-link">bulgur.dev ↗</span>
           </a>
         </aside>
       </div>
