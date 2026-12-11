@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <meta name="description" content="Connect your blog to PocketPress. Read posts and pages, preview drafts and publish feeds with the v1 content API.">
+  <title>Content API · PocketPress Docs</title>
+  <link rel="icon" href="assets/pocketpress.svg">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to documentation</a>
+  <header><div class="bar"><a class="brand" href="/"><img src="assets/pocketpress.svg" width="30" height="30" alt="">PocketPress</a><span class="divider">/</span><span>Docs</span><a class="install" href="/install/">Install PocketPress ↗</a></div></header>
+  <main>
+    <aside><nav aria-label="On this page">
+      <p>On this page</p>
+      <a href="#quickstart">First request</a>
+      <a href="#posts">Posts and pages</a>
+      <a href="#access">Access and previews</a>
+      <a href="#sdk">TypeScript SDK</a>
+      <a href="#reference">Endpoint reference</a>
+    </nav></aside>
+    <article id="content">
+      <div class="intro"><small>Developer documentation · v0.1.0-beta.8</small>
+        <h1>Content API</h1>
+        <p>Write in PocketPress and render the result on your own site. Your frontend can read published content from any PocketPress instance over HTTP.</p>
+      </div>
+      <section id="quickstart"><h2>Make your first request</h2>
+        <p>Finish setup, enable the public API under <strong>Settings → General</strong>, and publish a post. Replace the local address below with your PocketPress URL if you host it elsewhere.</p>
+        <pre><code>export POCKETPRESS_URL=http://localhost:8090
+curl -fsS "$POCKETPRESS_URL/api/v1/posts?per_page=5"</code></pre>
+        <p>The response contains a <code>data</code> array and pagination in <code>meta</code>. A new blog with no published posts returns an empty list.</p>
+        <pre><code>{
+  "data": [],
+  "meta": { "page": 1, "per_page": 5, "total_items": 0, "total_pages": 0 }
+}</code></pre>
+      </section>
+      <section id="posts"><h2>Read posts and pages</h2>
+        <p>Fetch a post by its published slug. In a server-side JavaScript module, use the same instance URL as in the first request.</p>
+        <pre><code>const base = process.env.POCKETPRESS_URL;
+const url = new URL("/api/v1/posts", base);
+url.searchParams.set("per_page", "5");
+const list = await fetch(url);
+if (!list.ok) throw new Error(`Post list failed (${list.status})`);
+const { data: posts } = await list.json();
+
+if (posts.length) {
+  const slug = encodeURIComponent(posts[0].slug);
+  const res = await fetch(new URL(`/api/v1/posts/${slug}`, base));
+  if (!res.ok) throw new Error(`Post lookup failed (${res.status})`);
+  const { data: post } = await res.json();
+  console.log(post.title, post.content_html);
+}</code></pre>
+        <p>Use <code>/api/v1/pages</code> for standalone pages. For a post archive, start at <code>page=1</code> and continue up to <code>meta.total_pages</code>. The default page size is 20 and the maximum is 100.</p>
+        <p>Search posts with <code>?q=release</code>, filter by category or tag slug with <code>?category=journal</code> or <code>?tag=design</code>, and sort by newest first with <code>?sort=-published_at</code>.</p>
+      </section>
+      <section id="access"><h2>Access and previews</h2>
+        <p>Public reads work without a key. For browser requests from a different origin, add your frontend origin to the CORS allowlist. For a private blog, create a <code>content:read</code> key in <strong>Settings → API keys</strong> and use it in your frontend’s server environment.</p>
+        <pre><code>curl -fsS "$POCKETPRESS_URL/api/v1/posts" \
+  -H "Authorization: Bearer $POCKETPRESS_API_KEY"</code></pre>
+        <p>To preview a draft, use the short-lived token issued for that post or page. From your server, request <code>/api/v1/preview/posts/{slug}?token=…</code> or the corresponding <code>preview/pages</code> route. Preview responses use <code>Cache-Control: no-store</code>.</p>
+        <p>A <code>404</code> with <code>error.code</code> set to <code>api_disabled</code> means the public API is off or setup is incomplete. A <code>401</code> on a preview can mean the token expired. Generate a fresh preview from the editor.</p>
+      </section>
+      <section id="sdk"><h2>Use the TypeScript SDK</h2>
+        <p>From a checkout of <a href="https://github.com/312-Technologies/pocketpress/tree/v0.1.0-beta.8">v0.1.0-beta.8</a>, build and pack the SDK. Then install the resulting tarball in your frontend project.</p>
+        <pre><code>npm ci --prefix sdk
+npm run build --prefix sdk
+npm pack ./sdk --pack-destination ./sdk</code></pre>
+        <pre><code>import { createPocketPressClient } from "@pocketpress/sdk";
+
+const blog = createPocketPressClient({ baseUrl: process.env.POCKETPRESS_URL! });
+const { data: posts } = await blog.posts.list({ page: 1 });</code></pre>
+        <p>Follow the <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/docs/integration.md">frontend integration guide</a> for framework examples.</p>
+      </section>
+      <section id="reference"><h2>Endpoint reference</h2>
+        <p>Append these paths to <code>/api/v1</code> on your instance. Use the <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/api/openapi.yaml">OpenAPI specification ↗</a> for request schemas and response fields.</p>
+        <dl class="routes">
+          <dt>GET /posts · /pages</dt><dd>List published content. Append <code>/{slug}</code> to read one entry.</dd>
+          <dt>GET /authors · /categories · /tags</dt><dd>Browse authors and terms. Append <code>/{slug}/posts</code> for the associated post archive.</dd>
+          <dt>GET /preview/posts/{slug} · /preview/pages/{slug}</dt><dd>Read an authorized draft preview.</dd>
+          <dt>GET /forms/{slug}</dt><dd>Read a published form and its field definitions.</dd>
+          <dt>POST /forms/{slug}/submissions</dt><dd>Submit answers in a JSON <code>values</code> object keyed by field name. Include <code>captcha_token</code> when the form requires it.</dd>
+          <dt>GET /feed.rss · /feed.atom · /sitemap.xml</dt><dd>Link readers to a feed or give search engines the sitemap URL.</dd>
+        </dl>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

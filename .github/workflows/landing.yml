@@ -31,9 +31,10 @@ jobs:
       - name: Build the standalone website
         run: |
           python3 website/build.py
-          mkdir -p public/install
+          mkdir -p public/install public/docs
           cp website/index.html public/
           cp website/install/index.html public/install/
+          cp website/docs/index.html public/docs/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public
