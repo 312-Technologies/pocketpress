@@ -143,6 +143,14 @@ describe('AppShell', () => {
 		expect(screen.getByTestId('page-content')).toBe(page);
 	});
 
+	it('keeps quick create inside Templates while designing a template', async () => {
+		auth.user = OWNER;
+		render(AppShell, { pathname: '/templates/page/new', children: content });
+		await fireEvent.click(screen.getByRole('button', { name: 'Create a template' }));
+		expect(await screen.findByRole('link', { name: 'Post' })).toHaveAttribute('href', '/templates/post/new');
+		expect(screen.getByRole('link', { name: 'Page' })).toHaveAttribute('href', '/templates/page/new');
+	});
+
 	it('provides quick create and logout in the admin toolbar', async () => {
 		auth.user = OWNER;
 		const logout = vi.spyOn(auth, 'logout').mockResolvedValue(undefined);

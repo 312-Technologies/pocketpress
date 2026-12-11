@@ -70,6 +70,7 @@ describe('Templates page', () => {
 		await waitFor(() => {
 			expect(screen.getByText('Changelog')).toBeInTheDocument();
 		});
+		expect(screen.getByRole('link', { name: 'Changelog' })).toHaveAttribute('href', '/templates/post/tmpl-1');
 		expect(screen.getByText('Monthly notes')).toBeInTheDocument();
 		expect(screen.getByText(/Starts as “Changelog: ”/)).toBeInTheDocument();
 	});
@@ -109,8 +110,8 @@ describe('Templates page', () => {
 		render(Page);
 		await fireEvent.click(screen.getByRole('button', { name: 'New template' }));
 		const dialog = within(await screen.findByRole('dialog'));
-		expect(dialog.getByRole('link', { name: 'Post' })).toHaveAttribute('href', '/posts/new?template=new');
-		expect(dialog.getByRole('link', { name: 'Page' })).toHaveAttribute('href', '/pages/new?template=new');
+		expect(dialog.getByRole('link', { name: 'Post' })).toHaveAttribute('href', '/templates/post/new');
+		expect(dialog.getByRole('link', { name: 'Page' })).toHaveAttribute('href', '/templates/page/new');
 		await fireEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
 		await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 		expect(fetch).toHaveBeenCalledTimes(1);
@@ -122,7 +123,7 @@ describe('Templates page', () => {
 			templates: [{ ...CHANGELOG, kind: 'page' }]
 		})).mockResolvedValueOnce(jsonResponse(201, true, { post: { id: 'page-1' } })));
 		render(Page);
-		expect(await screen.findByRole('link', { name: 'Edit template' })).toHaveAttribute('href', '/pages/new?template=tmpl-1');
+		expect(await screen.findByRole('link', { name: 'Edit template' })).toHaveAttribute('href', '/templates/page/tmpl-1');
 		await fireEvent.click(screen.getByRole('button', { name: 'Create draft' }));
 		await waitFor(() => expect(goto).toHaveBeenCalledWith('/pages/page-1'));
 	});

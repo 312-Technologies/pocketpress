@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
+	import TemplateChooser from '$lib/components/posts/TemplateChooser.svelte';
 	import Sidebar from './Sidebar.svelte';
 	import AdminLogo from './AdminLogo.svelte';
 	import Icon from '$lib/components/ui/icon/Icon.svelte';
@@ -91,10 +92,14 @@
 		</div>
 
 		<div class="flex shrink-0 items-center gap-2 sm:gap-3">
-			<Button href={createLink.href} aria-label={createLink.label} title={createLink.label} size="sm" variant="outline" class="shrink-0 max-sm:px-2" onclick={() => closeDrawer()}>
-				<Icon name="plus" />
-				<span class="hidden sm:inline">New</span>
-			</Button>
+			{#if section === 'templates'}
+				<TemplateChooser toolbar />
+			{:else}
+				<Button href={createLink.href} aria-label={createLink.label} title={createLink.label} size="sm" variant="outline" class="shrink-0 max-sm:px-2" onclick={() => closeDrawer()}>
+					<Icon name="plus" />
+					<span class="hidden sm:inline">New</span>
+				</Button>
+			{/if}
 			{#if auth.user}
 				<AccountMenu user={auth.user} />
 			{/if}
