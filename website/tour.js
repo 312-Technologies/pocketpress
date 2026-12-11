@@ -1,6 +1,16 @@
 const views = {
-  editor: {
+  dashboard: {
     src: document.getElementById('tour-image').src,
+    description: 'See recent drafts, upcoming posts and publishing activity in one place.',
+    alt: 'PocketPress dashboard with recent posts and drafts'
+  },
+  media: {
+    src: 'assets/media.webp',
+    description: 'Find an image in your media library and edit it before publishing.',
+    alt: 'PocketPress media library with uploads organized into folders'
+  },
+  editor: {
+    src: 'assets/editor.webp',
     description: 'Write in rich text, share a draft preview, and choose when your story goes live.',
     alt: 'PocketPress post editor showing a draft and its publishing controls'
   },
@@ -23,7 +33,6 @@ const image = document.getElementById('tour-image');
 const description = document.getElementById('tour-description');
 
 const chapters = Array.from(buttons);
-const scrollTour = window.matchMedia?.('(min-width: 800px) and (min-height: 540px) and (prefers-reduced-motion: no-preference)');
 let viewTransition;
 function showView(button) {
   if (button.getAttribute('aria-pressed') === 'true') return;
@@ -42,18 +51,8 @@ function showView(button) {
   }
 }
 
-function chapterDistance() {
-  return Math.max(1, tour.offsetHeight - tour.querySelector('.tour-sticky').offsetHeight - 80);
-}
-for (const [index, button] of chapters.entries()) {
-  button.addEventListener('click', () => {
-    if (scrollTour?.matches) {
-      const start = scrollY + tour.getBoundingClientRect().top - 85;
-      window.scrollTo({ top: start + chapterDistance() * index / (chapters.length - 1), behavior: 'smooth' });
-      return;
-    }
-    showView(button);
-  });
+for (const button of chapters) {
+  button.addEventListener('click', () => showView(button));
 }
 
 const copyButton = document.getElementById('copy-command');
@@ -187,7 +186,6 @@ for (const event of ['pointerenter', 'pointerleave', 'focusin']) {
 previewWindow.addEventListener('focusout', () => requestAnimationFrame(syncPlayback));
 
 const mast = document.querySelector('.mast');
-const collage = document.querySelector('.workspace-collage');
 let scrollFrame = 0;
 function updateScroll() {
   scrollFrame = 0;
@@ -196,31 +194,13 @@ function updateScroll() {
     const bounds = opening.getBoundingClientRect();
     ribbonTravel = Math.min(1, Math.max(0, -bounds.top / bounds.height));
   }
-  if (motion?.matches) {
-    const rect = collage.getBoundingClientRect();
-    if (rect.top < innerHeight && rect.bottom > 0) {
-      const spread = (innerHeight - rect.top) / (innerHeight + rect.height);
-      collage.style.setProperty('--spread', spread.toFixed(3));
-    }
-  } else {
-    collage.style.removeProperty('--spread');
-  }
-  if (scrollTour?.matches) {
-    const progress = (85 - tour.getBoundingClientRect().top) / chapterDistance();
-    const chapter = Math.max(0, Math.min(chapters.length - 1, Math.round(progress * (chapters.length - 1))));
-    showView(chapters[chapter]);
-  }
+
 }
 function scheduleScroll() {
   if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll);
 }
-function updateLayout() {
-  tour.classList.toggle('scroll-tour', Boolean(scrollTour?.matches));
-  updateScroll();
-}
 window.addEventListener('scroll', scheduleScroll, { passive: true });
 window.addEventListener('resize', scheduleScroll);
-scrollTour?.addEventListener('change', updateLayout);
 motion?.addEventListener('change', syncPlayback);
 if ('IntersectionObserver' in window) {
   new IntersectionObserver(([entry]) => {
@@ -230,7 +210,7 @@ if ('IntersectionObserver' in window) {
 }
 document.addEventListener('visibilitychange', syncPlayback);
 paintRibbons();
-updateLayout();
+updateScroll();
 syncPlayback();
 
 const routes = document.querySelector('.routes');

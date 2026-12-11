@@ -97,7 +97,7 @@
         <p class="lead">Write and publish in PocketPress. Build the frontend your way.</p>
         <div class="hero-actions">
           <button class="command" id="copy-command" type="button" aria-label="Copy the command to start an installed PocketPress binary"><i aria-hidden="true">$</i><code>./pocketpress serve</code><span class="copy-icon" aria-hidden="true"></span></button>
-          <a class="action-row" href="#product">Explore the editor <span aria-hidden="true">↗</span></a>
+          <a class="action-row" href="#product">Explore the editor <span aria-hidden="true">↓</span></a>
         </div>
         <span class="sr" id="copy-status" role="status"></span>
       </div>
@@ -145,50 +145,22 @@
     </section>
   </div>
   <section class="product frame" id="product">
-    <div class="workspace-intro beam-surface">
-    <div class="section-title"><p class="eyebrow">The workspace</p><h2>From first draft<br><span>to published post.</span></h2></div>
-    <div class="workspace-collage" aria-label="PocketPress dashboard, media library, and publishing calendar">
-      <div class="collage-card media-card"><img src="assets/media.webp" loading="lazy" alt="Blog media library with image folders"></div>
-      <div class="collage-card calendar-card"><img src="assets/calendar.webp" loading="lazy" alt="Publishing calendar with scheduled posts"></div>
-      <div class="collage-card dashboard-card"><img src="assets/dashboard.webp" loading="lazy" alt="Dashboard with recent posts and drafts"></div>
-    </div>
-    </div>
-    <div class="tour" data-tour>
-      <div class="tour-sticky">
-        <div class="choices" role="group" aria-label="Explore the workspace">
-          <button type="button" data-view="editor" aria-pressed="true" aria-controls="tour-image">Write.</button>
-          <button type="button" data-view="calendar" aria-pressed="false" aria-controls="tour-image">Schedule.</button>
-          <button type="button" data-view="agents" aria-pressed="false" aria-controls="tour-image">Collaborate.</button>
-          <p id="tour-description" aria-live="polite">Write in rich text, share a draft preview, and choose when your story goes live.</p>
+    <div class="workspace-demo" data-tour>
+      <div class="workspace-copy">
+        <p class="eyebrow">The workspace</p>
+        <h2>From first draft<br><span>to published post.</span></h2>
+        <div class="workspace-choices" role="group" aria-label="Explore the workspace">
+          <button type="button" data-view="dashboard" aria-pressed="true" aria-controls="tour-image">Overview</button>
+          <button type="button" data-view="editor" aria-pressed="false" aria-controls="tour-image">Write</button>
+          <button type="button" data-view="calendar" aria-pressed="false" aria-controls="tour-image">Schedule</button>
+          <button type="button" data-view="media" aria-pressed="false" aria-controls="tour-image">Media</button>
+          <button type="button" data-view="agents" aria-pressed="false" aria-controls="tour-image">Collaborate</button>
         </div>
-        <button class="tour-screen" type="button" data-expand="tour" aria-label="Enlarge workspace preview"><img id="tour-image" src="assets/editor.webp" alt="PocketPress post editor showing a draft and publishing controls" width="1440" height="920" loading="lazy"></button>
+        <p id="tour-description" aria-live="polite">See recent drafts, upcoming posts and publishing activity in one place.</p>
       </div>
-    </div>
-  </section>
-  <section class="catalogue frame" id="features" aria-labelledby="features-title">
-    <div class="catalogue-heading"><p class="eyebrow">Features</p><h2 id="features-title">Inside PocketPress.</h2></div>
-    <div class="feature-grid">
-      <section class="feature-family" aria-labelledby="family-calendar">
-        <div class="family-visual beam-surface" aria-hidden="true"><div class="family-window"><img loading="lazy" src="assets/calendar.webp" alt=""></div></div>
-        <h3 id="family-calendar">Publishing</h3>
-        <article id="feature-writing"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-journal-page"></use></svg><h4>Posts &amp; pages</h4><p>Write rich-text posts and standalone pages. Organize stories with categories, tags and featured images. Reuse templates and custom fields, and link translations.</p></article>
-        <article id="feature-workflow"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-calendar"></use></svg><h4>Editorial workflow</h4><p>Share signed draft previews, request a review and schedule publication on the calendar. Edit a live story in a separate draft, run pre-publish checks or restore a revision.</p></article>
-        <article id="feature-media"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-media-image"></use></svg><h4>Media library</h4><p>Organize uploads in folders, add alt text and crop or resize images in the editor. Serve responsive image variants from local or S3-compatible storage.</p></article>
-      </section>
-      <section class="feature-family" aria-labelledby="family-forms">
-        <div class="family-visual beam-surface" aria-hidden="true"><div class="family-window"><img loading="lazy" src="assets/forms.webp" alt=""></div></div>
-        <h3 id="family-forms">Workspace</h3>
-        <article id="feature-forms"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-input-field"></use></svg><h4>Forms &amp; submissions</h4><p>Build multi-step forms with validation and optional CAPTCHA. Embed a form in a story, share its hosted page or <a class="field-doc-link" href="/docs/#forms">render every field through the API</a>.</p></article>
-        <article id="feature-discovery"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-rss-feed"></use></svg><h4>Discovery &amp; migration</h4><p>Set SEO titles, canonical URLs and social images. Publish feeds and a sitemap, resolve old slugs, and import drafts from WordPress, Ghost or Markdown.</p></article>
-        <article id="feature-team"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-group"></use></svg><h4>Workspace &amp; team</h4><p>Invite owners and editors, manage author profiles, and customize the admin logo, theme and display density.</p></article>
-      </section>
-      <section class="feature-family" aria-labelledby="family-agents">
-        <div class="family-visual beam-surface" aria-hidden="true"><div class="family-window"><img loading="lazy" src="assets/agents.webp" alt=""></div></div>
-        <h3 id="family-agents">Platform</h3>
-        <article id="feature-api"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code-brackets"></use></svg><h4>API &amp; webhooks</h4><p>Fetch and search published content with REST or the TypeScript SDK. Scope API keys, filter signed webhook events and retry failed deliveries.</p></article>
-        <article id="feature-agents"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg><h4>Agents &amp; MCP</h4><p>Connect tools through the Agent API or MCP server. Grant revocable credentials for drafts and media, and control who can schedule or publish.</p></article>
-        <article id="feature-hosting"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-server"></use></svg><h4>Hosting &amp; backups</h4><p>Run the Go binary or Docker with SQLite, PostgreSQL or MySQL. Schedule SQLite backups, download a snapshot and restore it from the command line.</p></article>
-      </section>
+      <div class="workspace-preview beam-surface">
+        <button class="tour-screen" type="button" data-expand="tour" aria-label="Enlarge workspace preview"><img id="tour-image" src="assets/dashboard.webp" alt="PocketPress dashboard with recent posts and drafts" width="1440" height="920" loading="lazy"></button>
+      </div>
     </div>
   </section>
   <section class="details frame integrations beam-surface" id="developers">
@@ -235,6 +207,29 @@ const { data: posts } = await blog.posts.list();</code></pre>
 );
 const { data: posts } = await res.json();</code></pre>
       <a class="example-action" href="/docs/reference/">Open the API reference ↗</a>
+    </div>
+  </section>
+  <section class="catalogue frame" id="features" aria-labelledby="features-title">
+    <div class="catalogue-heading"><p class="eyebrow">Features</p><h2 id="features-title">Inside PocketPress.</h2></div>
+    <div class="feature-grid">
+      <section class="feature-family" aria-labelledby="family-calendar">
+        <h3 id="family-calendar">Publishing</h3>
+        <article id="feature-writing"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-journal-page"></use></svg><h4>Posts &amp; pages</h4><p>Write rich-text posts and standalone pages. Organize stories with categories, tags and featured images. Reuse templates and custom fields, and link translations.</p></article>
+        <article id="feature-workflow"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-calendar"></use></svg><h4>Editorial workflow</h4><p>Share signed draft previews, request a review and schedule publication on the calendar. Edit a live story in a separate draft, run pre-publish checks or restore a revision.</p></article>
+        <article id="feature-media"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-media-image"></use></svg><h4>Media library</h4><p>Organize uploads in folders, add alt text and crop or resize images in the editor. Serve responsive image variants from local or S3-compatible storage.</p></article>
+      </section>
+      <section class="feature-family" aria-labelledby="family-forms">
+        <h3 id="family-forms">Workspace</h3>
+        <article id="feature-forms"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-input-field"></use></svg><h4>Forms &amp; submissions</h4><p>Build multi-step forms with validation and optional CAPTCHA. Embed a form in a story, share its hosted page or <a class="field-doc-link" href="/docs/#forms">render every field through the API</a>.</p></article>
+        <article id="feature-discovery"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-rss-feed"></use></svg><h4>Discovery &amp; migration</h4><p>Set SEO titles, canonical URLs and social images. Publish feeds and a sitemap, resolve old slugs, and import drafts from WordPress, Ghost or Markdown.</p></article>
+        <article id="feature-team"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-group"></use></svg><h4>Workspace &amp; team</h4><p>Invite owners and editors, manage author profiles, and customize the admin logo, theme and display density.</p></article>
+      </section>
+      <section class="feature-family" aria-labelledby="family-agents">
+        <h3 id="family-agents">Platform</h3>
+        <article id="feature-api"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code-brackets"></use></svg><h4>API &amp; webhooks</h4><p>Fetch and search published content with REST or the TypeScript SDK. Scope API keys, filter signed webhook events and retry failed deliveries.</p></article>
+        <article id="feature-agents"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg><h4>Agents &amp; MCP</h4><p>Connect tools through the Agent API or MCP server. Grant revocable credentials for drafts and media, and control who can schedule or publish.</p></article>
+        <article id="feature-hosting"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-server"></use></svg><h4>Hosting &amp; backups</h4><p>Run the Go binary or Docker with SQLite, PostgreSQL or MySQL. Schedule SQLite backups, download a snapshot and restore it from the command line.</p></article>
+      </section>
     </div>
   </section>
   <section class="details frame setup beam-surface" id="install">
