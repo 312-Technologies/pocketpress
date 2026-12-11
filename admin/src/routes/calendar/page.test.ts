@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { auth } from '$lib/auth.svelte';
@@ -136,6 +136,18 @@ describe('Calendar page', () => {
 			'/posts/post-1'
 		);
 		expect(screen.getByLabelText('Reschedule')).toBeInTheDocument();
+	});
+
+	it('jumps to a selected date from the toolbar calendar', async () => {
+		vi.stubGlobal('fetch', calendarFetch([]));
+		render(Page);
+		await fireEvent.click(screen.getByRole('button', { name: 'Choose a date, November 2026' }));
+		const dialog = await screen.findByRole('dialog');
+		await fireEvent.change(within(dialog).getByRole('combobox', {name:'Select a year'}), {target:{value:'2027'}});
+		await fireEvent.change(within(dialog).getByRole('combobox', {name:'Select a month'}), {target:{value:'2'}});
+		await fireEvent.click(within(dialog).getByText('12', {exact:true}));
+		expect(await screen.findByRole('button', {name:'Choose a date, February 2027'})).toBeInTheDocument();
+		expect(document.querySelector('[data-date="2027-02-12"]')).toHaveAttribute('data-picked');
 	});
 
 	it('navigates months with Previous/Next', async () => {

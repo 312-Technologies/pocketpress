@@ -67,8 +67,9 @@
 	import MediaPicker from '$lib/components/media/MediaPicker.svelte';
 	import LexicalEditor, { type InsertedImage } from './LexicalEditor.svelte';
 	import EditorLayout from './EditorLayout.svelte';
+	import PostTemplatePanel from './PostTemplatePanel.svelte';
 	import CustomFields from './CustomFields.svelte';
-	import { listAgentActivity, listCustomFieldGroups, type AgentActivity, type CustomFieldGroup } from '$lib/api';
+	import { getTemplate, listAgentActivity, listCustomFieldGroups, type AgentActivity, type CustomFieldGroup } from '$lib/api';
 	import { convertImportedHTML } from './lexical/import-html';
 	import PostStatusBadge from './PostStatusBadge.svelte';
 	import PostRevisionHistory from './PostRevisionHistory.svelte';
@@ -176,6 +177,23 @@
 		} finally { creatingTranslation = false; }
 	}
 	let customFieldGroups = $state<CustomFieldGroup[]>([]);
+	const explicitTemplate = $derived.by(() => {
+		try { return JSON.parse(formState.metadataText || '{}')?.pocketpress_template_id ?? ''; } catch { return ''; }
+	});
+	const categoryMatches = $derived(customFieldGroups.filter(g => g.template_id && g.category_ids?.some(id => formState.categoryIds.includes(id))));
+	const templateGroup = $derived(customFieldGroups.find(g => g.template_id && g.template_id === explicitTemplate)
+		?? (categoryMatches.length === 1 ? categoryMatches[0] : undefined));
+	const activeFieldGroups = $derived(customFieldGroups.filter(g => !g.template_id || g.id === templateGroup?.id));
+	const needsTemplate = $derived(categoryMatches.length > 1 && !templateGroup);
+	function chooseTemplate(id: string) {
+		try {
+			const metadata = JSON.parse(formState.metadataText || '{}');
+			if (id) metadata.pocketpress_template_id = id; else delete metadata.pocketpress_template_id;
+			formState.metadataText = JSON.stringify(metadata, null, 2);
+			templateLoadError = '';
+			if (templateGroup?.template_id) void fillTemplateStart(templateGroup.template_id);
+		} catch { fieldErrors = {...fieldErrors,metadata:'Enter valid metadata before selecting a template.'}; }
+	}
 	let checklistFields = $state<'loading' | 'ready' | 'unavailable'>('loading');
 	const checklist = $derived(prepublishIssues({
 		contentJson: formState.contentJson, contentHtml: formState.contentHtml,
@@ -183,8 +201,8 @@
 		seoTitle: formState.seoTitle || source?.seo_title || '', seoDescription: formState.seoDescription || source?.seo_description || '',
 		customFields: Object.fromEntries([...new Set([...Object.keys(source?.custom_fields ?? {}), ...Object.keys(formState.customFields)])]
 			.map(key => [key, formState.customFields[key] ?? source?.custom_fields?.[key] ?? null]))
-	}, customFieldGroups));
-	const publishBlocked = $derived(checklist.some((issue) => issue.required));
+	}, activeFieldGroups));
+	const publishBlocked = $derived(needsTemplate || checklist.some((issue) => issue.required));
 	let workingDraft = $state<WorkingDraft | null>(null);
 	let publishedPost = $state<PostFull | null>(null);
 	let discardConfirming = $state(false);
@@ -758,10 +776,33 @@
 		}
 	});
 
+	let templateLoadError = $state('');
+	async function fillTemplateStart(id: string) {
+		const entryId = activePostId;
+		if (source || (!formState.isNew && formState.status !== 'draft')) return;
+		try {
+			const { template } = await getTemplate(id);
+			if (activePostId !== entryId || templateGroup?.template_id !== id || source) return;
+			bodyEditor?.flushChanges();
+			if (!formState.title.trim() && template.title) formState.setTitle(template.title);
+			if (!formState.excerpt && template.excerpt) formState.excerpt = template.excerpt;
+			if (!formState.coverImage && template.cover_image) formState.coverImage = template.cover_image;
+			const blocks = JSON.parse(formState.contentJson || '{}')?.root?.children ?? [];
+			const blank = blocks.length === 0 || (blocks.length === 1 && blocks[0].type === 'paragraph' && !blocks[0].children?.length);
+			if (blank && JSON.parse(template.content_json || '{}')?.root?.children?.length) {
+				formState.setContent(template.content_json, template.content_html);
+				editorReloadToken++;
+			}
+		} catch { if (templateGroup?.template_id === id) templateLoadError = 'Unable to load the starting content.'; }
+	}
 	function toggleCategory(id: string) {
+		const previous = templateGroup?.template_id;
 		formState.categoryIds = formState.categoryIds.includes(id)
 			? formState.categoryIds.filter((c) => c !== id)
 			: [...formState.categoryIds, id];
+		templateLoadError = '';
+		const next = templateGroup?.template_id;
+		if (next && next !== previous) void fillTemplateStart(next);
 	}
 
 	function toggleTag(id: string) {
@@ -1017,7 +1058,7 @@
 						</ul>
 					</details>
 				{/if}
-				<CustomFields {kind} inherited={source?.custom_fields} groups={customFieldGroups} values={formState.customFields} errors={fieldErrors}
+				<CustomFields {kind} inherited={source?.custom_fields} groups={activeFieldGroups} values={formState.customFields} errors={fieldErrors}
 					change={(key, value) => { formState.customFields[key] = value; }} />
 			{/snippet}
 			{#snippet panel(id)}
@@ -1270,6 +1311,36 @@
 					{#if fieldErrors.excerpt}
 						<p class="text-xs text-destructive">{fieldErrors.excerpt}</p>
 					{/if}
+				{/if}
+			{/snippet}
+			{#snippet templatePanel()}
+				{#if kind === 'post'}
+					{#if templateGroup || categoryMatches.length}
+						<section class="space-y-2 rounded-lg border border-border bg-card p-3 text-sm" aria-label="Applied template">
+							{#if categoryMatches.length > 1 || explicitTemplate}
+								<label class="grid gap-1">Post template
+									<select class="rounded-md border bg-control p-1.5" value={explicitTemplate} onchange={e => chooseTemplate(e.currentTarget.value)}>
+										<option value="">{categoryMatches.length > 1 ? 'Choose a template' : 'Use category default'}</option>
+										{#each customFieldGroups.filter(g => g.template_id) as g (g.id)}<option value={g.template_id}>{g.name}</option>{/each}
+									</select>
+								</label>
+							{:else if templateGroup}<p>Category template · <strong>{templateGroup.name}</strong></p>{/if}
+							{#if templateLoadError && templateGroup?.template_id}<p class="text-xs text-destructive" role="alert">{templateLoadError} <button type="button" class="underline" onclick={() => fillTemplateStart(templateGroup!.template_id!)}>Retry</button></p>{/if}
+							{#if needsTemplate}<p class="text-xs text-muted-foreground">These categories use different templates. Choose one to publish.</p>{/if}
+						</section>
+					{/if}
+					<PostTemplatePanel title={formState.title} canStart={formState.isNew && !formState.dirty}
+						disabled={saving || statusBusy || creatingTranslation}
+						snapshot={() => {
+							bodyEditor?.flushChanges();
+							return {
+								title: formState.title, excerpt: formState.excerpt, content_json: formState.contentJson || '{}',
+								content_html: formState.contentHtml, locale: currentLanguage,
+								categories: formState.categoryIds, tags: formState.tagIds, featured: formState.featured,
+								cover_image: formState.coverImage?.id, og_image: formState.ogImage?.id,
+								seo_title: formState.seoTitle, seo_description: formState.seoDescription, canonical_url: formState.canonicalUrl
+							};
+						}} />
 				{/if}
 			{/snippet}
 			{#snippet publishActions()}

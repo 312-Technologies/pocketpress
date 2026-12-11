@@ -2629,6 +2629,38 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+  /api/admin/v1/categories/{id}/template:
+    put:
+      operationId: put_api_admin_v1_categories_id_template
+      summary: Assign or clear the default template for this category (owner).
+      security:
+      - AdminSession: []
+      tags:
+      - Administration
+      x-examples:
+      - examples.json#/put_api_admin_v1_categories_id_template
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [template_id]
+              properties:
+                template_id: {type: string, description: 'Template ID, or an empty string to clear the assignment.'}
+      responses:
+        '204':
+          description: No response body.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /api/admin/v1/categories/{id}:
     delete:
       operationId: delete_api_admin_v1_categories_id

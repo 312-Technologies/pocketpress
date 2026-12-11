@@ -15,7 +15,7 @@ var migrationOrder = []string{
 	"0012_editorial_reviews", "0013_slug_redirects", "0014_user_invitations", "0015_media_folders", "0016_forms",
 	"0017_form_captcha_redemptions", "0018_custom_field_groups_both", "0019_post_noindex",
 	"0020_setup_storage",
-	"0022_multilingual_settings",
+	"0022_multilingual_settings", "0023_template_field_rules",
 }
 
 // TestUpAppliesInitMigrationAndIsIdempotent confirms Up applies every
@@ -277,8 +277,9 @@ func TestCustomFieldScopeMigrationPreservesGroups(t *testing.T) {
 	if _, err := store.Down(ctx, db); err == nil {
 		t.Fatal("downgrade should not discard a shared group")
 	}
-	groups, err = store.ListCustomFieldGroups(ctx, db, "post")
-	if err != nil || len(groups) != 1 || groups[0].Kind != store.CustomFieldGroupKindBoth {
+	var savedKind string
+	err = db.QueryRowContext(ctx, "SELECT kind FROM custom_field_groups WHERE id=?", group.ID).Scan(&savedKind)
+	if err != nil || savedKind != store.CustomFieldGroupKindBoth {
 		t.Fatalf("shared group after rejected downgrade: %+v, error=%v", groups, err)
 	}
 }

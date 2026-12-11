@@ -52,6 +52,8 @@
 		$insertNodes as insertNodes,
 		$getNodeByKey as getNodeByKey,
 		FORMAT_TEXT_COMMAND,
+		INDENT_CONTENT_COMMAND,
+		OUTDENT_CONTENT_COMMAND,
 		UNDO_COMMAND,
 		REDO_COMMAND,
 		CAN_UNDO_COMMAND,
@@ -169,7 +171,7 @@
 
 	const toolbarPreference = 'pp:post-editor:toolbar';
 	const toolbarId = $props.id();
-	let toolbarOpen = $state(false);
+	let toolbarOpen = $state(true);
 	let canUndo = $state(false);
 	let canRedo = $state(false);
 	let lastSelection: RangeSelection | null = null;
@@ -491,7 +493,7 @@
 
 	onMount(() => {
 		try {
-			toolbarOpen = localStorage.getItem(toolbarPreference) === 'shown';
+			toolbarOpen = localStorage.getItem(toolbarPreference) !== 'hidden';
 		} catch {
 			// The toolbar is still usable without browser storage.
 		}
@@ -1173,6 +1175,15 @@
 			</button>
 		</div>
 		<Select label="Block type" value={blockType} items={blockTypes} onValueChange={selectBlockType} triggerClass="h-7 min-w-28" />
+		<div class="flex items-center gap-0.5">
+			{#each ['h2', 'h3', 'code'] as type}
+				<button type="button" class="pp-fmt" aria-label={type === 'code' ? 'Toggle code block' : 'Toggle heading ' + type[1]} title={type === 'code' ? 'Code block' : 'Heading ' + type[1]} aria-pressed={blockType === type} onclick={() => selectBlockType(blockType === type ? 'paragraph' : type)}>
+					{#if type === 'code'}<Icon name="code" />{:else}<span class="text-xs font-semibold">{type.toUpperCase()}</span>{/if}
+				</button>
+			{/each}
+			<button type="button" class="pp-fmt" aria-label="Decrease indent" title="Decrease indent" onclick={() => withFormattingSelection(() => editor.dispatchCommand(OUTDENT_CONTENT_COMMAND, undefined))}>⇤</button>
+			<button type="button" class="pp-fmt" aria-label="Increase indent" title="Increase indent" onclick={() => withFormattingSelection(() => editor.dispatchCommand(INDENT_CONTENT_COMMAND, undefined))}>⇥</button>
+		</div>
 		{@render formatButtons()}
 		<div class="flex items-center gap-0.5 border-l border-stone-100 pl-2">
 			<button type="button" class="pp-fmt" aria-label="Bulleted list" title="Bulleted list" aria-pressed={blockType === 'bullet'} onclick={() => toggleBlockType('bullet')}>

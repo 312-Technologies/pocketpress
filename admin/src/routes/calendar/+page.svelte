@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { CalendarDate, type DateValue } from '@internationalized/date';
+	import { Popover } from 'bits-ui';
+	import Calendar from '$lib/components/ui/calendar/calendar.svelte';
 	import { languageName } from '$lib/language-name';
 	/**
 	 * Content scheduling calendar (v0.3): month grid of scheduled and
@@ -32,6 +35,11 @@
 	const now = new Date();
 	let year = $state(now.getFullYear());
 	let month = $state(now.getMonth() + 1);
+	let pickerOpen = $state(false);
+	let pickedDay = $state<CalendarDate>();
+	const pickerStart = $derived(pickedDay ?? new CalendarDate(year, month,
+		year === now.getFullYear() && month === now.getMonth() + 1 ? now.getDate() : 1));
+	let latestRequest = 0;
 
 	let entries = $state<CalendarEntry[]>([]);
 	let loadState = $state<LoadState>('pending');
@@ -59,14 +67,18 @@
 	});
 
 	async function load() {
+		const request = ++latestRequest;
+		entries = [];
 		loadState = 'pending';
 		loadError = '';
 		const { from, to } = monthQueryRange(year, month);
 		try {
 			const result = await listCalendar({ from, to });
+			if (request !== latestRequest) return;
 			entries = result.entries;
 			loadState = 'success';
 		} catch (err) {
+			if (request !== latestRequest) return;
 			loadError = err instanceof Error ? err.message : 'Unable to load calendar.';
 			loadState = 'error';
 		}
@@ -79,7 +91,17 @@
 		load();
 	});
 
+	function chooseDate(date: DateValue | undefined) {
+		if (!date) return;
+		year = date.year;
+		month = date.month;
+		pickedDay = new CalendarDate(year, month, date.day);
+		selected = null;
+		pickerOpen = false;
+	}
+
 	function go(delta: number) {
+		pickedDay = undefined;
 		const next = shiftMonth(year, month, delta);
 		year = next.year;
 		month = next.month;
@@ -87,6 +109,7 @@
 	}
 
 	function goToday() {
+		pickedDay = undefined;
 		const t = new Date();
 		year = t.getFullYear();
 		month = t.getMonth() + 1;
@@ -179,7 +202,19 @@
 	<Button variant="outline" size="sm" onclick={() => go(-1)} aria-label="Previous month">
 		Previous
 	</Button>
-	<h2 class="min-w-[10rem] text-center text-base font-medium text-foreground">{title}</h2>
+	<Popover.Root bind:open={pickerOpen}>
+		<h2>
+			<Popover.Trigger class="inline-flex min-w-[10rem] items-center justify-center gap-2 rounded-md px-2 py-1 text-base font-medium text-foreground hover:bg-accent focus-visible:outline focus-visible:outline-primary" aria-label={`Choose a date, ${title}`}>
+				{title}
+				<svg class="size-3.5 text-muted-foreground" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+			</Popover.Trigger>
+		</h2>
+		<Popover.Portal>
+			<Popover.Content sideOffset={6} role="dialog" aria-label="Choose a calendar date" class="z-60 w-[min(18rem,calc(100vw-1.5rem))] rounded-lg border border-border bg-popover text-popover-foreground shadow-lg">
+				<Calendar monthYearSelect placeholder={pickerStart} onValueChange={chooseDate} calendarLabel="Jump to date" weekStartsOn={1} weekdayFormat="short" />
+			</Popover.Content>
+		</Popover.Portal>
+	</Popover.Root>
 	<Button variant="outline" size="sm" onclick={() => go(1)} aria-label="Next month">Next</Button>
 	<Button variant="ghost" size="sm" onclick={goToday}>Today</Button>
 	<div class="ml-auto flex items-center gap-3 text-[12px] text-muted-foreground">
@@ -218,12 +253,14 @@
 					day.isToday && 'bg-accent'
 				)}
 				data-date={day.date}
+				data-picked={pickedDay?.toString() === day.date || undefined}
 			>
 				<span
 					class={cn(
 						'mb-1 inline-flex h-6 w-6 items-center justify-center rounded-full text-[12px]',
 						day.inMonth ? 'text-card-foreground' : 'text-muted-foreground',
-						day.isToday && 'bg-primary font-medium text-primary-foreground'
+						day.isToday && 'bg-primary font-medium text-primary-foreground',
+						pickedDay?.toString() === day.date && 'ring-1 ring-primary'
 					)}
 				>
 					{day.day}

@@ -1,4 +1,20 @@
 {
+  "put_api_admin_v1_categories_id_template": {
+    "method": "PUT",
+    "path": "/api/admin/v1/categories/{id}/template",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "template_id": "template-123"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "Set the default post template for a category. Send an empty template_id to clear it."
+  },
   "delete_api_admin_v1_agent_keys_id": {
     "method": "DELETE",
     "path": "/api/admin/v1/agent-keys/{id}",

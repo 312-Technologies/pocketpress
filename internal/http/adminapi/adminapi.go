@@ -149,6 +149,7 @@ func (h *Handler) Register(mux middleware.RouteRegistrar) {
 	mux.Handle("GET /api/admin/v1/calendar", user(h.listCalendar))
 
 	// Content duplication templates (v0.3): reusable starting points for new drafts.
+	mux.Handle("PUT /api/admin/v1/categories/{id}/template", owner(h.setCategoryTemplate))
 	mux.Handle("GET /api/admin/v1/templates", user(h.listTemplates))
 	mux.Handle("POST /api/admin/v1/templates", user(h.createTemplate))
 	mux.Handle("GET /api/admin/v1/templates/{id}", user(h.getTemplate))

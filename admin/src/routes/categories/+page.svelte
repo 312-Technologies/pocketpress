@@ -7,6 +7,8 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
+	import { auth } from '$lib/auth.svelte';
+	import { listTemplates, listCustomFieldGroups, setCategoryTemplate, type PostTemplate } from '$lib/api';
 	import { Label } from '$lib/components/ui/label/index.js';
 	import {
 		ApiError,
@@ -85,8 +87,27 @@
 		}
 	}
 
+	let options = $state<PostTemplate[]>([]);
+	let assigned = $state('');
+	let ruleBusy = $state(false);
+	let ruleError = $state('');
+	async function loadRule(id: string) {
+		ruleBusy = true; ruleError = ''; options = []; assigned = '';
+		try {
+			const [t,g] = await Promise.all([listTemplates(),listCustomFieldGroups('post')]);
+			if (editingId === id) { options = t.templates; assigned = g.groups.find(group => group.category_ids?.includes(id))?.template_id ?? ''; }
+		} catch { if (editingId === id) ruleError = 'Unable to load category templates.'; }
+		finally { if (editingId === id) ruleBusy = false; }
+	}
+	async function assign(id: string, value: string) {
+		ruleBusy = true; ruleError = '';
+		try { await setCategoryTemplate(id,value); if (editingId === id) assigned = value; }
+		catch (err) { if (editingId === id) ruleError = describeError(err); }
+		finally { if (editingId === id) ruleBusy = false; }
+	}
 	function startEdit(category: Category) {
 		editingId = category.id;
+		if (auth.user?.role === 'owner') void loadRule(category.id);
 		editName = category.name;
 		editSlug = category.slug;
 		editDescription = category.description ?? '';
@@ -156,6 +177,16 @@
 						{#each categories as category (category.id)}
 							<li class="py-3">
 								{#if editingId === category.id}
+									{#if auth.user?.role === 'owner'}
+										<label class="mb-3 grid max-w-sm gap-1 text-sm">Default post template
+											<select class="rounded-md border bg-control p-2" value={assigned} disabled={ruleBusy || !!ruleError} onchange={e => { const next=e.currentTarget.value; e.currentTarget.value=assigned; void assign(category.id,next); }}>
+												<option value="">None</option>
+												{#each options as option (option.id)}<option value={option.id}>{option.name}</option>{/each}
+											</select>
+											<span class="text-xs text-muted-foreground">Applies when a writer selects this category. Saves automatically.</span>
+										</label>
+										{#if ruleError}<p role="alert" class="text-xs text-destructive">{ruleError} <button type="button" onclick={() => loadRule(category.id)}>Retry</button></p>{/if}
+									{/if}
 									<div class="space-y-2">
 										<div class="grid gap-2 sm:grid-cols-3">
 											<div>

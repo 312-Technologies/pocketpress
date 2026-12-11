@@ -28,17 +28,19 @@ type CustomFieldLayout struct {
 }
 
 type CustomFieldGroup struct {
-	ID     string        `json:"id"`
-	Name   string        `json:"name"`
-	Kind   string        `json:"kind"`
-	Fields []CustomField `json:"fields"`
+	TemplateID  string        `json:"template_id,omitempty"`
+	CategoryIDs []string      `json:"category_ids,omitempty"`
+	ID          string        `json:"id"`
+	Name        string        `json:"name"`
+	Kind        string        `json:"kind"`
+	Fields      []CustomField `json:"fields"`
 }
 
 const CustomFieldGroupKindBoth = "both"
 
 func ListCustomFieldGroups(ctx context.Context, db DBTX, kind string) ([]CustomFieldGroup, error) {
-	rows, err := db.QueryContext(ctx, `SELECT id, name, kind, fields FROM custom_field_groups
-		WHERE (? = '' OR kind IN (?, 'both')) ORDER BY name, id`, kind, kind)
+	rows, err := db.QueryContext(ctx, `SELECT g.id, g.name, g.kind, g.fields, COALESCE(g.template_id,''), COALESCE(r.category_id,'') FROM custom_field_groups g LEFT JOIN category_template_rules r ON r.template_id = g.template_id
+		WHERE (? = '' OR g.kind IN (?, 'both')) ORDER BY g.name, g.id, r.category_id`, kind, kind)
 	if err != nil {
 		return nil, err
 	}
@@ -46,9 +48,16 @@ func ListCustomFieldGroups(ctx context.Context, db DBTX, kind string) ([]CustomF
 	groups := make([]CustomFieldGroup, 0)
 	for rows.Next() {
 		var group CustomFieldGroup
-		var definitions string
-		if err := rows.Scan(&group.ID, &group.Name, &group.Kind, &definitions); err != nil {
+		var definitions, category string
+		if err := rows.Scan(&group.ID, &group.Name, &group.Kind, &definitions, &group.TemplateID, &category); err != nil {
 			return nil, err
+		}
+		if len(groups) > 0 && groups[len(groups)-1].ID == group.ID {
+			groups[len(groups)-1].CategoryIDs = append(groups[len(groups)-1].CategoryIDs, category)
+			continue
+		}
+		if category != "" {
+			group.CategoryIDs = []string{category}
 		}
 		if err := json.Unmarshal([]byte(definitions), &group.Fields); err != nil {
 			return nil, err
@@ -68,8 +77,8 @@ func SaveCustomFieldGroup(ctx context.Context, db DBTX, group CustomFieldGroup) 
 		if err != nil {
 			return CustomFieldGroup{}, err
 		}
-		_, err = db.ExecContext(ctx, `INSERT INTO custom_field_groups (id, name, kind, fields) VALUES (?, ?, ?, ?)`,
-			group.ID, group.Name, group.Kind, string(definitions))
+		_, err = db.ExecContext(ctx, `INSERT INTO custom_field_groups (id, name, kind, fields, template_id) VALUES (?, ?, ?, ?, NULLIF(?, ''))`,
+			group.ID, group.Name, group.Kind, string(definitions), group.TemplateID)
 		return group, err
 	}
 	var result sql.Result

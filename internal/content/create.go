@@ -14,7 +14,7 @@ func (s *Service) insertPostTx(ctx context.Context, tx *sql.Tx, in store.NewPost
 	if in.Kind == "" {
 		in.Kind = store.PostKindPost
 	}
-	custom, err := entryCustomFields(ctx, tx, store.Post{Kind: in.Kind, TranslationGroup: in.TranslationGroup, CustomFields: in.CustomFields}, values, false)
+	custom, err := entryCustomFields(ctx, tx, store.Post{Kind: in.Kind, TranslationGroup: in.TranslationGroup, CustomFields: in.CustomFields, Metadata: in.Metadata}, values, false, categories)
 	if err != nil {
 		return store.Post{}, err
 	}

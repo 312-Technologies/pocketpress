@@ -5,8 +5,9 @@
 
 	let {
 		value = $bindable(),
+		monthYearSelect = false,
 		...props
-	}: Omit<Extract<Primitive.RootProps, { type: 'single' }>, 'type' | 'children'> = $props();
+	}: Omit<Extract<Primitive.RootProps, { type: 'single' }>, 'type' | 'children'> & { monthYearSelect?: boolean } = $props();
 
 	const monthButton = buttonVariants({ variant: 'ghost', size: 'icon' });
 </script>
@@ -17,7 +18,15 @@
 			<Primitive.PrevButton class={monthButton}>
 				<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m10 4-4 4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
 			</Primitive.PrevButton>
-			<Primitive.Heading class="text-sm font-semibold text-foreground" />
+			{#if monthYearSelect}
+				<Primitive.Heading class="sr-only" />
+				<div class="flex items-center gap-1">
+					<Primitive.MonthSelect monthFormat="long" class="rounded-md border border-control-border bg-control px-1 py-1 text-sm text-foreground" />
+					<Primitive.YearSelect class="rounded-md border border-control-border bg-control px-1 py-1 text-sm text-foreground" />
+				</div>
+			{:else}
+				<Primitive.Heading class="text-sm font-semibold text-foreground" />
+			{/if}
 			<Primitive.NextButton class={monthButton}>
 				<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
 			</Primitive.NextButton>

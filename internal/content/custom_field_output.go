@@ -7,7 +7,7 @@ import (
 	"github.com/pocketpress/pocketpress/internal/store"
 )
 
-func publicCustomFields(ctx context.Context, db store.DBTX, post store.Post) (map[string]any, error) {
+func publicCustomFields(ctx context.Context, db store.DBTX, post store.Post, categories []string) (map[string]any, error) {
 	if post.CustomFields == "" || post.CustomFields == "{}" {
 		return nil, nil
 	}
@@ -20,7 +20,11 @@ func publicCustomFields(ctx context.Context, db store.DBTX, post store.Post) (ma
 		return nil, err
 	}
 	var definitions []store.CustomField
+	active, _ := activeTemplate(groups, post.Metadata, categories)
 	for _, group := range groups {
+		if group.TemplateID != "" && group.TemplateID != active {
+			continue
+		}
 		definitions = append(definitions, group.Fields...)
 	}
 	return projectFieldValues(ctx, db, definitions, values)

@@ -1,6 +1,7 @@
 package adminapi
 
 import (
+	"github.com/pocketpress/pocketpress/internal/store"
 	"net/http"
 	"time"
 
@@ -90,31 +91,37 @@ func (h *Handler) getTemplate(w http.ResponseWriter, r *http.Request) {
 // createTemplate (POST /templates) creates a template from fields or from_post.
 func (h *Handler) createTemplate(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		Name           string   `json:"name"`
-		Description    string   `json:"description"`
-		FromPost       string   `json:"from_post"`
-		Title          string   `json:"title"`
-		Excerpt        string   `json:"excerpt"`
-		ContentJSON    string   `json:"content_json"`
-		ContentHTML    string   `json:"content_html"`
-		CoverImage     string   `json:"cover_image"`
-		Categories     []string `json:"categories"`
-		Tags           []string `json:"tags"`
-		Featured       bool     `json:"featured"`
-		SEOTitle       string   `json:"seo_title"`
-		SEODescription string   `json:"seo_description"`
-		CanonicalURL   string   `json:"canonical_url"`
-		OGImage        string   `json:"og_image"`
-		Locale         string   `json:"locale"`
+		Name           string                  `json:"name"`
+		Description    string                  `json:"description"`
+		FromPost       string                  `json:"from_post"`
+		FieldGroup     *store.CustomFieldGroup `json:"field_group"`
+		Title          string                  `json:"title"`
+		Excerpt        string                  `json:"excerpt"`
+		ContentJSON    string                  `json:"content_json"`
+		ContentHTML    string                  `json:"content_html"`
+		CoverImage     string                  `json:"cover_image"`
+		Categories     []string                `json:"categories"`
+		Tags           []string                `json:"tags"`
+		Featured       bool                    `json:"featured"`
+		SEOTitle       string                  `json:"seo_title"`
+		SEODescription string                  `json:"seo_description"`
+		CanonicalURL   string                  `json:"canonical_url"`
+		OGImage        string                  `json:"og_image"`
+		Locale         string                  `json:"locale"`
 	}
 	if !h.decodePost(w, r, &req) {
 		return
 	}
 	user, _ := middleware.UserFromContext(r.Context())
+	if req.FieldGroup != nil && user.Role != store.RoleOwner {
+		middleware.WriteError(w, http.StatusForbidden, "forbidden", "Only owners can configure template fields.")
+		return
+	}
 	t, err := h.content.CreateTemplate(r.Context(), content.TemplateCreateInput{
 		Name:           req.Name,
 		Description:    req.Description,
 		FromPostID:     req.FromPost,
+		FieldGroup:     req.FieldGroup,
 		Title:          req.Title,
 		Excerpt:        req.Excerpt,
 		ContentJSON:    req.ContentJSON,
@@ -185,7 +192,8 @@ func (h *Handler) updateTemplate(w http.ResponseWriter, r *http.Request) {
 
 // deleteTemplate (DELETE /templates/{id}) removes a template.
 func (h *Handler) deleteTemplate(w http.ResponseWriter, r *http.Request) {
-	if err := h.content.DeleteTemplate(r.Context(), r.PathValue("id")); err != nil {
+	user, _ := middleware.UserFromContext(r.Context())
+	if err := h.content.DeleteTemplate(r.Context(), r.PathValue("id"), user.Role == store.RoleOwner); err != nil {
 		h.handleContentError(w, err, "Template not found.")
 		return
 	}
@@ -202,4 +210,22 @@ func (h *Handler) createPostFromTemplate(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	h.writePostFull(w, http.StatusCreated, p)
+}
+
+func (h *Handler) setCategoryTemplate(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		TemplateID *string `json:"template_id"`
+	}
+	if !h.decode(w, r, &req) {
+		return
+	}
+	if req.TemplateID == nil {
+		middleware.WriteError(w, http.StatusBadRequest, "invalid_request", "Supply a template ID or an empty string.")
+		return
+	}
+	if err := h.content.SetCategoryTemplate(r.Context(), r.PathValue("id"), *req.TemplateID); err != nil {
+		h.handleContentError(w, err, "Category or template not found.")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }

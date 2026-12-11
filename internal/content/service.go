@@ -587,8 +587,13 @@ func (s *Service) UpdatePost(ctx context.Context, id string, in PostUpdateInput)
 		if err != nil {
 			return err
 		}
+		var catsOverride [][]string
+		if in.CategoryIDs != nil {
+			catsOverride = append(catsOverride, *in.CategoryIDs)
+		}
+		current.Metadata = update.Metadata
 		custom, err := entryCustomFields(ctx, tx, current, in.CustomFields,
-			current.Status == store.PostStatusPublished || current.Status == store.PostStatusScheduled)
+			current.Status == store.PostStatusPublished || current.Status == store.PostStatusScheduled, catsOverride...)
 		if err != nil {
 			return err
 		}
@@ -1284,7 +1289,7 @@ func hydratePostRelations(ctx context.Context, db store.DBTX, row store.Post, ca
 		return Post{}, err
 	}
 
-	customFields, err := publicCustomFields(ctx, db, row)
+	customFields, err := publicCustomFields(ctx, db, row, categoryIDs(cats))
 	if err != nil {
 		return Post{}, err
 	}

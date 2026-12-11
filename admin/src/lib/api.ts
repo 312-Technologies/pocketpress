@@ -996,6 +996,8 @@ export interface CustomFieldLayout {
 	fields: CustomFieldDefinition[];
 }
 export interface CustomFieldGroup {
+	template_id?: string;
+	category_ids?: string[];
 	id: string;
 	name: string;
 	kind: CustomFieldGroupKind;
@@ -1091,6 +1093,7 @@ export interface PostTemplate {
 }
 
 export interface TemplateCreatePayload {
+	field_group?: Pick<CustomFieldGroup, 'fields' | 'category_ids'>;
 	name: string;
 	description?: string;
 	/** When set, copies content/metadata from this post id. */
@@ -1130,6 +1133,10 @@ export interface TemplateUpdatePayload {
 
 export function listTemplates(): Promise<{ templates: PostTemplate[] }> {
 	return adminFetch<{ templates: PostTemplate[] }>('/templates');
+}
+
+export function setCategoryTemplate(categoryId: string, templateId: string): Promise<void> {
+	return adminFetch('/categories/' + encodeURIComponent(categoryId) + '/template', { method:'PUT', body:JSON.stringify({template_id:templateId}) });
 }
 
 export function getTemplate(id: string): Promise<{ template: PostTemplate }> {

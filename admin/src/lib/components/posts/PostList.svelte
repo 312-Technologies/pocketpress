@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { languageName } from '$lib/language-name';
+	import { languageFlag, languageName } from '$lib/language-name';
 	import { goto } from '$app/navigation';
 	import { Dialog, DropdownMenu } from 'bits-ui';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -673,7 +673,8 @@
 									>{post.title}</a
 								>
 								{#if languageSettings?.multilingual_enabled && post.locale}
-									<span class="ml-1.5 inline-block rounded border border-control-border px-1.5 py-0.5 align-middle text-[11px] font-normal text-muted-foreground">{languageName(post.locale, languageSettings.locale_profiles?.[post.locale]?.label)}</span>
+									{@const name = languageName(post.locale, languageSettings.locale_profiles?.[post.locale]?.label)}
+								<span role="img" aria-label={name} title={name} class="ml-1.5 inline-block align-middle text-base leading-none">{languageFlag(post.locale)}</span>
 								{/if}
 								{#if post.excerpt}
 									<p class="mt-0.5 truncate text-xs leading-4 text-stone-500">{post.excerpt}</p>

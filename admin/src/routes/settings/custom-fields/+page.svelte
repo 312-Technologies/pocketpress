@@ -56,7 +56,7 @@
 		loading = true;
 		loadError = '';
 		try {
-			groups = (await listCustomFieldGroups()).groups;
+			groups = (await listCustomFieldGroups()).groups.filter(group => !group.template_id);
 		} catch (err) {
 			loadError = err instanceof Error ? err.message : 'Unable to load custom fields.';
 		} finally {

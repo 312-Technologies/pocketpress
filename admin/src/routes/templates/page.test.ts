@@ -100,14 +100,14 @@ describe('Templates page', () => {
 
 		render(Page);
 		await waitFor(() => {
-			expect(screen.getByText('No templates yet — add your first one below.')).toBeInTheDocument();
+			expect(screen.getByText('Create your first template')).toBeInTheDocument();
 		});
 
 		await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Release notes' } });
 		await fireEvent.input(screen.getByLabelText('Starting title'), {
 			target: { value: 'Release: ' }
 		});
-		await fireEvent.click(screen.getByRole('button', { name: 'New template' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Create template' }));
 
 		await waitFor(() => {
 			expect(screen.getByText('Release notes')).toBeInTheDocument();
@@ -136,10 +136,65 @@ describe('Templates page', () => {
 			expect(screen.getByText('Changelog')).toBeInTheDocument();
 		});
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Use template' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Create draft' }));
 
 		await waitFor(() => {
 			expect(goto).toHaveBeenCalledWith('/posts/post-99');
 		});
+	});
+
+	// With no templates the form is the only thing to do, so it is simply
+	// there: no button to hunt for and nothing pointing further down the page.
+	it('offers the form itself when there are no templates', async () => {
+		vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, true, { templates: [] })));
+
+		render(Page);
+
+		expect(await screen.findByText('Create your first template')).toBeInTheDocument();
+		expect(screen.getByLabelText('Name')).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'New template' })).not.toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
+	});
+
+	// Once there are templates the form stays out of the way until asked for.
+	it('keeps the form closed over an existing list until asked', async () => {
+		vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, true, { templates: [CHANGELOG] })));
+
+		render(Page);
+		await screen.findByText('Changelog');
+		expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
+
+		await fireEvent.click(screen.getByRole('button', { name: 'New template' }));
+		expect(await screen.findByLabelText('Name')).toHaveFocus();
+		expect(screen.queryByRole('button', { name: 'New template' })).not.toBeInTheDocument();
+
+		await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Half typed' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+		expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
+
+		// Reopening starts clean rather than restoring what was abandoned.
+		await fireEvent.click(screen.getByRole('button', { name: 'New template' }));
+		expect(await screen.findByLabelText('Name')).toHaveValue('');
+	});
+
+	it('closes the form after creating over an existing list', async () => {
+		const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+			const method = (init?.method ?? 'GET').toUpperCase();
+			if (method === 'POST') {
+				return jsonResponse(201, true, { template: { ...CHANGELOG, id: 'tmpl-2', name: 'Release notes', description: '' } });
+			}
+			return jsonResponse(200, true, { templates: [CHANGELOG] });
+		});
+		vi.stubGlobal('fetch', fetchMock);
+
+		render(Page);
+		await screen.findByText('Changelog');
+		await fireEvent.click(screen.getByRole('button', { name: 'New template' }));
+		await fireEvent.input(await screen.findByLabelText('Name'), { target: { value: 'Release notes' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Create template' }));
+
+		expect(await screen.findByText('Release notes')).toBeInTheDocument();
+		expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'New template' })).toBeInTheDocument();
 	});
 });

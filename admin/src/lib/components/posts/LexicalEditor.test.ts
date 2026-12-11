@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 describe('LexicalEditor', () => {
-	it('mounts and reports an initial serialization, with the formatting toolbar closed by default', async () => {
+	it('mounts and reports an initial serialization, with the formatting toolbar open by default', async () => {
 		const onReady = vi.fn();
 		render(LexicalEditor, { props: { onReady } });
 
@@ -60,14 +60,13 @@ describe('LexicalEditor', () => {
 
 		// The editing surface exists and is an accessible textbox…
 		expect(screen.getByRole('textbox', { name: 'Content' })).toBeInTheDocument();
-		// …and there is no always-on fixed formatting toolbar (Payload shows a
-		// floating one only on selection).
-		expect(screen.queryByRole('toolbar', { name: 'Formatting' })).not.toBeInTheDocument();
+		expect(screen.getByRole('toolbar', { name: 'Formatting' })).toBeVisible();
 	});
 
 	it('opens the toolbar, formats the current block and remembers its visibility across mounts', async () => {
 		const editor = render(LexicalEditor, { props: { initialJson: PARAGRAPH_JSON } });
-		await fireEvent.click(screen.getByRole('button', { name: 'Show toolbar' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Toggle heading 3' }));
+		expect(await within(screen.getByRole('textbox')).findByRole('heading', { level: 3 })).toHaveTextContent('Hello Lexical');
 		const toolbar = screen.getByRole('toolbar', { name: 'Formatting' });
 		const blockType = within(toolbar).getByRole('button', { name: 'Block type' });
 		await fireEvent.keyDown(blockType, { key: 'ArrowDown' });

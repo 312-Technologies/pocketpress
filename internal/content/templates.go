@@ -3,6 +3,7 @@ package content
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"log/slog"
 	"strings"
@@ -27,6 +28,7 @@ type Template struct {
 // set, copies content and metadata from an existing post (name/description
 // still come from this input). Otherwise the scalar fields below are used.
 type TemplateCreateInput struct {
+	FieldGroup     *store.CustomFieldGroup
 	Name           string
 	Description    string
 	FromPostID     string
@@ -216,6 +218,16 @@ func (s *Service) CreateTemplate(ctx context.Context, in TemplateCreateInput) (T
 			return err
 		}
 		newID = row.ID
+		if in.FieldGroup != nil {
+			g := *in.FieldGroup
+			g.ID = ""
+			g.Kind = "post"
+			g.TemplateID = row.ID
+			g.Name = row.Name
+			if _, err := saveFieldGroup(ctx, tx, g); err != nil {
+				return err
+			}
+		}
 		if err := store.SetPostTemplateCategories(ctx, tx, row.ID, catIDs); err != nil {
 			return err
 		}
@@ -384,7 +396,24 @@ func (s *Service) UpdateTemplate(ctx context.Context, id string, in TemplateUpda
 }
 
 // DeleteTemplate removes a template.
-func (s *Service) DeleteTemplate(ctx context.Context, id string) error {
+func (s *Service) DeleteTemplate(ctx context.Context, id string, owner bool) error {
+	if !owner {
+		result, err := s.db.ExecContext(ctx, "DELETE FROM post_templates WHERE id=? AND NOT EXISTS(SELECT 1 FROM custom_field_groups WHERE template_id=?)", id, id)
+		if err != nil {
+			return err
+		}
+		count, err := result.RowsAffected()
+		if err != nil {
+			return err
+		}
+		if count > 0 {
+			return nil
+		}
+		if _, err := store.GetPostTemplateByID(ctx, s.db, id); err != nil {
+			return err
+		}
+		return &ValidationError{Fields: map[string]string{"template_id": "Only an owner can delete a template with field settings."}}
+	}
 	return store.DeletePostTemplate(ctx, s.db, id)
 }
 
@@ -402,8 +431,10 @@ func (s *Service) CreatePostFromTemplate(ctx context.Context, templateID, curren
 		title = "Untitled"
 	}
 
+	templateMeta, _ := json.Marshal(map[string]string{"pocketpress_template_id": templateID})
 	return s.CreatePost(ctx, PostCreateInput{
 		Title:          title,
+		Metadata:       string(templateMeta),
 		Excerpt:        tmpl.Row.Excerpt,
 		ContentJSON:    tmpl.Row.ContentJSON,
 		ContentHTML:    tmpl.Row.ContentHTML,
@@ -472,4 +503,33 @@ func (s *Service) resolveTemplateLocale(ctx context.Context, raw string, fields 
 		return "", nil
 	}
 	return normalized, nil
+}
+
+// SetCategoryTemplate changes a single routing rule without touching other categories.
+func (s *Service) SetCategoryTemplate(ctx context.Context, categoryID, templateID string) error {
+	return s.inTx(ctx, func(tx *sql.Tx) error {
+		if _, err := store.GetCategoryByID(ctx, tx, categoryID); err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, "DELETE FROM category_template_rules WHERE category_id=?", categoryID); err != nil {
+			return err
+		}
+		if templateID == "" {
+			return nil
+		}
+		template, err := store.GetPostTemplateByID(ctx, tx, templateID)
+		if err != nil {
+			return err
+		}
+		var n int
+		if err := tx.QueryRowContext(ctx, "SELECT COUNT(*) FROM custom_field_groups WHERE template_id=?", templateID).Scan(&n); err != nil {
+			return err
+		}
+		if n == 0 {
+			_, err := saveFieldGroup(ctx, tx, store.CustomFieldGroup{TemplateID: templateID, Kind: "post", Name: template.Name, Fields: []store.CustomField{}, CategoryIDs: []string{categoryID}})
+			return err
+		}
+		_, err = tx.ExecContext(ctx, "INSERT INTO category_template_rules(category_id,template_id) VALUES(?,?)", categoryID, templateID)
+		return err
+	})
 }

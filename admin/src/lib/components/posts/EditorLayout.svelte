@@ -4,12 +4,13 @@
 	import EditorPanel from './EditorPanel.svelte';
 	import { panelTitle, defaultPanelLayout, movePanel, restorePanelLayout, type PanelColumn, type PanelId } from './editor-layout';
 
-	let { userId, invalid, content, languageSelector, publish, publishActions, panel, editingLocked, kind = 'post' }: {
+	let { userId, invalid, content, languageSelector, templatePanel, publish, publishActions, panel, editingLocked, kind = 'post' }: {
 		userId: string;
 		kind?: PostKind;
 		invalid: Partial<Record<PanelId, boolean>>;
 		content: Snippet;
 		languageSelector?: Snippet;
+		templatePanel?: Snippet;
 		publish: Snippet;
 		publishActions?: Snippet;
 		panel: Snippet<[PanelId]>;
@@ -182,6 +183,7 @@
 			</header>
 			{@render publish()}
 		</section>
+		{@render templatePanel?.()}
 		<div inert={editingLocked}>
 			{@render columnPanels('sidebar')}
 		</div>
