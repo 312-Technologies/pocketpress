@@ -2,6 +2,9 @@ package content
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
+	"strings"
 	"time"
 
 	"github.com/pocketpress/pocketpress/internal/discovery"
@@ -92,6 +95,9 @@ func (s *Service) ListPublicPosts(ctx context.Context, q PublicPostListQuery) (P
 	authorCache := map[string]store.User{}
 	posts := make([]Post, 0, len(rows))
 	for _, row := range rows {
+		if err := s.applyPublishedLanguage(ctx, &row); err != nil {
+			return PostListResult{}, err
+		}
 		if q.Summary {
 			p := Post{Row: row}
 			p.CoverImage, err = s.lookupMedia(ctx, row.CoverImage)
@@ -131,7 +137,105 @@ func (s *Service) GetPublicContentBySlug(ctx context.Context, slug, kind string)
 	if row.Kind != kind || !isPubliclyVisible(row, time.Now().UTC()) {
 		return Post{}, store.ErrNotFound
 	}
+	if err := s.applyPublishedLanguage(ctx, &row); err != nil {
+		return Post{}, err
+	}
 	return hydratePost(ctx, s.db, row, nil)
+}
+
+// Keep the stored editor document sparse. Resolve only published source values
+// when delivering a translation to visitors, including previews and feeds.
+func (s *Service) applyPublishedLanguage(ctx context.Context, row *store.Post) error {
+	if row.TranslationGroup == "" {
+		return nil
+	}
+	base, err := store.DefaultTranslation(ctx, s.db, *row, true)
+	if errors.Is(err, store.ErrNotFound) {
+		if row.Title == "" {
+			row.Title = row.Slug
+		}
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if row.Title == "" {
+		row.Title = base.Title
+	}
+	if row.Excerpt == "" {
+		row.Excerpt = base.Excerpt
+	}
+	if row.SEOTitle == "" {
+		row.SEOTitle = base.SEOTitle
+	}
+	if row.SEODescription == "" {
+		row.SEODescription = base.SEODescription
+	}
+	if row.CoverImage == "" {
+		row.CoverImage = base.CoverImage
+	}
+	if row.OGImage == "" {
+		row.OGImage = base.OGImage
+	}
+	if emptyTranslationBody(row.ContentJSON, row.ContentHTML) {
+		row.ContentJSON, row.ContentHTML, row.ContentText = base.ContentJSON, base.ContentHTML, base.ContentText
+	}
+	row.Metadata = mergeLanguageFields(base.Metadata, row.Metadata)
+	row.CustomFields = mergeLanguageFields(base.CustomFields, row.CustomFields)
+	return nil
+}
+
+func mergeLanguageFields(base, localized string) string {
+	if base == "" || base == "{}" {
+		return localized
+	}
+	var inherited, overrides map[string]json.RawMessage
+	if json.Unmarshal([]byte(base), &inherited) != nil || inherited == nil {
+		return localized
+	}
+	if localized != "" && json.Unmarshal([]byte(localized), &overrides) != nil {
+		return localized
+	}
+	for k, v := range overrides {
+		inherited[k] = v
+	}
+	value, _ := json.Marshal(inherited)
+	return string(value)
+}
+
+func emptyTranslationBody(doc, html string) bool {
+	switch strings.TrimSpace(html) {
+	case "", "<p></p>", "<p><br></p>", "<p><br/></p>", "<p><br /></p>":
+	default:
+		return false
+	}
+	if doc == "" || doc == "{}" {
+		return true
+	}
+	var state struct {
+		Root *struct {
+			Children []struct {
+				Type     string
+				Children []json.RawMessage
+			}
+		}
+	}
+	if json.Unmarshal([]byte(doc), &state) != nil || state.Root == nil {
+		return false
+	}
+	nodes := state.Root.Children
+	return len(nodes) == 0 || len(nodes) == 1 && nodes[0].Type == "paragraph" && len(nodes[0].Children) == 0
+}
+
+// PreviewLanguage applies the same published-source boundary to a preview token.
+func (s *Service) PreviewLanguage(ctx context.Context, p Post) (Post, error) {
+	if p.Row.TranslationGroup == "" {
+		return p, nil
+	}
+	if err := s.applyPublishedLanguage(ctx, &p.Row); err != nil {
+		return Post{}, err
+	}
+	return hydratePostRelations(ctx, s.db, p.Row, p.Categories, p.Tags, nil)
 }
 
 // isPubliclyVisible implements the public API's hard visibility rule:

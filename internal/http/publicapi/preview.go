@@ -49,6 +49,11 @@ func (h *Handler) previewPost(w http.ResponseWriter, r *http.Request, pageOnly b
 			h.serverError(w, err)
 			return
 		}
+		p, err = h.content.PreviewLanguage(r.Context(), p)
+		if err != nil {
+			h.serverError(w, err)
+			return
+		}
 		data, err := h.expandSingleFormEmbed(r.Context(), detailDTO(r, p))
 		if err != nil {
 			h.serverError(w, err)
@@ -113,6 +118,11 @@ func (h *Handler) previewPost(w http.ResponseWriter, r *http.Request, pageOnly b
 	}
 
 	w.Header().Set("X-Content-Type-Options", "nosniff")
+	p, err = h.content.PreviewLanguage(r.Context(), p)
+	if err != nil {
+		h.serverError(w, err)
+		return
+	}
 	data, err := h.expandSingleFormEmbed(r.Context(), detailDTO(r, p))
 	if err != nil {
 		h.serverError(w, err)

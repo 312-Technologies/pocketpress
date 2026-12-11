@@ -235,7 +235,7 @@ func (s *Service) SaveWorkingDraft(ctx context.Context, id string, in PostUpdate
 		if err != nil {
 			return err
 		}
-		update.CustomFields, err = reconcileCustomFields(ctx, tx, live.Row.Kind, d.Snapshot.Row.CustomFields, in.CustomFields, false)
+		update.CustomFields, err = entryCustomFields(ctx, tx, d.Snapshot.Row, in.CustomFields, false)
 		if err != nil {
 			return err
 		}
@@ -280,7 +280,7 @@ func (d savedWorkingDraft) publicationUpdate(ctx context.Context, tx *sql.Tx, li
 	if err != nil {
 		return store.PostUpdate{}, err
 	}
-	update.CustomFields, err = reconcileCustomFields(ctx, tx, row.Kind, row.CustomFields, nil, true)
+	update.CustomFields, err = entryCustomFields(ctx, tx, row, nil, true)
 	return update, err
 }
 

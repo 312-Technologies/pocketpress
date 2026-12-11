@@ -29,12 +29,14 @@ func ListPublications(ctx context.Context, db DBTX, now time.Time, limit int, in
 		pageKind = PostKindPage
 	}
 	rows, err := db.QueryContext(ctx, `
-		SELECT p.kind, p.id, p.title, p.slug, COALESCE(p.excerpt, ''),
+		SELECT p.kind, p.id, COALESCE(NULLIF(p.title,''), base.title, p.slug), p.slug, COALESCE(NULLIF(p.excerpt,''), base.excerpt, ''),
 			COALESCE(p.canonical_url, ''), u.name, p.published_at, p.updated_at
 		FROM posts p JOIN users u ON u.id = p.author
+		LEFT JOIN posts base ON base.translation_group = p.translation_group AND base.id <> p.id AND base.kind = p.kind
+			AND base.locale = (SELECT locale FROM settings WHERE id = 1) AND base.status = 'published' AND base.published_at <= ?
 		WHERE p.kind IN (?, ?) AND p.status = ? AND p.published_at IS NOT NULL AND p.published_at <= ?
 		  AND (? = 0 OR p.seo_noindex = 0)
-		ORDER BY p.published_at DESC, p.id DESC LIMIT ?`, postKind, pageKind, PostStatusPublished, formatTime(now), boolToInt(indexableOnly), limit)
+		ORDER BY p.published_at DESC, p.id DESC LIMIT ?`, formatTime(now), postKind, pageKind, PostStatusPublished, formatTime(now), boolToInt(indexableOnly), limit)
 	if err != nil {
 		return nil, fmt.Errorf("query public publications: %w", err)
 	}

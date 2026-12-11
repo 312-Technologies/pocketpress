@@ -26,6 +26,16 @@ func (h *Handler) locales(w http.ResponseWriter, r *http.Request) {
 		if profile.Label == "" {
 			profile.Label = code
 		}
+		base := s.LocaleProfiles[s.Locale]
+		if profile.Description == "" {
+			profile.Description = base.Description
+		}
+		if profile.Direction == "" {
+			profile.Direction = base.Direction
+		}
+		if profile.SiteTitle == "" {
+			profile.SiteTitle = base.SiteTitle
+		}
 		if profile.SiteTitle == "" {
 			profile.SiteTitle = s.SiteName
 		}

@@ -293,13 +293,14 @@
 										<Input maxlength={80} value={profiles[code]?.label ?? ''} placeholder={code} oninput={e => updateProfile(code,{label:e.currentTarget.value})}/>
 									</label>
 									<label class="grid gap-1 text-sm">Localized site title
-										<Input maxlength={200} value={profiles[code]?.site_title ?? ''} placeholder={siteName} oninput={e => updateProfile(code,{site_title:e.currentTarget.value})}/>
+										<Input maxlength={200} value={profiles[code]?.site_title ?? ''} placeholder={(code !== locale && profiles[locale]?.site_title) || siteName} oninput={e => updateProfile(code,{site_title:e.currentTarget.value})}/>
 									</label>
 									<label class="grid gap-1 text-sm">Site description
-										<Textarea maxlength={500} value={profiles[code]?.description ?? ''} oninput={e => updateProfile(code,{description:e.currentTarget.value})}/>
+										<Textarea maxlength={500} placeholder={(code !== locale && profiles[locale]?.description) || undefined} value={profiles[code]?.description ?? ''} oninput={e => updateProfile(code,{description:e.currentTarget.value})}/>
 									</label>
 									<label class="grid gap-1 text-sm">Writing direction
-										<select class="rounded-md border bg-background px-2 py-1" value={profiles[code]?.direction || 'auto'} onchange={e => updateProfile(code,{direction:e.currentTarget.value as LocaleProfile['direction']})}>
+										<select class="rounded-md border bg-background px-2 py-1" value={profiles[code]?.direction || (code === locale ? 'auto' : '')} onchange={e => updateProfile(code,{direction:e.currentTarget.value as LocaleProfile['direction']})}>
+											{#if code !== locale}<option value="">Use default ({profiles[locale]?.direction || 'auto'})</option>{/if}
 											<option value="auto">Automatic</option><option value="ltr">Left to right</option><option value="rtl">Right to left</option>
 										</select>
 									</label>

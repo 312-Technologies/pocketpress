@@ -14,6 +14,7 @@
 	export interface LexicalEditorProps {
 		/** Serialized Lexical editor state JSON to load. '', '{}' and invalid → empty. */
 		initialJson?: string;
+		inheritedText?: string;
 		/** Fired once, right after mount, with the editor's canonical serialization. */
 		onReady?: (json: string, html: string) => void;
 		/** Debounced (~300ms) on every content change: (contentJson, contentHtml). */
@@ -147,7 +148,7 @@
 	];
 
 	let {
-		initialJson = '',
+		initialJson = '', inheritedText = '',
 		onReady,
 		onChange,
 		onInsertImage,
@@ -1264,7 +1265,9 @@
 				aria-hidden="true"
 			>
 				<!-- my-2 matches the .pp-p (0.5rem) margin so the text lands on the first caret line. -->
-				<p class="my-2">Start typing, or press <span class="font-mono">/</span> for commands…</p>
+				{#if inheritedText}
+					<p class="my-2 max-h-full overflow-auto whitespace-pre-wrap" dir={direction}>{inheritedText}</p>
+				{:else}<p class="my-2">Start typing, or press <span class="font-mono">/</span> for commands…</p>{/if}
 			</div>
 		{/if}
 	</div>

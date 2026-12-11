@@ -384,6 +384,16 @@ func (s *Service) ListPosts(ctx context.Context, q PostListQuery) (PostListResul
 	authorCache := map[string]store.User{}
 	posts := make([]Post, 0, len(rows))
 	for _, row := range rows {
+		if row.Title == "" && row.TranslationGroup != "" {
+			source, err := store.DefaultTranslation(ctx, s.db, row, false)
+			if err == nil {
+				row.Title = source.Title
+			} else if errors.Is(err, store.ErrNotFound) {
+				row.Title = row.Slug
+			} else {
+				return PostListResult{}, err
+			}
+		}
 		p, err := hydratePost(ctx, s.db, row, authorCache)
 		if err != nil {
 			return PostListResult{}, err
@@ -425,13 +435,29 @@ func (s *Service) CreatePost(ctx context.Context, in PostCreateInput) (Post, err
 
 	title := strings.TrimSpace(in.Title)
 	switch {
-	case title == "":
+	case title == "" && in.TranslateOf == "":
 		fields.set("title", "Title is required.")
 	case runeLen(title) > titleMax:
 		fields.set("title", "Title must be at most 200 characters.")
 	}
 
-	slug, err := s.resolveSlug(ctx, in.Slug, title, "", fields, store.PostSlugExists)
+	slugSource := title
+	if title == "" && in.TranslateOf != "" {
+		source, err := store.GetPostByID(ctx, s.db, in.TranslateOf)
+		if err != nil && !errors.Is(err, store.ErrNotFound) {
+			return Post{}, err
+		}
+		settings, err := store.GetSettings(ctx, s.db)
+		if err != nil {
+			return Post{}, err
+		}
+		if len(in.Locale) > 40 || source.ID == "" || source.Locale != settings.Locale || (in.Kind != "" && in.Kind != source.Kind) || (in.Kind == "" && source.Kind != store.PostKindPost) {
+			fields.set("translate_of", "Choose the default-language entry as the source.")
+		} else {
+			slugSource = strings.TrimRight(source.Slug[:min(len(source.Slug), MaxSlugLen-len(Slugify(in.Locale))-1)], "-") + "-" + Slugify(in.Locale)
+		}
+	}
+	slug, err := s.resolveSlug(ctx, in.Slug, slugSource, "", fields, store.PostSlugExists)
 	if err != nil {
 		return Post{}, err
 	}
@@ -561,7 +587,7 @@ func (s *Service) UpdatePost(ctx context.Context, id string, in PostUpdateInput)
 		if err != nil {
 			return err
 		}
-		custom, err := reconcileCustomFields(ctx, tx, current.Kind, current.CustomFields, in.CustomFields,
+		custom, err := entryCustomFields(ctx, tx, current, in.CustomFields,
 			current.Status == store.PostStatusPublished || current.Status == store.PostStatusScheduled)
 		if err != nil {
 			return err
@@ -640,7 +666,12 @@ func validatePostUpdate(ctx context.Context, db store.DBTX, existing store.Post,
 		title = strings.TrimSpace(*in.Title)
 		switch {
 		case title == "":
-			fields.set("title", "Title is required.")
+			_, err := store.DefaultTranslation(ctx, db, existing, false)
+			if errors.Is(err, store.ErrNotFound) {
+				fields.set("title", "Title is required.")
+			} else if err != nil {
+				return store.PostUpdate{}, err
+			}
 		case runeLen(title) > titleMax:
 			fields.set("title", "Title must be at most 200 characters.")
 		}

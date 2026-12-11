@@ -393,6 +393,42 @@ describe('PostEditor — existing post (draft)', () => {
 		auth.user = null;
 	});
 
+	it('opens a new language without requiring a title or copying the body', async () => {
+		const fetchMock = routedFetch(withReferenceRoutes({
+			'GET /api/admin/v1/settings': () => jsonResponse(200,true,{settings:{multilingual_enabled:true,locale:'en',available_locales:['en','tr']}}),
+			'GET /api/admin/v1/posts/post-1': () => jsonResponse(200,true,{post:{...EXISTING_POST, locale:'en'}}),
+			'POST /api/admin/v1/posts': () => jsonResponse(201,true,{post:{...EXISTING_POST,id:'translation'}})
+		}));
+		vi.stubGlobal('fetch',fetchMock);
+		render(PostEditor,{props:{postId:'post-1'}});
+		const language = await screen.findByRole('combobox',{name:'Language'});
+		await fireEvent.change(language,{target:{value:'tr'}});
+		await waitFor(() => expect(gotoMock).toHaveBeenCalledWith('/posts/translation'));
+		const creation = fetchMock.mock.calls.find(([,init]) => init?.method === 'POST');
+		const payload = JSON.parse(String(creation?.[1]?.body));
+		expect(payload).toMatchObject({title:'',locale:'tr',translate_of:'post-1'});
+		expect(payload).not.toHaveProperty('content_json');
+		expect(payload).not.toHaveProperty('excerpt');
+	});
+
+	it('shows the default entry as hints without writing it into the translation', async () => {
+		const sibling = { id: 'original', locale: 'en', slug: 'original', status: 'published' };
+		vi.stubGlobal('fetch', routedFetch(withReferenceRoutes({
+			'GET /api/admin/v1/settings': () => jsonResponse(200, true, { settings: { multilingual_enabled: true, available_locales: ['en','tr'], locale: 'en' } }),
+			'GET /api/admin/v1/posts/post-1': () => jsonResponse(200, true, { post: { ...EXISTING_POST, locale: 'tr', title: '', excerpt: '', content_json:'{}', content_html:'', translations:[sibling] } }),
+			'GET /api/admin/v1/posts/original': () => jsonResponse(200, true, { post: {...EXISTING_POST, id:'original', locale:'en', title:'Original title', content_html:'<p>Original body</p>'} })
+		})));
+		render(PostEditor,{props:{postId:'post-1'}});
+		const title = await screen.findByRole('textbox', {name:/^Title$/});
+		await waitFor(() => expect(title).toHaveAttribute('placeholder','Original title'));
+		expect(title).toHaveValue('');
+		expect(await screen.findByText('Original body')).toBeInTheDocument();
+		await fireEvent.input(title, {target:{value:'Çeviri'}});
+		expect(title).toHaveValue('Çeviri');
+		await fireEvent.input(title, {target:{value:''}});
+		expect(title).toHaveAttribute('placeholder','Original title');
+	});
+
 	it('loads the post and renders its fields', async () => {
 		vi.stubGlobal(
 			'fetch',

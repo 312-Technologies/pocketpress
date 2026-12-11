@@ -4,10 +4,10 @@
 	import CustomFieldControls from './CustomFieldControls.svelte';
 	import type { CustomFieldGroup, CustomFieldValue, PostKind } from '$lib/api';
 
-	let { kind, groups, values, errors, change }: {
+	let { kind, groups, values, inherited, errors, change }: {
 		kind: PostKind;
 		groups: CustomFieldGroup[];
-		values: Record<string, CustomFieldValue>;
+		values: Record<string, CustomFieldValue>; inherited?: Record<string, CustomFieldValue>;
 		errors: Record<string, string>;
 		change: (key: string, value: CustomFieldValue) => void;
 	} = $props();
@@ -24,6 +24,6 @@
 {#each groups as group (group.id)}
 	<section class="space-y-3 rounded-lg border border-stone-200 bg-card p-4">
 		<h2 class="text-sm font-semibold">{group.name}</h2>
-		<CustomFieldControls fields={group.fields} {values} {errors} {change} label={group.name} />
+		<CustomFieldControls fields={group.fields} {values} {inherited} {errors} {change} label={group.name} />
 	</section>
 {/each}

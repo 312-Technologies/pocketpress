@@ -10,8 +10,8 @@
 	import type { CustomFieldDefinition, CustomFieldValue } from '$lib/api';
 
 	type Values = Record<string, CustomFieldValue>;
-	let { fields, values, errors, change, path = 'custom_fields.', label = 'Custom fields' }: {
-		fields: CustomFieldDefinition[]; values: Values; errors: Record<string, string>;
+	let { fields, values, inherited = {}, errors, change, path = 'custom_fields.', label = 'Custom fields' }: {
+		fields: CustomFieldDefinition[]; values: Values; inherited?: Values; errors: Record<string, string>;
 		change: (key: string, value: CustomFieldValue) => void; path?: string; label?: string;
 	} = $props();
 	const id = $props.id();
@@ -57,6 +57,7 @@
 		{@const key = field.key}
 		{@const controlId = id + '-' + key}
 		{@const value = Object.hasOwn(values, key) ? values[key] : field.default}
+		{@const hint = field.type !== 'password' && typeof inherited[key] !== 'object' && inherited[key] != null ? String(inherited[key]) : undefined}
 		{@const property = path + key}
 		{@const error = errors[property]}
 		{@const changeValue = (value: CustomFieldValue) => change(key, value)}
@@ -71,11 +72,11 @@
 					{field.label}{field.required ? ' *' : ''}
 				</label>
 				{#if field.type === 'long_text'}
-					<textarea id={controlId} class={inputClass} rows="3" value={text(value)} aria-invalid={!!error}
+					<textarea id={controlId} class={inputClass} placeholder={hint} rows="3" value={text(value)} aria-invalid={!!error}
 						oninput={event => changeValue(event.currentTarget.value || null)}></textarea>
 				{:else if field.type === 'select' || field.type === 'boolean' || field.type === 'icon_picker'}
 					<Select id={controlId} label={field.label} triggerClass="w-full" invalid={!!error}
-						value={String(value ?? '')} items={[emptyOption, ...(field.type === 'boolean' ? boolOptions :
+						value={String(value ?? '')} items={[hint ? {value:'', label:hint} : emptyOption, ...(field.type === 'boolean' ? boolOptions :
 							(field.type === 'icon_picker' ? icons : field.options ?? []).map(item => ({ value: item, label: item })))]}
 						onValueChange={entry => changeValue(entry === '' ? null : field.type === 'boolean' ? entry === 'true' : entry)} />
 				{:else if field.type === 'radio' || field.type === 'button_group'}
@@ -193,7 +194,7 @@
 						{/if}
 					</div>
 				{:else}
-					<input id={controlId} class={inputClass} type={nativeInputTypes[field.type] ?? 'text'}
+					<input id={controlId} class={inputClass} placeholder={hint} type={nativeInputTypes[field.type] ?? 'text'}
 						spellcheck={field.type === 'password' ? false : undefined} autocomplete={field.type === 'password' ? 'off' : undefined}
 						step={field.type === 'number' ? 'any' : undefined} value={String(value ?? '')} aria-invalid={!!error}
 						oninput={event => changeValue(field.type === 'number' ? numberOrNull(event.currentTarget) : event.currentTarget.value || null)} />

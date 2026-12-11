@@ -146,3 +146,67 @@ func TestMultilingualOptIn(t *testing.T) {
 		t.Fatal("language profile lost")
 	}
 }
+
+func TestTranslationFieldInheritance(t *testing.T) {
+	env := newTestEnv(t, false)
+	env.setup(t)
+	resp := env.do(t, http.MethodPatch, "/api/admin/v1/settings", map[string]any{
+		"multilingual_enabled": true, "available_locales": []string{"en", "tr"},
+		"locale_profiles": map[string]any{"en": map[string]any{"site_title": "Journal", "description": "Notes", "direction": "ltr"}, "tr": map[string]any{"site_title": "Günlük"}},
+	})
+	if resp.StatusCode != 200 {
+		t.Fatal(resp.Status)
+	}
+	resp.Body.Close()
+	_, locales := readJSON(t, env.do(t, http.MethodGet, "/api/v1/locales", nil))
+	profile := dataObj(t, locales)["languages"].([]any)[1].(map[string]any)
+	if profile["description"] != "Notes" || profile["site_title"] != "Günlük" || profile["direction"] != "ltr" {
+		t.Fatal(profile)
+	}
+	for _, kind := range []string{"post", "page"} {
+		source := env.createPost(t, map[string]any{"kind": kind, "title": "Source " + kind, "slug": "source-" + kind, "excerpt": "One", "content_html": "<p>First body</p>", "metadata": map[string]any{"shared": "one", "extra": "original"}})
+		tr := env.createPost(t, map[string]any{"kind": kind, "title": "", "locale": "tr", "translate_of": source["id"], "metadata": map[string]any{"extra": "yerel"}})
+		if tr["title"] != "" || tr["content_html"] != "" || tr["slug"] != "source-"+kind+"-tr" {
+			t.Fatal(tr)
+		}
+		env.publishPost(t, tr["id"].(string), time.Now().UTC().Add(-time.Hour))
+		url := "/api/v1/" + kind + "s/" + tr["slug"].(string)
+		get := func(url string) map[string]any {
+			t.Helper()
+			_, body := readJSON(t, env.do(t, http.MethodGet, url, nil))
+			return dataObj(t, body)
+		}
+		if private := get(url); private["title"] == "Source "+kind || private["content_html"] == "<p>First body</p>" {
+			t.Fatal("draft source exposed")
+		}
+		env.publishPost(t, source["id"].(string), time.Now().UTC().Add(-time.Minute))
+		before := get(url + "?include=blocks")
+		if before["title"] != source["title"] || before["excerpt"] != "One" || before["content_text"] != "First body" {
+			t.Fatal(before)
+		}
+		meta := before["metadata"].(map[string]any)
+		if meta["shared"] != "one" || meta["extra"] != "yerel" {
+			t.Fatal(meta)
+		}
+		patch := func(id string, body map[string]any) {
+			t.Helper()
+			resp := env.do(t, http.MethodPatch, "/api/admin/v1/posts/"+id, body)
+			_, m := readJSON(t, resp)
+			if resp.StatusCode != 200 {
+				t.Fatalf("PATCH %v", m)
+			}
+		}
+		patch(tr["id"].(string), map[string]any{"title": "Çeviri", "excerpt": "Yerel"})
+		patch(source["id"].(string), map[string]any{"excerpt": "Two", "content_html": "<p>Updated</p>"})
+		got := get(url)
+		if got["title"] != "Çeviri" || got["excerpt"] != "Yerel" || got["content_text"] != "Updated" {
+			t.Fatal(got)
+		}
+		patch(tr["id"].(string), map[string]any{"title": "", "excerpt": ""})
+		_, page := readJSON(t, env.do(t, http.MethodGet, "/api/v1/"+kind+"s?locale=tr&view=summary", nil))
+		card := page["data"].([]any)[0].(map[string]any)
+		if card["title"] != source["title"] || card["excerpt"] != "Two" {
+			t.Fatal(card)
+		}
+	}
+}

@@ -407,10 +407,10 @@ func ListPosts(ctx context.Context, db DBTX, filter PostFilter, sort PostSortFie
 
 // ListPostSummaries skips editor content and metadata for archive cards.
 func ListPostSummaries(ctx context.Context, db DBTX, filter PostFilter, sort PostSortField, sortDesc bool, limit, offset int) ([]Post, error) {
-	return listPostRows(ctx, db, filter, sort, sortDesc, limit, offset, "id,title,slug,excerpt,published_at,cover_image", func(row rowScanner) (Post, error) {
+	return listPostRows(ctx, db, filter, sort, sortDesc, limit, offset, "id,title,slug,excerpt,published_at,cover_image,kind,locale,COALESCE(translation_group, '')", func(row rowScanner) (Post, error) {
 		var p Post
 		var excerpt, cover, published sql.NullString
-		if err := row.Scan(&p.ID, &p.Title, &p.Slug, &excerpt, &published, &cover); err != nil {
+		if err := row.Scan(&p.ID, &p.Title, &p.Slug, &excerpt, &published, &cover, &p.Kind, &p.Locale, &p.TranslationGroup); err != nil {
 			return p, err
 		}
 		p.Excerpt, p.CoverImage = excerpt.String, cover.String
@@ -769,6 +769,20 @@ func TranslationLocaleTaken(ctx context.Context, db DBTX, group, locale, exclude
 		return false, fmt.Errorf("check translation locale: %w", err)
 	}
 	return exists, nil
+}
+
+// DefaultTranslation returns the saved default-language sibling of this entry.
+func DefaultTranslation(ctx context.Context, db DBTX, p Post, publishedOnly bool) (Post, error) {
+	if p.TranslationGroup == "" {
+		return Post{}, ErrNotFound
+	}
+	query := "SELECT " + postColumns + " FROM posts WHERE translation_group = ? AND kind = ? AND id <> ? AND locale = (SELECT locale FROM settings WHERE id = 1)"
+	args := []any{p.TranslationGroup, p.Kind, p.ID}
+	if publishedOnly {
+		query += " AND status = ? AND published_at IS NOT NULL AND published_at <= ?"
+		args = append(args, PostStatusPublished, formatTime(time.Now().UTC()))
+	}
+	return scanPost(db.QueryRowContext(ctx, query, args...))
 }
 
 // SetPostTranslationGroup assigns a translation_group ("" clears it).

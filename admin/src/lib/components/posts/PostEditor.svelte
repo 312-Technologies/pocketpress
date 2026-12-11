@@ -99,35 +99,88 @@
 	const formState = new PostEditorState();
 	let languages = $state<Settings | null>(null);
 	let siblings = $state<PostTranslationRef[]>([]);
-	let targetLanguage = $state('');
-	let translationTitle = $state('');
+	let source = $state<PostFull | null>(null);
 	let translationError = $state('');
 	let creatingTranslation = $state(false);
 	const currentLanguage = $derived(formState.locale || languages?.locale || 'en');
 	const languageOptions = $derived(languages?.available_locales ?? []);
-	const missingLanguages = $derived(languageOptions.filter(code => code !== currentLanguage && !siblings.some(s => s.locale === code)));
-	const direction = $derived(languages?.locale_profiles?.[currentLanguage]?.direction || 'auto');
+	const sourceID = $derived(siblings.find(s => s.locale === languages?.locale)?.id);
+	$effect(() => {
+		const id = sourceID;
+		let current = true;
+		source = null;
+		if (id) getPost(id).then(({ post }) => {
+			if (current) source = post;
+		}).catch(() => {
+			if (current) translationError = 'Unable to load the default language. Reload to try again.';
+		});
+		return () => { current = false; };
+	});
+	const sourceBody = $derived.by(() => {
+		if (!source) return '';
+		const template = document.createElement('template');
+		template.innerHTML = source.content_html;
+		template.content.querySelectorAll('p, h1, h2, h3, h4, li, blockquote, br').forEach(el => el.append('\n'));
+		template.content.querySelectorAll('img').forEach(el => el.replaceWith(el.alt || '[Image]'));
+		const text = template.content.textContent?.trim();
+		if (text) return text;
+		try {
+			const root = JSON.parse(source.content_json).root;
+			const read = (node: {text?: string; altText?: string; type?: string; children?: typeof root.children}): string =>
+				node.text ?? node.altText ?? node.children?.map(read).join(node.type === 'root' ? '\n' : '') ?? '';
+			return root ? read(root) : '';
+		} catch { return ''; }
+	});
+	const direction = $derived(languages?.locale_profiles?.[currentLanguage]?.direction || languages?.locale_profiles?.[languages.locale]?.direction || 'auto');
 	function languageName(code: string) {
 		const label = languages?.locale_profiles?.[code]?.label;
 		if (label) return label;
 		try {return new Intl.DisplayNames([code], {type:'language'}).of(code) || code;} catch {return code;}
 	}
 	onMount(async () => {try { languages = (await getSettings()).settings; } catch { /* Server defaults still apply when saving. */ }});
-	async function createTranslation() {
-		if (!activePostId || formState.dirty || creatingTranslation || !translationTitle.trim() || !missingLanguages.includes(targetLanguage)) return;
-		creatingTranslation = true;
+	async function switchLanguage(code: string) {
+		if (code === currentLanguage || creatingTranslation || saving || statusBusy) return;
+		bodyEditor?.flushChanges();
+		if (!activePostId && !formState.dirty) {
+			formState.locale = code;
+			return;
+		}
 		translationError = '';
+		creatingTranslation = true;
 		try {
-			const {post} = await createPost({kind, title:translationTitle.trim(), locale:targetLanguage, translate_of:activePostId,
-				content_json:formState.contentJson, content_html:formState.contentHtml, excerpt:formState.excerpt});
+			let originId = activePostId;
+			if (!originId) {
+				originId = await createDraft();
+			} else if (formState.dirty) {
+				await handleSave();
+				if (saveError || formState.dirty) return;
+			}
+			const sibling = siblings.find(s => s.locale === code);
+			if (sibling) {
+				await goto(basePath + '/' + sibling.id);
+				return;
+			}
+			const defaultEntry = currentLanguage === languages?.locale ? originId : sourceID;
+			const { post } = await createPost({
+				kind, title: defaultEntry ? '' : formState.title, locale: code,
+				translate_of: defaultEntry || originId,
+				author: formState.authorId || undefined, categories: formState.categoryIds,
+				tags: formState.tagIds, featured: formState.featured, seo_noindex: formState.noIndex
+			});
 			await goto(basePath + '/' + post.id);
 		} catch (err) {
-			translationError = err instanceof ApiError ? Object.values(err.details ?? {})[0] || err.message : 'Unable to create translation.';
+			translationError = err instanceof ApiError ? Object.values(err.details ?? {})[0] || err.message : 'Unable to switch languages.';
 		} finally { creatingTranslation = false; }
 	}
 	let customFieldGroups = $state<CustomFieldGroup[]>([]);
 	let checklistFields = $state<'loading' | 'ready' | 'unavailable'>('loading');
-	const checklist = $derived(prepublishIssues(formState, customFieldGroups));
+	const checklist = $derived(prepublishIssues({
+		contentJson: formState.contentJson, contentHtml: formState.contentHtml,
+		coverImage: formState.coverImage ?? source?.cover_image ?? null,
+		seoTitle: formState.seoTitle || source?.seo_title || '', seoDescription: formState.seoDescription || source?.seo_description || '',
+		customFields: Object.fromEntries([...new Set([...Object.keys(source?.custom_fields ?? {}), ...Object.keys(formState.customFields)])]
+			.map(key => [key, formState.customFields[key] ?? source?.custom_fields?.[key] ?? null]))
+	}, customFieldGroups));
 	const publishBlocked = $derived(checklist.some((issue) => issue.required));
 	let workingDraft = $state<WorkingDraft | null>(null);
 	let publishedPost = $state<PostFull | null>(null);
@@ -661,7 +714,7 @@
 
 	$effect(() => {
 		const currentPostId = postId;
-		siblings = []; targetLanguage = ''; translationTitle = ''; translationError = '';
+		siblings = []; translationError = '';
 		const defaultAuthorId = auth.user?.id ?? '';
 		schedulePanelOpen = false;
 		scheduleFieldError = '';
@@ -879,30 +932,15 @@
 						<div class="flex flex-wrap items-center gap-3 text-sm">
 							<label for="post-locale" class="font-medium">Language</label>
 							<select id="post-locale" class="rounded-md border bg-background px-2 py-1" value={currentLanguage}
-								onchange={e => {formState.locale = e.currentTarget.value;}}>
-								{#each [...new Set([currentLanguage, ...languageOptions])] as code}
-									<option value={code} disabled={siblings.some(s => s.locale === code)}>{languageName(code)}</option>
+								disabled={creatingTranslation || saving || statusBusy}
+								onchange={e => { const code = e.currentTarget.value; e.currentTarget.value = currentLanguage; void switchLanguage(code); }}>
+								{#each [...new Set([currentLanguage, ...languageOptions, ...siblings.map(s => s.locale)])] as code}
+									<option value={code}>{languageName(code)}</option>
 								{/each}
 							</select>
-							{#each siblings as sibling (sibling.id)}
-								<a class="underline underline-offset-2" href={basePath + '/' + sibling.id}>{languageName(sibling.locale)} · {sibling.status}</a>
-							{/each}
+							{#if activePostId && formState.dirty}<span class="text-xs text-muted-foreground">Switching saves your changes.</span>{/if}
 						</div>
-						{#if activePostId && missingLanguages.length}
-							<label class="inline-flex items-center gap-2 text-sm">Add translation
-								<select class="rounded-md border bg-background px-2 py-1" bind:value={targetLanguage}>
-									<option value="">Choose language</option>
-									{#each missingLanguages as code}<option value={code}>{languageName(code)}</option>{/each}
-								</select>
-							</label>
-							{#if targetLanguage}
-								<div class="flex flex-wrap items-center gap-2">
-									<Input aria-label="Translated title" placeholder="Translated title" bind:value={translationTitle} />
-									<Button size="sm" variant="outline" type="button" disabled={creatingTranslation || formState.dirty || !translationTitle.trim()} onclick={createTranslation}>Create translation draft</Button>
-								</div>
-								<p class="text-xs text-muted-foreground">{formState.dirty ? 'Save your changes first.' : 'The draft starts with a copy of the body and excerpt. Publish each language separately.'}</p>
-							{/if}
-						{/if}
+						{#if source}<p class="text-xs text-muted-foreground">Empty fields use {languageName(source.locale || languages.locale)}. Type a translation to override them.</p>{/if}
 						{#if translationError || fieldErrors.locale}<p role="alert" class="text-sm text-destructive">{translationError || fieldErrors.locale}</p>{/if}
 					</section>
 				{/if}
@@ -933,7 +971,7 @@
 							id="post-title" lang={currentLanguage} dir={direction}
 							bind:this={titleInput}
 							class="block min-h-16 w-full rounded-t-lg border-0 bg-transparent px-4 py-3 text-[21px] leading-tight font-semibold tracking-[-0.035em] text-stone-900 caret-primary outline-none placeholder:text-stone-400 focus-visible:bg-stone-50/60 aria-invalid:bg-destructive/5 sm:min-h-[4.25rem] sm:px-5 sm:text-[24px] compact:min-h-12 compact:px-3.5 compact:py-2 compact:text-[20px] compact:sm:min-h-13 compact:sm:text-[21px]"
-							placeholder={`${contentLabel} title`}
+							placeholder={source?.title || `${contentLabel} title`}
 							value={formState.title}
 							oninput={(event) => formState.setTitle(event.currentTarget.value)}
 							aria-invalid={!!fieldErrors.title}
@@ -947,7 +985,7 @@
 						{#key `${postId ?? 'new'}-${editorReloadToken}`}
 							<LexicalEditor
 								bind:this={bodyEditor}
-								language={currentLanguage} {direction}
+								language={currentLanguage} {direction} inheritedText={sourceBody}
 								initialJson={formState.contentJson}
 								onReady={handleEditorReady}
 								onChange={handleEditorChange}
@@ -972,7 +1010,7 @@
 						</ul>
 					</details>
 				{/if}
-				<CustomFields {kind} groups={customFieldGroups} values={formState.customFields} errors={fieldErrors}
+				<CustomFields {kind} inherited={source?.custom_fields} groups={customFieldGroups} values={formState.customFields} errors={fieldErrors}
 					change={(key, value) => { formState.customFields[key] = value; }} />
 			{/snippet}
 			{#snippet panel(id)}
@@ -1085,6 +1123,7 @@
 								class="flex w-full flex-col items-center gap-1.5 rounded-[4px] border border-dashed border-stone-200 px-3 py-5 text-[13px] text-stone-500 hover:border-stone-300 hover:bg-stone-50"
 							>
 								<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.6" /><circle cx="9" cy="9" r="2" stroke="currentColor" stroke-width="1.6" /><path d="m21 15-5-5L5 21" stroke="currentColor" stroke-width="1.6" /></svg>
+								{#if source?.cover_image}<img src={source.cover_image.url} alt={source.cover_image.alt} class="max-h-16 rounded opacity-60" />{/if}
 								<span>Pick cover image</span>
 							</button>
 						{/if}
@@ -1099,10 +1138,10 @@
 							<p class="truncate text-xs text-muted-foreground">{formState.canonicalUrl.trim()}</p>
 						{/if}
 						<p class="line-clamp-2 break-words text-sm font-semibold text-primary">
-							{formState.seoTitle.trim() || formState.title.trim() || `Untitled ${contentLabel.toLowerCase()}`}
+							{formState.seoTitle.trim() || source?.seo_title || formState.title.trim() || source?.title || `Untitled ${contentLabel.toLowerCase()}`}
 						</p>
 						<p class="line-clamp-3 break-words text-xs leading-relaxed text-muted-foreground">
-							{formState.seoDescription.trim() || formState.excerpt.trim() || 'Add a description or excerpt to preview it here.'}
+							{formState.seoDescription.trim() || source?.seo_description || formState.excerpt.trim() || source?.excerpt || 'Add a description or excerpt to preview it here.'}
 						</p>
 					</figure>
 					<div class="space-y-3">
@@ -1111,7 +1150,7 @@
 							<Input
 								id="seo-title"
 								maxlength={70}
-								placeholder="Use the entry title"
+								placeholder={source?.seo_title || source?.title || 'Use the entry title'}
 								bind:value={formState.seoTitle}
 								aria-invalid={!!fieldErrors.seo_title}
 							/>
@@ -1125,7 +1164,7 @@
 							<Textarea
 								id="seo-description"
 								maxlength={170}
-								placeholder="Use the excerpt"
+								placeholder={source?.seo_description || source?.excerpt || 'Use the excerpt'}
 								bind:value={formState.seoDescription}
 								aria-invalid={!!fieldErrors.seo_description}
 							/>
@@ -1195,6 +1234,7 @@
 								class="flex w-full flex-col items-center gap-1.5 rounded-[4px] border border-dashed border-stone-200 px-3 py-5 text-[13px] text-stone-500 hover:border-stone-300 hover:bg-stone-50"
 							>
 								<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.6" /><circle cx="9" cy="9" r="2" stroke="currentColor" stroke-width="1.6" /><path d="m21 15-5-5L5 21" stroke="currentColor" stroke-width="1.6" /></svg>
+								{#if source?.og_image}<img src={source.og_image.url} alt={source.og_image.alt} class="max-h-16 rounded opacity-60" />{/if}
 								<span>Pick OG image</span>
 							</button>
 						{/if}
@@ -1208,12 +1248,14 @@
 				{:else if id === 'excerpt'}
 				<div class="mb-4 space-y-1.5">
 					<Label for="post-metadata">Custom metadata</Label>
-					<Textarea id="post-metadata" bind:value={formState.metadataText} aria-invalid={!!fieldErrors.metadata} />
+					<Textarea id="post-metadata" placeholder={source ? JSON.stringify(source.metadata ?? {}, null, 2) : undefined}
+						value={source && formState.metadataText.trim() === '{}' ? '' : formState.metadataText}
+						oninput={e => { formState.metadataText = e.currentTarget.value; }} aria-invalid={!!fieldErrors.metadata} />
 					{#if fieldErrors.metadata}<p class="text-xs text-destructive">{fieldErrors.metadata}</p>{/if}
 				</div>
 					<Label for="post-excerpt" class="sr-only">Excerpt</Label>
 					<Textarea
-						id="post-excerpt"
+						id="post-excerpt" placeholder={source?.excerpt}
 						class="min-h-24"
 						bind:value={formState.excerpt}
 						aria-invalid={!!fieldErrors.excerpt}

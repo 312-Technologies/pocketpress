@@ -89,6 +89,45 @@ func (s *Service) SaveCustomFieldGroup(ctx context.Context, group store.CustomFi
 
 // reconcileCustomFields applies a key-based patch, validates stored values
 // against their definitions and fills unset defaults.
+// Validate the inherited values when publishing, but persist only local overrides.
+func entryCustomFields(ctx context.Context, db store.DBTX, row store.Post, patch CustomFields, required bool) (string, error) {
+	if row.TranslationGroup == "" {
+		return reconcileCustomFields(ctx, db, row.Kind, row.CustomFields, patch, required)
+	}
+	base, err := store.DefaultTranslation(ctx, db, row, required)
+	if errors.Is(err, store.ErrNotFound) {
+		return reconcileCustomFields(ctx, db, row.Kind, row.CustomFields, patch, required)
+	}
+	if err != nil {
+		return "", err
+	}
+	own, err := reconcileCustomFields(ctx, db, row.Kind, row.CustomFields, patch, false)
+	if err != nil {
+		return "", err
+	}
+	var explicit, normalized CustomFields
+	if err := json.Unmarshal([]byte(MetadataOrEmpty(row.CustomFields)), &explicit); err != nil {
+		return "", err
+	}
+	if err := json.Unmarshal([]byte(own), &normalized); err != nil {
+		return "", err
+	}
+	for key := range normalized {
+		value, edited := patch[key]
+		if edited && string(value) == "null" || !edited && explicit[key] == nil {
+			delete(normalized, key)
+		}
+	}
+	raw, err := json.Marshal(normalized)
+	if err != nil {
+		return "", err
+	}
+	if required {
+		_, err = reconcileCustomFields(ctx, db, row.Kind, mergeLanguageFields(base.CustomFields, string(raw)), nil, true)
+	}
+	return string(raw), err
+}
+
 func reconcileCustomFields(ctx context.Context, db store.DBTX, kind, current string, patch CustomFields, required bool) (string, error) {
 	values := CustomFields{}
 	if current != "" {

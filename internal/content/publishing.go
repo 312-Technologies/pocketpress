@@ -207,7 +207,7 @@ func (s *Service) setValidatedStatus(ctx context.Context, id, status string, sch
 				}
 			}
 		}
-		fields, err := reconcileCustomFields(ctx, tx, row.Kind, row.CustomFields, nil, true)
+		fields, err := entryCustomFields(ctx, tx, row, nil, true)
 		if err != nil {
 			return err
 		}
