@@ -67,14 +67,7 @@ h1 span {display:block}
 .sdk-window pre {padding:14px;line-height:1.75;color:#bebebe}
 .sdk-window em {color:#c9c9c9;font-style:normal}
 .sdk-tail {position:absolute;bottom:0;left:0;right:0;padding:7px 12px;border-top:1px solid #ffffff12;background:#1d1d1d}
-.preview-toolbar,.scene-controls,.preview-tools,.dialog-bar {display:flex;align-items:center}
-.preview-toolbar {justify-content:space-between;gap:6px;background:#1b1b1b;padding:8px 10px;border-radius:7px 7px 0 0;color:#e4e4e4}
-.scene-controls {gap:3px}
-.preview-toolbar button,.screen-caption button,.dialog-bar button {border:0;border-radius:3px;background:transparent;color:#c7c7c7;font-size:.81rem;padding:8px 10px}
-.scene-controls [aria-pressed=true] {background:#3d3d3d;color:#fff}
-.preview-tools {gap:2px}.preview-tools button:hover,.screen-caption button:hover,.dialog-bar button:hover {background:#383838;color:#fff}
-#playback {min-width:30px}
-.composition {position:relative;isolation:isolate;overflow:hidden;border-radius:0 0 7px 7px;aspect-ratio:1440/920;background:#111111}
+.composition {position:relative;isolation:isolate;overflow:hidden;border-radius:7px;aspect-ratio:1440/920;background:#111111}
 .editor-window,.composition .publication {position:absolute;inset:0}
 .editor-window img {display:block;width:100%;height:auto}
 .publication {--background:#fff;--foreground:#181818;--muted-foreground:#636363;--border:#e4e4e4;background:var(--background);color:var(--foreground);font-family:var(--sans)}
@@ -92,9 +85,6 @@ h1 span {display:block}
 .publication-body h3 {margin:1.15em 0 .4em;font-size:clamp(.95rem,1.1vw,1.13rem);font-weight:500;letter-spacing:-.02em}
 .publication-body p {margin-top:.75em;color:#464646;font-size:clamp(.88rem,1.04vw,1.07rem);line-height:1.55}
 .eyebrow {color:#bfbfbf;font:.71rem/1.5 var(--sans);letter-spacing:.075em;text-transform:uppercase}
-.screen-caption {display:flex;align-items:center;gap:26px;border-bottom:1px solid #ffffff1a;background:#1d1d1d;color:#c3c3c3;padding:8px 13px;font:.71rem var(--sans)}
-.screen-caption button {margin-left:auto}
-.traffic {display:inline-block;width:5px;height:5px;border-radius:50%;background:#888888;box-shadow:9px 0 #686868,18px 0 #464646}
 .stack {position:relative;text-align:center;padding:38px 0 clamp(58px,7vw,125px);border-inline:1px solid #ffffff15}
 .stack p {font-size:clamp(1rem,1.2vw,1.14rem);letter-spacing:-.035em;margin-bottom:26px}
 .frameworks {position:relative;display:grid;grid-template-columns:repeat(4,1fr);width:min(76%,860px);margin:auto;border:1px solid var(--rule)}
@@ -116,8 +106,8 @@ h1 span {display:block}
 .choices [aria-pressed=true] {color:white}
 #tour-description,.detail-copy p {font-size:1rem;line-height:1.55;color:var(--muted)}
 #tour-description {margin-top:24px;min-height:5em;max-width:30ch}
-.tour-screen {border:1px solid #ffffff32;background:#0f0f0f;border-radius:6px;overflow:hidden;box-shadow:0 20px 70px #0008}
-.tour-screen img {width:100%;height:auto;aspect-ratio:1440/980;object-fit:contain;object-position:center;display:block}
+.tour-screen {display:block;width:100%;padding:0;cursor:zoom-in;border:1px solid #ffffff32;background:#0f0f0f;border-radius:6px;overflow:hidden;box-shadow:0 20px 70px #0008}
+.tour-screen img {width:100%;height:auto;display:block}
 .details {border:solid var(--rule);border-width:1px 1px 0;padding:clamp(52px,7vw,105px) clamp(20px,3vw,64px);display:grid;grid-template-columns:1fr .8fr;gap:9%;align-items:center;scroll-margin-top:72px}
 .detail-copy {max-width:41ch}
 .detail-copy a {margin-top:22px;display:inline-flex}
@@ -162,8 +152,6 @@ footer .brand {color:white}
   .hero-copy {padding-top:38px} .hero-copy h1 {max-width:100%}
   .brand {font-size:1.15rem}.brand img {width:28px;height:28px}
   .frameworks a {font-size:1.11rem}.frameworks .rest {font-size:.79rem}
-  .preview-toolbar {padding:5px}
-  .preview-toolbar button {font-size:.77rem;padding:8px 7px}
   .composition {aspect-ratio:1440/920}
   .editor-window {display:grid;align-items:center}
   .editor-window img {width:100%;height:auto}
@@ -212,8 +200,10 @@ footer .brand {color:white}
 #preview-dialog {width:max-content;max-width:96vw;max-height:92dvh;background:#111111;color:white;border:1px solid #6b6b6b;border-radius:7px;padding:0;overflow:hidden}
 #preview-dialog[open] {display:flex;flex-direction:column}
 #preview-dialog::backdrop {background:#060606d9}
-.dialog-bar {flex:none;justify-content:space-between;gap:30px;padding:6px 12px;background:#252525}
-.dialog-bar strong {font-size:.9rem;font-weight:500}
+.scene-zoom {position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;border:0;padding:0;background:transparent;cursor:zoom-in}
+.scene-zoom:focus-visible {outline-offset:-3px}
+.preview-close {position:absolute;top:8px;right:8px;z-index:1;margin:0}
+.preview-close button {width:32px;height:32px;padding:0;border:1px solid #ffffff50;border-radius:50%;background:#151515;color:white;font-size:1.2rem;line-height:1}
 .preview-detail {overflow:auto;overscroll-behavior:contain}
 .preview-detail > img {display:block;width:auto;height:auto;max-width:none}
 .preview-detail .publication {width:min(720px,94vw)}
@@ -294,7 +284,6 @@ pre,code,kbd,samp,button,input,select,textarea {font-family:var(--sans)}
 .family-window {width:84%;margin:20px auto 0;border:1px solid #606060;background:#141414;border-radius:6px;overflow:hidden;box-shadow:0 15px 32px #0009;transform:rotate(-2deg)}
 .feature-family:nth-child(2) .family-window {transform:rotate(2deg)}
 .family-window img {width:100%;display:block}
-.family-window .screen-caption {padding:6px 10px}
 .feature-family > h3,.feature-family article {margin-inline:clamp(16px,2vw,32px)}
 .feature-family > h3 {font-weight:430;font-size:clamp(1.45rem,2vw,2rem);letter-spacing:-.045em;margin-block:22px}
 .feature-family article {position:relative;border-top:1px solid var(--rule);padding-block:20px;scroll-margin-top:calc(var(--mast-height) + 10px)}
@@ -356,7 +345,6 @@ footer.frame {border-top:0}
   .wiring {grid-template-columns:38px minmax(0,1fr) 64px;padding-inline:8px}
   .origin,.origin img {width:38px;height:38px}
   .framework-picker button {font-size:.76rem}
-  .preview-toolbar button {font-size:.67rem;padding-inline:3px}
 }
 
 .install-card {display:grid;justify-items:start;gap:14px;padding:clamp(22px,3vw,38px);border:1px solid var(--panel-edge);border-radius:8px;background:#131313}

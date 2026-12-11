@@ -91,8 +91,8 @@
     <div class="light-field" aria-hidden="true"><canvas id="ribbons" width="480" height="320"></canvas></div>
     <section class="hero frame" aria-labelledby="headline">
       <div class="hero-copy">
-        <h1 id="headline"><span>The engine</span> <span>behind your blog.</span></h1>
-        <p class="lead">Open-source blog infrastructure. Write in PocketPress, publish on your frontend, and run it all on your own server.</p>
+        <h1 id="headline"><span>The admin panel</span> <span>for your blog.</span></h1>
+        <p class="lead">Write and publish in PocketPress. Build the frontend your way.</p>
         <div class="hero-actions">
           <button class="command" id="copy-command" type="button" aria-label="Copy the command to start an installed PocketPress binary"><i aria-hidden="true">$</i><code>./pocketpress serve</code><span class="copy-icon" aria-hidden="true"></span></button>
           <a class="action-row" href="#product">Explore the editor <span aria-hidden="true">↗</span></a>
@@ -113,21 +113,13 @@
           <div class="sdk-tail">Next.js &nbsp; / &nbsp; TypeScript SDK</div>
         </div>
         <div class="product-window">
-        <div class="preview-toolbar">
-          <div class="scene-controls" role="group" aria-label="Preview the same post">
-            <button type="button" data-scene-choice="editor" aria-pressed="true" aria-controls="editor-scene">Post editor</button>
-            <button type="button" data-scene-choice="published" aria-pressed="false" aria-controls="reader-scene">Blog preview</button>
-          </div>
-          <div class="preview-tools">
-            <button type="button" data-expand="hero" aria-label="Expand selected preview">Expand</button>
-            <button type="button" id="playback" aria-label="Pause scene animation"><span aria-hidden="true">Ⅱ</span></button>
-          </div>
-        </div>
         <div class="composition">
           <div class="editor-window" id="editor-scene">
+            <button type="button" class="scene-zoom" data-expand="hero" aria-label="Enlarge post editor"></button>
             <img src="assets/editor.webp" alt="PocketPress post editor with the draft A better way to ship product updates and its publishing controls" width="1440" height="920" fetchpriority="high">
           </div>
           <article class="publication" id="reader-scene" aria-label="Example blog rendering of the draft" inert>
+            <button type="button" class="scene-zoom" data-expand="hero" aria-label="Enlarge blog preview"></button>
             <div class="publication-nav"><b><span class="journal-mark" aria-hidden="true">F</span> Fieldnotes</b><span>Product journal</span></div>
             <div class="publication-body">
               <h2>A better way to ship product updates</h2>
@@ -167,7 +159,7 @@
           <button type="button" data-view="agents" aria-pressed="false" aria-controls="tour-image">Collaborate.</button>
           <p id="tour-description" aria-live="polite">Write in rich text, share a draft preview, and choose when your story goes live.</p>
         </div>
-        <div class="tour-screen"><div class="screen-caption"><span class="traffic" aria-hidden="true"></span><span id="view-title">Post editor</span><button type="button" data-expand="tour">Expand</button></div><img id="tour-image" src="assets/editor.webp" alt="PocketPress post editor showing a draft and publishing controls" width="1440" height="920" loading="lazy"></div>
+        <button class="tour-screen" type="button" data-expand="tour" aria-label="Enlarge workspace preview"><img id="tour-image" src="assets/editor.webp" alt="PocketPress post editor showing a draft and publishing controls" width="1440" height="920" loading="lazy"></button>
       </div>
     </div>
   </section>
@@ -175,21 +167,21 @@
     <div class="catalogue-heading"><p class="eyebrow">Features</p><h2 id="features-title">Inside PocketPress.</h2></div>
     <div class="feature-grid">
       <section class="feature-family" aria-labelledby="family-calendar">
-        <div class="family-visual beam-surface" aria-hidden="true"><div class="family-window"><div class="screen-caption">Publishing calendar</div><img loading="lazy" src="assets/calendar.webp" alt=""></div></div>
+        <div class="family-visual beam-surface" aria-hidden="true"><div class="family-window"><img loading="lazy" src="assets/calendar.webp" alt=""></div></div>
         <h3 id="family-calendar">Publishing</h3>
         <article id="feature-writing"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-journal-page"></use></svg><h4>Posts &amp; pages</h4><p>Write rich-text posts and standalone pages. Organize stories with categories, tags and featured images. Reuse templates and custom fields, and link translations.</p></article>
         <article id="feature-workflow"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-calendar"></use></svg><h4>Editorial workflow</h4><p>Share signed draft previews, request a review and schedule publication on the calendar. Edit a live story in a separate draft, run pre-publish checks or restore a revision.</p></article>
         <article id="feature-media"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-media-image"></use></svg><h4>Media library</h4><p>Organize uploads in folders, add alt text and crop or resize images in the editor. Serve responsive image variants from local or S3-compatible storage.</p></article>
       </section>
       <section class="feature-family" aria-labelledby="family-forms">
-        <div class="family-visual beam-surface" aria-hidden="true"><div class="family-window"><div class="screen-caption">Forms workspace</div><img loading="lazy" src="assets/forms.webp" alt=""></div></div>
+        <div class="family-visual beam-surface" aria-hidden="true"><div class="family-window"><img loading="lazy" src="assets/forms.webp" alt=""></div></div>
         <h3 id="family-forms">Workspace</h3>
         <article id="feature-forms"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-input-field"></use></svg><h4>Forms &amp; submissions</h4><p>Build multi-step forms with required fields and optional CAPTCHA. Embed a form in a story or share its hosted page, then read responses in the inbox.</p></article>
         <article id="feature-discovery"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-rss-feed"></use></svg><h4>Discovery &amp; migration</h4><p>Set SEO titles, canonical URLs and social images. Publish feeds and a sitemap, resolve old slugs, and import drafts from WordPress, Ghost or Markdown.</p></article>
         <article id="feature-team"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-group"></use></svg><h4>Workspace &amp; team</h4><p>Invite owners and editors, manage author profiles, and customize the admin logo, theme and display density.</p></article>
       </section>
       <section class="feature-family" aria-labelledby="family-agents">
-        <div class="family-visual beam-surface" aria-hidden="true"><div class="family-window"><div class="screen-caption">Agent credentials</div><img loading="lazy" src="assets/agents.webp" alt=""></div></div>
+        <div class="family-visual beam-surface" aria-hidden="true"><div class="family-window"><img loading="lazy" src="assets/agents.webp" alt=""></div></div>
         <h3 id="family-agents">Platform</h3>
         <article id="feature-api"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code-brackets"></use></svg><h4>API &amp; webhooks</h4><p>Fetch and search published content with REST or the TypeScript SDK. Scope API keys, filter signed webhook events and retry failed deliveries.</p></article>
         <article id="feature-agents"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg><h4>Agents &amp; MCP</h4><p>Connect tools through the Agent API or MCP server. Grant revocable credentials for drafts and media, and control who can schedule or publish.</p></article>
@@ -257,7 +249,7 @@ const { data: posts } = await res.json();</code></pre>
   <aside class="origins frame beam-surface" aria-label="Project inspirations"><img src="assets/pocketpress.svg" width="46" height="46" alt=""><p>Inspired by the simplicity of <a href="https://pocketbase.io/">PocketBase</a> and the publishing experience of <a href="https://wordpress.org/">WordPress</a>.</p></aside>
 </main>
 <dialog id="preview-dialog" aria-labelledby="dialog-title">
-  <div class="dialog-bar"><strong id="dialog-title">Preview</strong><form method="dialog"><button autofocus>Close</button></form></div>
+  <span class="sr" id="dialog-title">Preview</span><form method="dialog" class="preview-close"><button autofocus aria-label="Close preview">×</button></form>
   <div class="preview-detail"></div>
 </dialog>
 <footer class="frame">

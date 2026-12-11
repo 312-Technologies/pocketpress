@@ -22,7 +22,6 @@ const buttons = tour.querySelectorAll('button[data-view]');
 const image = document.getElementById('tour-image');
 const description = document.getElementById('tour-description');
 
-const titles = { editor: 'Post editor', calendar: 'Publishing calendar', agents: 'Agent access' };
 const chapters = Array.from(buttons);
 const scrollTour = window.matchMedia?.('(min-width: 800px) and (min-height: 540px) and (prefers-reduced-motion: no-preference)');
 let viewTransition;
@@ -34,7 +33,6 @@ function showView(button) {
   image.alt = view.alt;
   image.src = view.src;
   description.textContent = view.description;
-  document.getElementById('view-title').textContent = titles[name];
   viewTransition?.cancel();
   if (motion?.matches && image.animate) {
     viewTransition = image.animate(
@@ -98,12 +96,9 @@ if ('IntersectionObserver' in window) {
 
 const stage = document.querySelector('.stage');
 const opening = document.querySelector('.opening');
-const sceneButtons = Array.from(document.querySelectorAll('[data-scene-choice]'));
-const playback = document.getElementById('playback');
 const previewDialog = document.getElementById('preview-dialog');
 const reader = document.getElementById('reader-scene');
 const editor = document.getElementById('editor-scene');
-let paused = !motion?.matches;
 let visible = true;
 let sceneTimer;
 const ribbonCanvas = document.getElementById('ribbons');
@@ -170,30 +165,26 @@ function showScene(name) {
   stage.dataset.scene = name;
   reader.inert = name !== 'published';
   editor.inert = name !== 'editor';
-  for (const button of sceneButtons) button.setAttribute('aria-pressed', String(button.dataset.sceneChoice === name));
 }
 function syncPlayback() {
   clearTimeout(sceneTimer);
   cancelAnimationFrame(ribbonFrame);
   previousPaint = undefined;
-  playback.setAttribute('aria-label', paused ? 'Play scene animation' : 'Pause scene animation');
-  playback.firstElementChild.textContent = paused ? '▷' : 'Ⅱ';
-  if (!paused && visible && !document.hidden && !previewDialog.open) {
-    if (ribbonContext && motion?.matches) ribbonFrame = requestAnimationFrame(animateRibbons);
+  if (motion?.matches && visible && !document.hidden && !previewDialog.open) {
+    if (ribbonContext) ribbonFrame = requestAnimationFrame(animateRibbons);
+    if (stage.querySelector('.product-window:hover, .product-window:focus-within')) return;
     sceneTimer = setTimeout(() => {
       showScene(stage.dataset.scene === 'editor' ? 'published' : 'editor');
       syncPlayback();
     }, 9000);
   }
 }
-playback.addEventListener('click', () => { paused = !paused; syncPlayback(); });
-for (const button of sceneButtons) {
-  button.addEventListener('click', () => {
-    showScene(button.dataset.sceneChoice);
-    paused = true;
-    syncPlayback();
-  });
+const previewWindow = stage.querySelector('.product-window');
+for (const event of ['pointerenter', 'pointerleave', 'focusin']) {
+  previewWindow.addEventListener(event, syncPlayback);
 }
+
+previewWindow.addEventListener('focusout', () => requestAnimationFrame(syncPlayback));
 
 const mast = document.querySelector('.mast');
 const collage = document.querySelector('.workspace-collage');
@@ -230,10 +221,7 @@ function updateLayout() {
 window.addEventListener('scroll', scheduleScroll, { passive: true });
 window.addEventListener('resize', scheduleScroll);
 scrollTour?.addEventListener('change', updateLayout);
-motion?.addEventListener('change', () => {
-  paused = !motion.matches;
-  syncPlayback();
-});
+motion?.addEventListener('change', syncPlayback);
 if ('IntersectionObserver' in window) {
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -304,13 +292,14 @@ for (const opener of document.querySelectorAll('[data-expand]')) {
     const fromTour = opener.dataset.expand === 'tour';
     const showReader = !fromTour && stage.dataset.scene === 'published';
     document.getElementById('dialog-title').textContent = fromTour
-      ? document.getElementById('view-title').textContent
+      ? image.alt
       : showReader ? 'Example blog preview' : 'Post editor';
     const content = showReader ? reader : fromTour ? image : editor.querySelector('img');
     const copy = content.cloneNode(true);
     copy.removeAttribute('id');
     copy.removeAttribute('inert');
     copy.removeAttribute('loading');
+    copy.querySelector('.scene-zoom')?.remove();
     detail.replaceChildren(copy);
     previewDialog.showModal();
     syncPlayback();
