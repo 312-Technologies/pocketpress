@@ -180,8 +180,12 @@ describe('Setup wizard', () => {
 		expect(screen.getByLabelText('Media storage')).toHaveValue('s3');
 		await advanceStep();
 		await fillValidForm();
+		await fireEvent.input(screen.getByLabelText('Site URL'), { target: { value: '' } });
 		await fireEvent.click(screen.getByRole('button', { name: 'Create site' }));
 
+		expect(vi.mocked(fetch).mock.calls.some(([url, init]) =>
+			String(url).endsWith('/setup') && JSON.parse(String(init?.body)).site_url === window.location.origin
+		)).toBe(true);
 		await waitFor(() => {
 			expect(gotoMock).toHaveBeenCalledWith('/posts/new');
 		});

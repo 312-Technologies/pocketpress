@@ -41,7 +41,7 @@ Point a domain at a fresh Debian or Ubuntu server and open ports 80 and 443.
 Run this on the server with your domain:
 
 ```bash
-curl -fsSLo pocketpress-install.sh https://github.com/0xymg/pocketpress/releases/download/v0.1.0-beta.6/install.sh && sudo sh pocketpress-install.sh cms.example.com
+curl -fsSLo pocketpress-install.sh https://github.com/312-Technologies/pocketpress/releases/download/v0.1.0-beta.7/install.sh && sudo sh pocketpress-install.sh cms.example.com
 ```
 
 The installer starts PocketPress as a system service and configures HTTPS.

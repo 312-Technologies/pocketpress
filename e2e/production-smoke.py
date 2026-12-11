@@ -199,7 +199,7 @@ def verify(deployment, base, context, upstream):
     setup = {
         "owner_name": "Test Owner", "owner_email": credentials["email"],
         "password": credentials["password"], "site_name": "Smoke Blog",
-        "site_url": "https://website.example", "timezone": "UTC",
+        "site_url": "https://website.example", "timezone": "Europe/Berlin",
     }
     request(admin + "/setup", body=setup, status=400)
     request(admin + "/setup", body={**setup, "database_setup_token": setup_code}, status=201)
