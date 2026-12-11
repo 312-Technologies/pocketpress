@@ -9,7 +9,13 @@
   <link rel="icon" href="assets/pocketpress.svg">
   <link rel="stylesheet" href="style.css">
   <script defer src="tour.js"></script>
-  <script defer src="setup.js"></script>
+  <script>
+    function openLegacyInstallLink() {
+      if (location.hash === '#install') location.replace(new URL('install/', location.href));
+    }
+    openLegacyInstallLink();
+    window.addEventListener('hashchange', openLegacyInstallLink);
+  </script>
 </head>
 <body id="top">
 <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -76,8 +82,8 @@
 <header class="mast">
   <div class="frame bar">
     <a class="brand" href="#top"><img src="assets/pocketpress.svg" alt="" width="34" height="34">PocketPress</a>
-    <nav aria-label="Main navigation"><details class="nav-menu"><summary>Product<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-nav-arrow-down"></use></svg></summary><div class="mega-panel"><div><p>Publishing</p><a href="#feature-writing"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-journal-page"></use></svg><span>Posts &amp; pages</span></a><a href="#feature-workflow"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-calendar"></use></svg><span>Editorial workflow</span></a><a href="#feature-media"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-media-image"></use></svg><span>Media library</span></a></div><div><p>Workspace</p><a href="#feature-forms"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-input-field"></use></svg><span>Forms &amp; submissions</span></a><a href="#feature-discovery"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-rss-feed"></use></svg><span>Discovery &amp; migration</span></a><a href="#feature-team"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-group"></use></svg><span>Workspace &amp; team</span></a></div><div><p>Platform</p><a href="#feature-api"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code-brackets"></use></svg><span>API &amp; webhooks</span></a><a href="#feature-agents"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg><span>Agents &amp; MCP</span></a><a href="#feature-hosting"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-server"></use></svg><span>Hosting &amp; backups</span></a></div></div></details><details class="nav-menu"><summary>Developers<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-nav-arrow-down"></use></svg></summary><div class="mega-panel"><div><p>Build</p><a href="#developers"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"></use></svg><span>Integration guides</span></a><a href="https://github.com/312-Technologies/pocketpress/tree/v0.1.0-beta.7/sdk"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-packages"></use></svg><span>TypeScript SDK</span></a><a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.7/api/openapi.yaml"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-network"></use></svg><span>REST reference</span></a></div><div><p>Self-host</p><a href="#install"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-server"></use></svg><span>Installation</span></a><a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.7/docs/agent-api.md"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg><span>Agent API</span></a></div><div><p>Project</p><a href="https://github.com/312-Technologies/pocketpress"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"></use></svg><span>GitHub repository</span></a><a href="https://github.com/312-Technologies/pocketpress/releases"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"></use></svg><span>Releases</span></a><a href="https://github.com/312-Technologies/pocketpress/issues"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-git-fork"></use></svg><span>Issue tracker</span></a></div></div></details><a class="doc-link" href="https://github.com/312-Technologies/pocketpress#documentation"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"></use></svg>Docs</a></nav>
-    <div class="utility"><a class="repo" aria-label="GitHub" href="https://github.com/312-Technologies/pocketpress"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"></use></svg><span>GitHub</span></a><a class="primary" href="#install"><span class="roll"><span>Generate tokens</span><span aria-hidden="true">Generate tokens</span></span></a></div>
+    <nav aria-label="Main navigation"><details class="nav-menu"><summary>Product<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-nav-arrow-down"></use></svg></summary><div class="mega-panel"><div><p>Publishing</p><a href="#feature-writing"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-journal-page"></use></svg><span>Posts &amp; pages</span></a><a href="#feature-workflow"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-calendar"></use></svg><span>Editorial workflow</span></a><a href="#feature-media"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-media-image"></use></svg><span>Media library</span></a></div><div><p>Workspace</p><a href="#feature-forms"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-input-field"></use></svg><span>Forms &amp; submissions</span></a><a href="#feature-discovery"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-rss-feed"></use></svg><span>Discovery &amp; migration</span></a><a href="#feature-team"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-group"></use></svg><span>Workspace &amp; team</span></a></div><div><p>Platform</p><a href="#feature-api"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code-brackets"></use></svg><span>API &amp; webhooks</span></a><a href="#feature-agents"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg><span>Agents &amp; MCP</span></a><a href="#feature-hosting"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-server"></use></svg><span>Hosting &amp; backups</span></a></div></div></details><details class="nav-menu"><summary>Developers<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-nav-arrow-down"></use></svg></summary><div class="mega-panel"><div><p>Build</p><a href="#developers"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"></use></svg><span>Integration guides</span></a><a href="https://github.com/312-Technologies/pocketpress/tree/v0.1.0-beta.8/sdk"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-packages"></use></svg><span>TypeScript SDK</span></a><a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/api/openapi.yaml"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-network"></use></svg><span>REST reference</span></a></div><div><p>Self-host</p><a href="install/"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-server"></use></svg><span>Installation</span></a><a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/docs/agent-api.md"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg><span>Agent API</span></a></div><div><p>Project</p><a href="https://github.com/312-Technologies/pocketpress"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"></use></svg><span>GitHub repository</span></a><a href="https://github.com/312-Technologies/pocketpress/releases"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"></use></svg><span>Releases</span></a><a href="https://github.com/312-Technologies/pocketpress/issues"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-git-fork"></use></svg><span>Issue tracker</span></a></div></div></details><a class="doc-link" href="https://github.com/312-Technologies/pocketpress#documentation"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"></use></svg>Docs</a></nav>
+    <div class="utility"><a class="repo" aria-label="GitHub" href="https://github.com/312-Technologies/pocketpress"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"></use></svg><span>GitHub</span></a><a class="primary" href="install/"><span class="roll"><span>Generate tokens</span><span aria-hidden="true">Generate tokens</span></span></a></div>
   </div>
 </header>
 <main id="main">
@@ -137,10 +143,10 @@
     </section>
     <section class="stack frame" aria-label="Frontend integrations"><p>Bring your own frontend.</p>
       <div class="frameworks">
-        <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.7/docs/integration.md#nextjs-app-router">Next<small>.js</small></a>
-        <a class="astro" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.7/docs/integration.md#astro">astro</a>
-        <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.7/docs/integration.md#sveltekit">SvelteKit</a>
-        <a class="rest" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.7/api/openapi.yaml">{ } REST</a>
+        <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/docs/integration.md#nextjs-app-router">Next<small>.js</small></a>
+        <a class="astro" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/docs/integration.md#astro">astro</a>
+        <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/docs/integration.md#sveltekit">SvelteKit</a>
+        <a class="rest" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/api/openapi.yaml">{ } REST</a>
       </div>
     </section>
   </div>
@@ -208,7 +214,7 @@
           <button type="button" data-framework="svelte" aria-pressed="false">SvelteKit</button>
         </div>
       </div>
-      <a class="framework-guide" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.7/docs/integration.md#nextjs-app-router">Read the Next.js guide</a>
+      <a class="framework-guide" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/docs/integration.md#nextjs-app-router">Read the Next.js guide</a>
     </div>
   </section>
   <section class="details frame setup beam-surface" id="install">
@@ -217,29 +223,11 @@
       <a class="primary" href="https://github.com/312-Technologies/pocketpress#install-pocketpress"><span class="roll"><span>Installation guide</span><span aria-hidden="true">Installation guide</span></span></a>
     </div>
     <div class="setup-console">
-      <div class="install-form" id="token-generator">
+      <div class="install-card">
         <h3>Installation tokens</h3>
-        <p>Generate three private values for a new PocketPress installation on any host.</p>
-        <button class="primary" type="button" id="generate-tokens">Generate tokens</button>
-        <div id="install-package" hidden>
-          <div class="token-row"><span>Setup code <small>PP_SETUP_TOKEN</small></span><button type="button" data-copy="PP_SETUP_TOKEN" aria-label="Copy setup code">Copy</button></div>
-          <div class="token-row"><span>Application secret <small>PP_APP_SECRET</small></span><button type="button" data-copy="PP_APP_SECRET" aria-label="Copy application secret">Copy</button></div>
-          <div class="token-row"><span>Encryption key <small>PP_ENCRYPTION_KEY</small></span><button type="button" data-copy="PP_ENCRYPTION_KEY" aria-label="Copy encryption key">Copy</button></div>
-          <button type="button" class="primary" id="copy-env">Copy all as .env</button>
-          <p>Save these values in your host’s environment settings before starting PocketPress. Enter the matching setup code at <code>/setup</code>. Keep the same keys across upgrades.</p>
-          <details class="dokploy-options"><summary>Import into Dokploy</summary>
-            <form id="dokploy-install">
-              <label for="install-host">PocketPress domain</label>
-              <input id="install-host" type="text" placeholder="press.example.com" required autocapitalize="none" spellcheck="false" autocomplete="off">
-              <button type="submit" class="primary">Copy Dokploy configuration</button>
-              <p>Paste into a new Compose service under Advanced → Import, point the domain at Dokploy, and deploy.</p>
-            </form>
-          </details>
-        </div>
-        <p id="install-secure" hidden><a href="https://pocketpress.312.sh/#install">Open the secure generator</a> to generate tokens.</p>
-        <span role="status" id="install-status" aria-live="polite"></span>
+        <p>Prepare your setup code and keys for any hosting platform.</p>
+        <a class="primary" href="install/">Generate tokens <span aria-hidden="true">↗</span></a>
       </div>
-      <!-- embedded Dokploy Compose -->
     </div>
   </section>
   <aside class="origins frame beam-surface" aria-label="Project inspirations"><img src="assets/pocketpress.svg" width="46" height="46" alt=""><p>Inspired by the simplicity of <a href="https://pocketbase.io/">PocketBase</a> and the publishing experience of <a href="https://wordpress.org/">WordPress</a>.</p></aside>
@@ -248,6 +236,6 @@
   <div class="dialog-bar"><strong id="dialog-title">Preview</strong><form method="dialog"><button autofocus>Close</button></form></div>
   <div class="preview-detail"></div>
 </dialog>
-<footer class="frame"><a class="brand" href="#top"><img src="assets/pocketpress.svg" alt="" width="29" height="29">PocketPress</a><a href="https://github.com/312-Technologies">312 Technologies</a><a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.7/LICENSE">MIT License</a></footer>
+<footer class="frame"><a class="brand" href="#top"><img src="assets/pocketpress.svg" alt="" width="29" height="29">PocketPress</a><a class="studio-mark" href="https://312.sh/" aria-label="312 Technologies"><svg viewBox="0 0 824 259" fill="currentColor" aria-hidden="true"><path d="M3 1H210C265 1 291 29 291 71C291 96 281 113 262 124C287 136 298 155 298 186C298 231 269 258 215 258H34C11 258 0 247 0 223V220H216C242 220 257 208 257 185C257 161 241 146 214 146H117C93 146 85 137 85 113V108H210C235 108 250 94 250 72C250 49 235 38 210 38H34C12 38 3 28 3 9Z"></path><path d="M335 1H374C420 1 438 29 438 73V258H414C403 258 397 252 397 239V75C397 55 396 38 390 38H341C334 38 332 36 331 29L329 12C328 4 330 1 335 1Z"></path><path d="M516 38C516 14 530 1 553 1H741C790 1 820 29 820 73C820 115 791 146 743 146H579C551 146 539 160 539 181V220H788C809 220 824 232 824 258H531C509 258 499 248 499 228V178C499 135 529 108 579 108H742C767 108 778 92 778 73C778 51 764 38 741 38Z"></path></svg></a><a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/LICENSE">MIT License</a></footer>
 </body>
 </html>

@@ -50,6 +50,20 @@
     if (tokens) copy(environmentLines().join('\n'), 'Environment variables copied.');
   });
 
+  document.getElementById('download-txt').addEventListener('click', () => {
+    if (!tokens) return;
+    const file = new Blob([environmentLines().join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
+    const objectUrl = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = 'pocketpress-secrets.txt';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    status.textContent = 'Keep pocketpress-secrets.txt private. It contains all three secrets.';
+  });
+
   hostInput.addEventListener('input', () => hostInput.setCustomValidity(''));
   document.getElementById('dokploy-install').addEventListener('submit', async event => {
     event.preventDefault();

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#030805">
+  <meta name="description" content="Generate PocketPress installation secrets locally for any hosting platform.">
+  <title>Installation tokens · PocketPress</title>
+  <link rel="icon" href="assets/pocketpress.svg">
+  <link rel="stylesheet" href="install.css">
+  <script defer src="setup.js"></script>
+</head>
+<body>
+  <header><a class="brand" href="/"><img src="assets/pocketpress.svg" width="32" height="32" alt="">PocketPress</a><a href="https://github.com/312-Technologies/pocketpress#install-pocketpress">Installation guide ↗</a></header>
+  <main>
+      <div class="install-form" id="token-generator" aria-labelledby="tokens-title">
+        <h1 id="tokens-title">Installation tokens</h1>
+        <p>Generate three private values for a new PocketPress installation on any host.</p>
+        <button class="primary" type="button" id="generate-tokens">Generate tokens</button>
+        <div id="install-package" hidden>
+          <div class="token-row"><span>Setup code <small>PP_SETUP_TOKEN</small></span><button type="button" data-copy="PP_SETUP_TOKEN" aria-label="Copy setup code">Copy</button></div>
+          <div class="token-row"><span>Application secret <small>PP_APP_SECRET</small></span><button type="button" data-copy="PP_APP_SECRET" aria-label="Copy application secret">Copy</button></div>
+          <div class="token-row"><span>Encryption key <small>PP_ENCRYPTION_KEY</small></span><button type="button" data-copy="PP_ENCRYPTION_KEY" aria-label="Copy encryption key">Copy</button></div>
+          <div class="export-actions"><button type="button" class="primary" id="copy-env">Copy all as .env</button><button type="button" id="download-txt">Download .txt</button></div>
+          <p>Save these values in your host’s environment settings before starting PocketPress. Enter the matching setup code at <code>/setup</code>. Keep the same keys across upgrades.</p>
+          <details class="dokploy-options"><summary>Import into Dokploy</summary>
+            <form id="dokploy-install">
+              <label for="install-host">PocketPress domain</label>
+              <input id="install-host" type="text" placeholder="press.example.com" required autocapitalize="none" spellcheck="false" autocomplete="off">
+              <button type="submit" class="primary">Copy Dokploy configuration</button>
+              <p>Paste into a new Compose service under Advanced → Import, point the domain at Dokploy, and deploy.</p>
+            </form>
+          </details>
+        </div>
+        <p id="install-secure" hidden><a href="https://pocketpress.312.sh/install/">Open the secure generator</a> to generate tokens.</p>
+        <span role="status" id="install-status" aria-live="polite"></span>
+      </div>
+      <!-- embedded Dokploy Compose -->
+    <aside aria-label="Bulgur promotion"><a class="bulgur" href="https://bulgur.dev/" target="_blank" rel="noopener noreferrer"><span><strong>Bulgur</strong><small>Keep your deployment secrets in a vault.</small></span><span class="bulgur-link">bulgur.dev ↗</span></a></aside>
+  </main>
+</body>
+</html>

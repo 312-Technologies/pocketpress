@@ -1,0 +1,34 @@
+@font-face {font-family:"DM Sans";src:url("assets/dm-sans.woff2") format("woff2");font-weight:100 1000;font-display:swap}
+:root {color-scheme:dark;font:16px/1.5 "DM Sans",sans-serif;background:#050a07;color:#f2f5f3;--line:#344139;--muted:#a9b5ae}
+* {box-sizing:border-box}
+body {margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 14%,#14251b 0,transparent 58%)}
+header {display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1120px;padding:22px clamp(20px,5vw,60px);margin:auto}
+a {color:inherit;text-decoration:none}
+a:hover {text-decoration:underline}
+.brand {display:inline-flex;align-items:center;gap:7px;letter-spacing:-.04em;font-size:1.15rem}
+header>a:last-child {font-size:.875rem;color:var(--muted)}
+main {width:min(590px,calc(100% - 32px));margin:clamp(35px,8vh,92px) auto;padding-bottom:48px}
+.install-form {display:grid;gap:18px;border:1px solid var(--line);border-radius:14px;background:#0c1510;padding:clamp(22px,5vw,42px)}
+h1,p {margin:0}
+h1 {font-size:clamp(1.8rem,5vw,2.4rem);font-weight:500;line-height:1.12;letter-spacing:-.05em}
+p,small {color:var(--muted)}
+button,input {font:inherit;color:inherit}
+button {justify-self:start;cursor:pointer;background:#17231b;border:1px solid var(--line);border-radius:6px;padding:7px 12px}
+button:hover {border-color:#9bb8a4}
+button.primary {background:#d7eadd;color:#102017;border-color:transparent;font-weight:550}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible {outline:2px solid #b1e6c9;outline-offset:3px}
+[hidden],#install-status:empty {display:none!important}
+#install-package,.dokploy-options form {display:grid;gap:14px}
+.token-row,.export-actions,.bulgur {display:flex;align-items:center;gap:10px}
+.token-row {justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px}
+.token-row small,.bulgur small {display:block;font-size:.8rem}
+.export-actions {flex-wrap:wrap}
+#install-package p,#install-status {font-size:.87rem}
+.dokploy-options summary {cursor:pointer}
+.dokploy-options form {padding-top:16px}
+input {width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#070c09}
+#install-secure a {text-decoration:underline}
+.bulgur {margin-top:14px;padding:18px clamp(18px,4vw,27px);justify-content:space-between;border:1px solid #3b392b;border-radius:10px;background:#171711}
+.bulgur strong,.bulgur-link {color:#edd574}
+.bulgur-link {font-size:.88rem;white-space:nowrap}
+.bulgur:hover {text-decoration:none;border-color:#857c53}

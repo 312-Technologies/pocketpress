@@ -359,19 +359,9 @@ footer.frame {border-top:0}
   .preview-toolbar button {font-size:.67rem;padding-inline:3px}
 }
 
-.install-form {display:grid;gap:14px;padding:clamp(20px,3vw,36px);border:1px solid var(--rule);background:#0b1410;border-radius:12px}
-.install-form h3 {margin:0 0 6px;font-size:1.35rem;font-weight:550}
-.install-form input {width:100%;min-width:0;padding:10px 12px;color:inherit;background:#090e0b;border:1px solid #53675b;border-radius:6px;font:inherit}
-.install-form button {justify-self:start;cursor:pointer}
-.install-form [hidden] {display:none}
-#install-package {display:grid;gap:12px}
-#install-package p {margin:0}
-#install-package a {text-decoration:underline}
-#install-status:empty {display:none}
-
-.token-row {display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--rule);padding:4px 0 10px}
-.token-row small {display:block;color:var(--muted);font-size:.75rem}
-.token-row button {padding:6px 12px;border:1px solid var(--rule);border-radius:6px}
-.dokploy-options summary {cursor:pointer}
-.dokploy-options form {display:grid;gap:10px;padding-block-start:12px}
-.install-form p {margin:0}
+.install-card {display:grid;justify-items:start;gap:14px;padding:clamp(22px,3vw,38px);border:1px solid var(--panel-edge);border-radius:8px;background:#0c1511}
+.install-card h3,.install-card p {margin:0}
+.install-card p {color:var(--muted)}
+.install-card .primary {gap:10px}
+.studio-mark {display:inline-flex;align-items:center;padding:8px 0}
+.studio-mark svg {display:block;width:48px;height:auto}

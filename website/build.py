@@ -1,7 +1,7 @@
-"""Build the portable landing page with no runtime file or network dependencies."""
+"""Build the landing and installation pages as self-contained HTML files."""
 from base64 import b64encode
-from pathlib import Path
 from html import escape
+from pathlib import Path
 import re
 
 root = Path(__file__).resolve().parent
@@ -9,27 +9,28 @@ root = Path(__file__).resolve().parent
 
 def asset_uri(match):
     path = root / match.group(0)
-    mime = {".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2"}[path.suffix]
+    mime = {".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2", ".png": "image/png", ".ico": "image/x-icon"}[path.suffix]
     data = b64encode(path.read_bytes()).decode("ascii")
     return f"data:{mime};base64,{data}"
 
 
-def build():
-    page = (root / "page.html").read_text()
-    css = (root / "style.css").read_text()
-    script = (root / "tour.js").read_text()
-    page = page.replace('<link rel="stylesheet" href="style.css">', f"<style>\n{css}</style>")
-    page = page.replace('  <script defer src="tour.js"></script>\n', '')
-    compose = (root.parent / "docs/examples/dokploy.compose.yaml").read_text()
-    page = page.replace("<!-- embedded Dokploy Compose -->", f'<template id="install-compose">{escape(compose)}</template>')
-    page = page.replace('  <script defer src="setup.js"></script>\n', '')
-    script += "\n" + (root / "setup.js").read_text()
-    page = page.replace('</body>', f'<script>\n{script}</script>\n</body>')
-    page = re.sub(r'assets/[\w-]+\.(?:webp|svg|woff2)', asset_uri, page)
+def build_page(source, stylesheet, script, destination):
+    page = (root / source).read_text()
+    css = (root / stylesheet).read_text()
+    page = page.replace(f'<link rel="stylesheet" href="{stylesheet}">', f"<style>\n{css}</style>")
+    page = page.replace(f'  <script defer src="{script}"></script>\n', '')
+    page = page.replace('</body>', '<script>\n' + (root / script).read_text() + '\n</script>\n</body>')
+    if '<!-- embedded Dokploy Compose -->' in page:
+        compose = (root.parent / 'docs/examples/dokploy.compose.yaml').read_text()
+        page = page.replace('<!-- embedded Dokploy Compose -->', f'<template id="install-compose">{escape(compose)}</template>')
+    page = re.sub(r'assets/[\w-]+\.(?:webp|svg|woff2|png|ico)', asset_uri, page)
     notices = "\n".join(path.read_text() for path in sorted((root / "assets").glob("*-license.txt")))
     page = page.replace("</head>", f"<!-- Bundled asset licenses\n{notices}\n-->\n</head>")
-    (root / "index.html").write_text(page)
+    path = root / destination
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(page)
 
 
 if __name__ == "__main__":
-    build()
+    build_page("page.html", "style.css", "tour.js", "index.html")
+    build_page("install.html", "install.css", "setup.js", "install/index.html")
