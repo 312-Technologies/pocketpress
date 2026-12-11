@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { matchingLanguages } from '$lib/publishing-languages';
 	import { languageName } from '$lib/language-name';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -6,7 +7,7 @@
 	import SettingsRow from '$lib/components/settings/SettingsRow.svelte';
 	import { Textarea } from '$lib/components/ui/textarea/index.js';
 	import { auth } from '$lib/auth.svelte';
-	import { ApiError, getSettings, updateSettings, type Settings, type LocaleProfile, type SettingsPayload } from '$lib/api';
+	import { ApiError, getSettings, updateSettings, type Settings, type SettingsPayload } from '$lib/api';
 	import { buildTimezoneOptions } from '$lib/timezones';
 	import AdminBrandingSettings from './general/AdminBrandingSettings.svelte';
 	import Checkbox from '$lib/components/ui/checkbox/checkbox.svelte';
@@ -32,13 +33,13 @@
 	let siteUrl = $state('');
 	let adminTitle = $state('');
 	let locale = $state('');
-	let availableLocales = $state('');
+	let availableLocales = $state<string[]>([]);
 	let multilingual = $state(false);
-	let profiles = $state<Record<string, LocaleProfile>>({});
-	const languageCodes = $derived([...new Set([locale, ...parseCorsOrigins(availableLocales)].map(tag => tag.trim().toLowerCase()).filter(Boolean))]);
-	function updateProfile(code: string, patch: Partial<LocaleProfile>) {
-		profiles[code] = { ...profiles[code], ...patch };
-	}
+	let languageSearch = $state('');
+	let pickerOpen = $state(false);
+	const profiles = $derived(baseline?.locale_profiles ?? {});
+	const languageCodes = $derived([...new Set([locale, ...availableLocales].map(tag => tag.trim().toLowerCase()).filter(Boolean))]);
+	const languageOptions = $derived(pickerOpen ? matchingLanguages(languageSearch).filter(item => !languageCodes.includes(item.code)) : []);
 	let requireReview = $state(false);
 	let timezone = $state('');
 	let previewUrlTemplate = $state('');
@@ -55,12 +56,11 @@
 	function applySettings(settings: Settings) {
 		baseline = settings;
 		multilingual = settings.multilingual_enabled ?? false;
-		profiles = structuredClone(settings.locale_profiles ?? {});
 		siteName = settings.site_name;
 		siteUrl = settings.site_url;
 		adminTitle = settings.admin_title;
 		locale = settings.locale;
-		availableLocales = (settings.available_locales ?? []).join('\n');
+		availableLocales = [...new Set([settings.locale, ...(settings.available_locales ?? [])])];
 		requireReview = settings.require_review_before_publish ?? false;
 		timezone = settings.timezone;
 		previewUrlTemplate = settings.preview_url_template ?? '';
@@ -107,8 +107,6 @@
 			if (adminTitle !== baseline.admin_title) payload.admin_title = adminTitle;
 			if (locale !== baseline.locale) payload.locale = locale;
 			if (multilingual !== !!baseline.multilingual_enabled) payload.multilingual_enabled = multilingual;
-			const activeProfiles = Object.fromEntries(Object.entries(profiles).filter(([code]) => languageCodes.includes(code)));
-			if (JSON.stringify(activeProfiles) !== JSON.stringify(baseline.locale_profiles ?? {})) payload.locale_profiles = activeProfiles;
 			const parsedLocales = languageCodes;
 			if (!sameOrigins(parsedLocales, baseline.available_locales ?? [baseline.locale])) payload.available_locales = parsedLocales;
 			if (requireReview !== (baseline.require_review_before_publish ?? false)) payload.require_review_before_publish = requireReview;
@@ -139,6 +137,8 @@
 
 		return payload;
 	}
+
+	const hasUnsavedChanges = $derived(Object.keys(buildChangedPayload()).length > 0);
 
 	function formatSavedAt(date: Date): string {
 		const hh = String(date.getHours()).padStart(2, '0');
@@ -292,33 +292,38 @@
 							<Checkbox id="multilingual-enabled" bind:checked={multilingual} />
 						</SettingsRow>
 						{#if multilingual}
-						<SettingsRow label="Available locales" hintId="language-codes-help" hint="One language code per line, for example en, tr or pt-br." control="settings-available-locales">
-							<Textarea id="settings-available-locales" bind:value={availableLocales} aria-invalid={!!fieldErrors.available_locales} />
+						<SettingsRow label="Available languages" control="settings-available-locales" hint="Choose the languages you publish in.">
+							<ul class="divide-y divide-border">
+								{#each languageCodes as code (code)}
+									<li class="flex flex-wrap items-center gap-2 py-2 text-sm">
+										<span class="mr-auto">{languageName(code, profiles[code]?.label)}</span>
+										{#if code === locale}<span class="text-xs text-muted-foreground">Default</span>{/if}
+										{#if baseline?.multilingual_enabled && !hasUnsavedChanges && (baseline.available_locales ?? [baseline.locale]).includes(code)}
+											<a class="text-xs underline underline-offset-2" href={'/settings/languages/' + encodeURIComponent(code)} aria-label={'Settings for ' + languageName(code, profiles[code]?.label)}>Settings</a>
+										{:else}
+											<span class="text-xs text-muted-foreground">Save to configure</span>
+										{/if}
+										{#if code !== locale}
+											<button type="button" class="px-1 text-xs text-muted-foreground hover:text-foreground" aria-label={'Remove ' + languageName(code, profiles[code]?.label)} onclick={() => availableLocales = languageCodes.filter(item => item !== code)}>Remove</button>
+										{/if}
+									</li>
+								{/each}
+							</ul>
+							<Button id="settings-available-locales" type="button" variant="outline" size="sm" aria-expanded={pickerOpen} onclick={() => { pickerOpen = !pickerOpen; languageSearch = ''; }}>Add language</Button>
+							{#if pickerOpen}
+								<div class="space-y-1 rounded-md border border-border p-2">
+									<Input aria-label="Search languages" placeholder="Search languages…" bind:value={languageSearch} onkeydown={e => { if (e.key === 'Enter') e.preventDefault(); }} />
+									<ul class="max-h-48 overflow-y-auto">
+										{#each languageOptions as item (item.code)}
+											<li><button type="button" class="w-full rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent focus-visible:bg-accent" onclick={() => { availableLocales = [...languageCodes, item.code]; pickerOpen = false; languageSearch = ''; document.getElementById('settings-available-locales')?.focus(); }}>{item.label}</button></li>
+										{:else}
+											<li class="p-2 text-xs text-muted-foreground">No matching languages.</li>
+										{/each}
+									</ul>
+								</div>
+							{/if}
 							{#if fieldErrors.available_locales}<p class="text-xs text-destructive">{fieldErrors.available_locales}</p>{/if}
 						</SettingsRow>
-						{#each languageCodes as code (code)}
-							<details class="rounded-md border border-stone-200 p-3">
-								<summary class="cursor-pointer text-sm font-medium">{profiles[code]?.label || code} · Language settings</summary>
-								<div class="mt-3 grid gap-3 sm:grid-cols-2">
-									<label class="grid gap-1 text-sm">Language name
-										<Input maxlength={80} value={profiles[code]?.label ?? ''} placeholder={code} oninput={e => updateProfile(code,{label:e.currentTarget.value})}/>
-									</label>
-									<label class="grid gap-1 text-sm">Localized site title
-										<Input maxlength={200} value={profiles[code]?.site_title ?? ''} placeholder={(code !== locale && profiles[locale]?.site_title) || siteName} oninput={e => updateProfile(code,{site_title:e.currentTarget.value})}/>
-									</label>
-									<label class="grid gap-1 text-sm">Site description
-										<Textarea maxlength={500} placeholder={(code !== locale && profiles[locale]?.description) || undefined} value={profiles[code]?.description ?? ''} oninput={e => updateProfile(code,{description:e.currentTarget.value})}/>
-									</label>
-									<label class="grid gap-1 text-sm">Writing direction
-										<select class="rounded-md border bg-background px-2 py-1" value={profiles[code]?.direction || (code === locale ? 'auto' : '')} onchange={e => updateProfile(code,{direction:e.currentTarget.value as LocaleProfile['direction']})}>
-											{#if code !== locale}<option value="">Use default ({profiles[locale]?.direction || 'auto'})</option>{/if}
-											<option value="auto">Automatic</option><option value="ltr">Left to right</option><option value="rtl">Right to left</option>
-										</select>
-									</label>
-								</div>
-							</details>
-						{/each}
-						{#if fieldErrors.locale_profiles}<p class="text-xs text-destructive">{fieldErrors.locale_profiles}</p>{/if}
 						{/if}
 						<SettingsRow label="Require review before publish" control="settings-require-review">
 							<Checkbox id="settings-require-review" bind:checked={requireReview} />

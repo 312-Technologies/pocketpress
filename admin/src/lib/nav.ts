@@ -75,6 +75,7 @@ export function activeKeyFromPath(pathname: string): NavKey | null {
 		if (child) return child.key;
 		if (item.href === path) return item.key;
 	}
+	if (path.startsWith('/settings/languages/')) return 'general';
 	if (path.startsWith('/forms/')) return 'forms';
 	if (path.startsWith('/pages/')) return 'pages';
 	return path.startsWith('/posts/') ? 'posts' : null;

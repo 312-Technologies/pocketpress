@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import defaultLogo from '$lib/assets/pocketpress-rounded.svg';
 import { auth } from '$lib/auth.svelte';
 import Page from './+page.svelte';
+import LanguagePage from '../languages/[locale]/+page.svelte';
 import ApiPage from '../api/+page.svelte';
 
 const OWNER = {
@@ -132,10 +133,13 @@ describe('General settings page', () => {
 		render(Page);
 		const toggle = await screen.findByRole('checkbox', { name: 'Multilingual publishing' });
 		expect(toggle).not.toBeChecked();
-		expect(screen.queryByLabelText('Available locales')).not.toBeInTheDocument();
+		expect(screen.queryByLabelText('Available languages')).not.toBeInTheDocument();
 		await fireEvent.click(toggle);
-		await fireEvent.input(screen.getByLabelText('Available locales'), { target: { value: 'en\ntr' } });
-		expect(screen.getByText('tr · Language settings')).toBeInTheDocument();
+		await fireEvent.click(screen.getByLabelText('Available languages'));
+		await fireEvent.input(screen.getByRole('textbox', { name: 'Search languages' }), { target: { value: 'Turkish' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Türkçe' }));
+		expect(screen.queryByLabelText('Localized site title')).not.toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Remove English' })).not.toBeInTheDocument();
 		const defaultLanguage = screen.getByRole('combobox', {name:'Default language'});
 		await fireEvent.change(defaultLanguage, {target:{value:'tr'}});
 		expect(defaultLanguage).toHaveValue('tr');
@@ -146,6 +150,30 @@ describe('General settings page', () => {
 				locale: 'tr', multilingual_enabled: true, available_locales: ['tr', 'en']
 			});
 		});
+	});
+
+	it('opens a saved language on its own page and preserves the other profiles', async () => {
+		auth.user = OWNER;
+		const settings = { ...SETTINGS, multilingual_enabled: true, available_locales: ['en', 'tr'],
+			locale_profiles: { en: { site_title: 'English blog' }, tr: { label: 'Türkçe' } } };
+		const fetchMock = routedFetch({
+			'GET /api/admin/v1/settings': () => jsonResponse(200, true, { settings }),
+			'PATCH /api/admin/v1/settings': () => jsonResponse(200, true, { settings })
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		const general = render(Page);
+		expect(await screen.findByRole('link', { name: 'Settings for Türkçe' })).toHaveAttribute('href', '/settings/languages/tr');
+		general.unmount();
+		render(LanguagePage, { data: { locale: 'tr' } });
+		const title = await screen.findByRole('textbox', { name: 'Localized site title' });
+		expect(title).toHaveAttribute('placeholder', 'English blog');
+		await fireEvent.input(title, { target: { value: 'Günlük' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+		expect(await screen.findByText('Saved')).toBeInTheDocument();
+		const write = fetchMock.mock.calls.find(([, init]) => init?.method === 'PATCH');
+		expect(JSON.parse(String(write?.[1]?.body))).toEqual({ locale_profiles: {
+			en: { site_title: 'English blog' }, tr: { label: 'Türkçe', site_title: 'Günlük' }
+		} });
 	});
 
 	it('shows the public content endpoints and preview template in API settings', async () => {
