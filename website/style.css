@@ -327,8 +327,6 @@ footer.frame {border-top:0}
 .install-card h3,.install-card p {margin:0}
 .install-card p {color:var(--muted)}
 .install-card .primary {gap:10px}
-.studio-mark {display:inline-flex;align-items:center;justify-content:flex-end;margin-left:auto;min-width:44px;min-height:44px}
-.studio-mark svg {display:block;width:28px;height:auto}
 
 .audience-tabs {display:flex;flex-wrap:wrap;gap:6px;margin-top:24px}
 .audience-tabs button,.example-action {border:1px solid var(--rule);border-radius:5px;background:#141414;font-size:.85rem;padding:9px 12px}
