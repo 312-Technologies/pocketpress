@@ -46,5 +46,5 @@ def render(template, catalog):
         group = "admin" if "/admin/" in entry["path"] else "agent" if "/agent/" in entry["path"] else "content-api"
         groups[group].append(endpoint(key, entry))
     parts = [f'<section class="route-group" id="{key}"><h2>{titles[key]}</h2>' + "\n".join(items) + "</section>" for key, items in groups.items()]
-    error = {"error": {"code": "api_disabled", "message": "The public API is disabled."}}
+    error = {"error": {"code": "api_disabled", "message": "The public API is disabled.", "details": None}}
     return template.replace("<!-- endpoint catalog -->", "\n".join(parts)).replace("<!-- error sample -->", example(error))

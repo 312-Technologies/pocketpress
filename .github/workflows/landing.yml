@@ -28,6 +28,17 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
+      - name: Check out the documented API revision
+        uses: actions/checkout@v4
+        with:
+          ref: 1aff676d3a06bab691c9ed4b1ab9b18cc81a2e91
+          path: contract-source
+          sparse-checkout: api
+          persist-credentials: false
+      - name: Verify the reference downloads match the API revision
+        run: |
+          cmp contract-source/api/examples.json website/docs/reference/examples.json
+          cmp contract-source/api/openapi.yaml website/docs/reference/openapi.yaml
       - name: Build the standalone website
         run: |
           python3 website/build.py
