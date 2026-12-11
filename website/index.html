@@ -170,8 +170,8 @@ footer .brand {color:white}
 .wiring svg {display:block;width:100%;height:160px;overflow:visible}
 .wiring path {fill:none;stroke-width:1.4;vector-effect:non-scaling-stroke}
 .wires {stroke:#686868}
-.pulses path {opacity:0;stroke:#d8d8d8;stroke-width:2}
-.routes[data-framework=next] [data-wire=next],.routes[data-framework=astro] [data-wire=astro],.routes[data-framework=svelte] [data-wire=svelte] {opacity:1}
+.pulses path {display:none;stroke:#eee;stroke-width:2;stroke-linecap:round;vector-effect:none}
+.routes[data-framework=next] [data-wire=next],.routes[data-framework=astro] [data-wire=astro],.routes[data-framework=svelte] [data-wire=svelte] {display:inline}
 .framework-picker {display:grid;grid-template-rows:repeat(3,43px);gap:12px}
 .framework-picker button {background:#131313;border:1px solid #4b4b4b;border-radius:4px;color:#aeaeae}
 .framework-picker [aria-pressed=true] {border-color:#acacac;color:white;background:#2b2b2b}
@@ -184,7 +184,7 @@ footer .brand {color:white}
 @keyframes type-command {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0)}}
 @media (prefers-reduced-motion:no-preference) {
  .pulses path {stroke-dasharray:12 100}
- .routes.in-view[data-framework=next] [data-wire=next],.routes.in-view[data-framework=astro] [data-wire=astro],.routes.in-view[data-framework=svelte] [data-wire=svelte] {animation:transmit 1.4s ease-in-out 2}
+ .audience-panel:not([inert]) .pulses path {animation:transmit 1.8s linear infinite}
  .terminal.in-view pre span {animation:type-command .65s steps(12,end) backwards}
  .terminal.in-view pre span+span {animation-duration:1s;animation-delay:.72s;animation-timing-function:steps(20,end)}
 }
@@ -327,8 +327,9 @@ footer.frame {border-top:0}
 .audience-tabs button,.example-action {border:1px solid var(--rule);border-radius:5px;background:#141414;font-size:.85rem;padding:9px 12px}
 .audience-tabs button[aria-selected=true] {color:#121212;background:#ededed;border-color:#ededed}
 .audience-tabs button:hover,.example-action:hover {border-color:#909090}
-.audience-panel {min-width:0}
-.audience-panel[hidden] {display:none}
+.audience-panels {display:grid;min-width:0}
+.audience-panel {grid-area:1 / 1;min-width:0}
+.audience-panel[inert] {visibility:hidden;pointer-events:none}
 .example-card,.sdk-sample {background:#121212;border:1px solid var(--rule);border-radius:6px}
 .example-card {padding:clamp(20px,3vw,36px)}
 .example-card h3 {margin:0 0 15px;font-size:1.28rem;font-weight:500;letter-spacing:-.03em}
@@ -445,6 +446,7 @@ footer.frame {margin-top:16px;border-top:1px solid var(--rule);padding-block:15p
 .catalogue-heading .directory-link {display:inline-block;margin-top:12px;color:var(--muted);font-size:.92rem}
 .directory-link:hover,.feature-family h4 a:hover,.feature-family h4 a:focus-visible {color:var(--ink);text-decoration:underline;text-underline-offset:.2em}
 </style>
+  <script defer src="/assets/site-shell.js"></script>
   <script>
     function openLegacyInstallLink() {
       if (location.hash === '#install') location.replace(new URL('install/', location.href));
@@ -740,29 +742,30 @@ SOFTWARE.
         <button type="button" role="tab" id="tab-custom" aria-controls="panel-custom" aria-selected="false" tabindex="-1">For custom frontends</button>
       </div>
     </div>
-    <div id="panel-dev" class="audience-panel" role="tabpanel" aria-labelledby="tab-dev" tabindex="0">
-    <div class="routes" data-framework="next">
-      <div class="wiring">
-        <span class="origin"><img src="/assets/pocketpress.svg" width="46" height="46" alt="PocketPress"></span>
-        <svg viewBox="0 0 200 160" preserveAspectRatio="none" aria-hidden="true">
-          <g class="wires"><path d="M0 80 C95 80 100 25 200 25"/><path d="M0 80 H200"/><path d="M0 80 C95 80 100 135 200 135"/></g>
-          <g class="pulses"><path data-wire="next" pathLength="100" d="M0 80 C95 80 100 25 200 25"/><path data-wire="astro" pathLength="100" d="M0 80 H200"/><path data-wire="svelte" pathLength="100" d="M0 80 C95 80 100 135 200 135"/></g>
-        </svg>
-        <div class="framework-picker" role="group" aria-label="Select your frontend">
-          <button type="button" data-framework="next" aria-pressed="true">Next.js</button>
-          <button type="button" data-framework="astro" aria-pressed="false">Astro</button>
-          <button type="button" data-framework="svelte" aria-pressed="false">SvelteKit</button>
+    <div class="audience-panels">
+      <div id="panel-dev" class="audience-panel" role="tabpanel" aria-labelledby="tab-dev" tabindex="0">
+      <div class="routes" data-framework="next">
+        <div class="wiring">
+          <span class="origin"><img src="/assets/pocketpress.svg" width="46" height="46" alt="PocketPress"></span>
+          <svg viewBox="0 0 200 160" preserveAspectRatio="none" aria-hidden="true">
+            <g class="wires"><path d="M0 80 C95 80 100 25 200 25"/><path d="M0 80 H200"/><path d="M0 80 C95 80 100 135 200 135"/></g>
+            <g class="pulses"><path data-wire="next" pathLength="100" d="M0 80 C95 80 100 25 200 25"/><path data-wire="astro" pathLength="100" d="M0 80 H200"/><path data-wire="svelte" pathLength="100" d="M0 80 C95 80 100 135 200 135"/></g>
+          </svg>
+          <div class="framework-picker" role="group" aria-label="Select your frontend">
+            <button type="button" data-framework="next" aria-pressed="true">Next.js</button>
+            <button type="button" data-framework="astro" aria-pressed="false">Astro</button>
+            <button type="button" data-framework="svelte" aria-pressed="false">SvelteKit</button>
+          </div>
         </div>
+        <a class="framework-guide" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.11/docs/integration.md#nextjs-app-router">Read the Next.js guide</a>
       </div>
-      <a class="framework-guide" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.11/docs/integration.md#nextjs-app-router">Read the Next.js guide</a>
-    </div>
-      <pre class="sdk-sample"><code>const blog = createPocketPressClient({ baseUrl });
+        <pre class="sdk-sample"><code>const blog = createPocketPressClient({ baseUrl });
 const { data: posts } = await blog.posts.list();</code></pre>
-    </div>
-    <div id="panel-vibe" class="audience-panel example-card" role="tabpanel" aria-labelledby="tab-vibe" tabindex="0" hidden>
-      <h3>Give your AI editor a starting point.</h3>
-      <p>Connect your existing site to PocketPress with your AI editor.</p>
-      <template id="build-prompt">Add a blog to my existing website using PocketPress. I want to write in PocketPress and have published posts appear on my site.
+      </div>
+      <div id="panel-vibe" class="audience-panel example-card" role="tabpanel" aria-labelledby="tab-vibe" tabindex="0" inert>
+        <h3>Give your AI editor a starting point.</h3>
+        <p>Connect your existing site to PocketPress with your AI editor.</p>
+        <template id="build-prompt">Add a blog to my existing website using PocketPress. I want to write in PocketPress and have published posts appear on my site.
 
 1. Get to know my site. Check which framework, routes, styles and components it already uses. Reuse them. If you cannot find my PocketPress URL, ask me for it. It is the address where I open PocketPress, for example https://press.example.com.
 
@@ -775,18 +778,19 @@ const { data: posts } = await blog.posts.list();</code></pre>
 5. Handle everyday cases. An empty blog should say “No posts yet.” A missing article should use the site&#x27;s 404 page. If PocketPress is temporarily unreachable, show a retry option. Keep the layouts readable on phones. Use real published posts and leave my content and drafts untouched.
 
 6. Check the result. Run the project’s build and relevant tests. Try opening the index, an article and a missing slug. Check pagination if there is a second page. Tell me which files changed, where to set the URL, and which local page to open. If I have no published posts yet, tell me how to publish the first one so I can verify the article layout.</template>
-      <button type="button" class="example-action" id="copy-prompt">Copy prompt</button>
-      <span class="prompt-status" role="status" id="prompt-feedback"></span>
-      <a id="prompt-file" href="/docs/blog-prompt.md" hidden>Open prompt</a>
-    </div>
-    <div id="panel-custom" class="audience-panel example-card" role="tabpanel" aria-labelledby="tab-custom" tabindex="0" hidden>
-      <h3>Bring your own layout.</h3>
-      <p>Enable the public content API in PocketPress. Fetch your posts and render them with your own components.</p>
-      <pre><code>const res = await fetch(
+        <button type="button" class="example-action" id="copy-prompt">Copy prompt</button>
+        <span class="prompt-status" role="status" id="prompt-feedback"></span>
+        <a id="prompt-file" href="/docs/blog-prompt.md" hidden>Open prompt</a>
+      </div>
+      <div id="panel-custom" class="audience-panel example-card" role="tabpanel" aria-labelledby="tab-custom" tabindex="0" inert>
+        <h3>Bring your own layout.</h3>
+        <p>Enable the public content API in PocketPress. Fetch your posts and render them with your own components.</p>
+        <pre><code>const res = await fetch(
   "https://press.example.com/api/v1/posts"
 );
 const { data: posts } = await res.json();</code></pre>
-      <a class="example-action" href="/docs/reference/">Open the API reference ↗</a>
+        <a class="example-action" href="/docs/reference/">Open the API reference ↗</a>
+      </div>
     </div>
   </section>
   <section class="catalogue frame" id="features" aria-labelledby="features-title">
@@ -938,66 +942,6 @@ const reader = document.getElementById('reader-scene');
 const editor = document.getElementById('editor-scene');
 let visible = true;
 let sceneTimer;
-const ribbonCanvas = document.getElementById('ribbons');
-const context = ribbonCanvas.getContext('2d');
-const ribbonContext = context?.createConicGradient ? context : null;
-if (!ribbonContext) ribbonCanvas.hidden = true;
-// Each shaft has a different angle, opening and intensity.
-const shafts = [
-  [-.82, .13, .12], [-.72, .052, .26], [-.67, .023, .16],
-  [-.53, .11, .33], [-.47, .038, .24], [-.36, .07, .19],
-  [-.25, .026, .18], [-.18, .10, .14], [.04, .07, .12]
-];
-let ribbonFrame;
-let ribbonTime = 0;
-let previousPaint;
-let ribbonTravel = 0;
-
-function paintRibbons() {
-  const ctx = ribbonContext;
-  if (!ctx) return;
-  const w = ribbonCanvas.width;
-  const h = ribbonCanvas.height;
-  ctx.fillStyle = '#050505';
-  ctx.fillRect(0, 0, w, h);
-  const x = w * (.89 + .018 * Math.sin(ribbonTime / 16000));
-  const y = -h * (.68 - ribbonTravel * .05);
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.globalCompositeOperation = 'lighter';
-  for (const [i, [angle, width, intensity]] of shafts.entries()) {
-    const sway = .017 * Math.sin(ribbonTime / 6600 + i * .79);
-    const center = Math.PI / 2 - angle + sway;
-    const gradient = ctx.createConicGradient(center - width, 0, 0);
-    const arc = width / Math.PI;
-    gradient.addColorStop(0, 'transparent');
-    gradient.addColorStop(arc * .42, 'rgba(132, 132, 132, ' + intensity + ')');
-    gradient.addColorStop(arc * .57, 'rgba(200, 200, 200, ' + intensity + ')');
-    gradient.addColorStop(arc, 'transparent');
-    gradient.addColorStop(1, 'transparent');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(-x, -y, w, h);
-  }
-  ctx.restore();
-  const mist = ctx.createRadialGradient(x, 0, 0, x, 0, w * .86);
-  mist.addColorStop(0, '#95959536');
-  mist.addColorStop(.52, '#39393915');
-  mist.addColorStop(1, 'transparent');
-  ctx.fillStyle = mist;
-  ctx.fillRect(0, 0, w, h);
-}
-
-function animateRibbons(time) {
-  previousPaint ??= time;
-  const delta = time - previousPaint;
-  if (delta >= 60) {
-    ribbonTime += Math.min(delta, 120);
-    previousPaint = time;
-    paintRibbons();
-  }
-  ribbonFrame = requestAnimationFrame(animateRibbons);
-}
-
 function showScene(name) {
   stage.dataset.scene = name;
   reader.inert = name !== 'published';
@@ -1005,10 +949,7 @@ function showScene(name) {
 }
 function syncPlayback() {
   clearTimeout(sceneTimer);
-  cancelAnimationFrame(ribbonFrame);
-  previousPaint = undefined;
   if (motion?.matches && visible && !document.hidden && !previewDialog.open) {
-    if (ribbonContext) ribbonFrame = requestAnimationFrame(animateRibbons);
     if (stage.querySelector('.product-window:hover, .product-window:focus-within')) return;
     sceneTimer = setTimeout(() => {
       showScene(stage.dataset.scene === 'editor' ? 'published' : 'editor');
@@ -1023,22 +964,6 @@ for (const event of ['pointerenter', 'pointerleave', 'focusin']) {
 
 previewWindow.addEventListener('focusout', () => requestAnimationFrame(syncPlayback));
 
-const mast = document.querySelector('.mast');
-let scrollFrame = 0;
-function updateScroll() {
-  scrollFrame = 0;
-  mast.classList.toggle('scrolled', window.scrollY > 2);
-  if (motion?.matches && visible) {
-    const bounds = opening.getBoundingClientRect();
-    ribbonTravel = Math.min(1, Math.max(0, -bounds.top / bounds.height));
-  }
-
-}
-function scheduleScroll() {
-  if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll);
-}
-window.addEventListener('scroll', scheduleScroll, { passive: true });
-window.addEventListener('resize', scheduleScroll);
 motion?.addEventListener('change', syncPlayback);
 if ('IntersectionObserver' in window) {
   new IntersectionObserver(([entry]) => {
@@ -1047,8 +972,6 @@ if ('IntersectionObserver' in window) {
   }).observe(opening);
 }
 document.addEventListener('visibilitychange', syncPlayback);
-paintRibbons();
-updateScroll();
 syncPlayback();
 
 const routes = document.querySelector('.routes');
@@ -1073,7 +996,7 @@ function selectAudience(tab) {
     const active = choice === tab;
     choice.setAttribute('aria-selected', String(active));
     choice.tabIndex = active ? 0 : -1;
-    document.getElementById(choice.getAttribute('aria-controls')).hidden = !active;
+    document.getElementById(choice.getAttribute('aria-controls')).inert = !active;
   }
 }
 audienceTabs.forEach((tab, index) => {
@@ -1124,28 +1047,6 @@ for (const opener of document.querySelectorAll('[data-expand]')) {
 previewDialog.addEventListener('close', () => {
   detail.replaceChildren();
   syncPlayback();
-});
-
-const menus = Array.from(document.querySelectorAll('.nav-menu'));
-function closeMenus(except) {
-  for (const menu of menus) {
-    if (menu !== except) menu.open = false;
-  }
-}
-for (const menu of menus) {
-  menu.querySelector('summary').addEventListener('click', () => closeMenus(menu));
-}
-document.addEventListener('click', event => {
-  if (!event.target.closest('.nav-menu') || event.target.closest('.mega-panel a')) closeMenus();
-});
-document.addEventListener('focusin', event => closeMenus(event.target.closest('.nav-menu')));
-document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape') return;
-  const active = menus.find(menu => menu.open);
-  if (active) {
-    active.open = false;
-    active.querySelector('summary').focus();
-  }
 });
 
 </script>

@@ -54,7 +54,7 @@ jobs:
         run: |
           python3 website/build.py
           mkdir -p public/install public/docs
-          cp website/index.html website/llms.txt website/llms-full.txt website/sitemap.xml website/robots.txt website/feature.css public/
+          cp website/index.html website/llms.txt website/llms-full.txt website/sitemap.xml website/robots.txt website/style.css website/feature.css public/
           cp -R website/assets website/features public/
           cp website/install/index.html public/install/
           cp -R website/docs/. public/docs/

@@ -2,6 +2,7 @@
 from html import escape
 import json
 from pathlib import Path
+from urllib.parse import urljoin
 from xml.etree import ElementTree as ET
 
 from bs4 import BeautifulSoup
@@ -51,20 +52,34 @@ def seo(page, path, crumbs, image="dashboard", image_alt="PocketPress blog dashb
     return page.replace("</head>", "\n".join(tags)+"\n</head>")
 
 
-def feature_page(path, title, description, body, crumbs, **social):
+def landing_shell():
+    landing = BeautifulSoup((ROOT / "page.html").read_text(), "html.parser")
+    header, footer = landing.select_one(".mast"), landing.footer
+    for part in (header, footer):
+        for anchor in part.select("a[href]"):
+            href = anchor["href"]
+            anchor["href"] = "/" if href == "#top" else urljoin("/", href)
+        for img in part.select("img[src]"):
+            img["src"] = urljoin("/", img["src"])
+    icons = {f["slug"]: str(landing.select_one("#feature-" + f["anchor"] + " > svg")) for f in FEATURES}
+    return str(landing.select_one(".icon-sprite")) + str(header), str(footer), str(landing.select_one(".light-field")), icons
+
+
+def feature_page(path, title, description, hero, body, crumbs, shell, **social):
+    header, footer, light, _ = shell
     breadcrumbs = ' <span aria-hidden="true">/</span> '.join(
         link(label, dest) if dest != path else f'<span aria-current="page">{escape(label)}</span>'
         for label, dest in crumbs)
     html = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} | PocketPress</title><meta name="description" content="{escape(description, quote=True)}">
-<link rel="icon" href="/assets/pocketpress.svg"><link rel="stylesheet" href="/feature.css">
-<link rel="alternate" type="text/markdown" href="{path}index.md"></head><body>
-<a class="skip" href="#content">Skip to content</a>
-<header><a class="brand" href="/"><img src="/assets/pocketpress.svg" width="30" height="30" alt="">PocketPress</a>
-<nav class="links" aria-label="Main navigation"><a href="/features/">Features</a><a href="/docs/">Docs</a><a href="/docs/reference/">API Reference</a><a href="/install/">Install</a></nav></header>
-<main id="content"><nav class="crumbs" aria-label="Breadcrumb">{breadcrumbs}</nav>{body}</main>
-<footer><a href="/">PocketPress</a><a href="{path}index.md">View as Markdown</a></footer></body></html>'''
+<meta name="theme-color" content="#070707"><link rel="icon" href="/assets/pocketpress.svg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/feature.css"><script defer src="/assets/site-shell.js"></script>
+<link rel="alternate" type="text/markdown" href="{path}index.md"></head><body class="feature-page">
+<a class="skip" href="#content">Skip to content</a>{header}
+<main id="content"><div class="opening">{light}<div class="frame"><nav class="crumbs" aria-label="Breadcrumb">{breadcrumbs}</nav>{hero}</div></div>
+<div class="feature-content frame">{body}<a class="markdown-link" href="{path}index.md">View as Markdown</a></div></main>
+{footer}</body></html>'''
     output = ROOT / path.strip("/") / "index.html"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(seo(html, path, crumbs, **social))
@@ -74,14 +89,18 @@ def build_features():
     home = ("PocketPress", "/")
     hub = ("Features", "/features/")
     routes = [hub[1]]
+    shell = landing_shell()
+    icons = shell[3]
     groups = []
     markdown_entries = []
     for group in dict.fromkeys(f["group"] for f in FEATURES):
-        cards = "".join(f'<div>{link(f["name"],route(f))}<p>{escape(f["description"])}</p></div>'
-                        for f in FEATURES if f["group"] == group)
-        groups.append(f'<section class="body-row"><h2>{escape(group)}</h2><div class="directory">{cards}</div></section>')
-    intro = f'<div class="hero"><h1>PocketPress features</h1><p>{escape(HUB_DESCRIPTION)}</p></div>'
-    feature_page(hub[1], "Blog publishing features", HUB_DESCRIPTION, intro+"".join(groups), [home, hub])
+        cards = "".join(
+            f'<a class="directory-card" href="{route(f)}">{icons[f["slug"]]}<h3>{escape(f["name"])}</h3>'
+            f'<p>{escape(f["description"])}</p><span class="card-arrow" aria-hidden="true">↗</span></a>'
+            for f in FEATURES if f["group"] == group)
+        groups.append(f'<section class="directory-group"><h2>{escape(group)}</h2><div class="directory">{cards}</div></section>')
+    intro = f'<div class="directory-intro"><h1>PocketPress features</h1><p class="lead">{escape(HUB_DESCRIPTION)}</p></div>'
+    feature_page(hub[1], "Blog publishing features", HUB_DESCRIPTION, intro, "".join(groups), [home, hub], shell)
     hub_text = "# PocketPress features\n\n"+HUB_DESCRIPTION+"\n\n"+"\n".join(
         f'- [{f["name"]}]({SITE}{route(f)}index.md)' for f in FEATURES)
     markdown_entries.append(("features/index.md", "Feature directory", hub_text))
@@ -94,12 +113,18 @@ def build_features():
             visual = f'<figure><img src="/assets/{f["image"]}.webp" alt="{escape(f["alt"])}" width="{f["width"]}" height="{f["height"]}"></figure>'
         else:
             visual = f'<pre class="sample">{escape(f["example"])}</pre>'
-        body = f'<div class="hero"><div><h1>{escape(f["title"])}</h1><p class="lead">{escape(f["description"])}</p></div>{visual}</div>'
-        for heading, paragraph in f["sections"]:
-            body += f'<section class="body-row"><h2>{escape(heading)}</h2><p>{escape(paragraph)}</p></section>'
+        guide_label, guide_path = f["guide"]
+        hero = (f'<div class="feature-hero"><div class="hero-copy"><h1>{escape(f["title"])}</h1>'
+                f'<p class="lead">{escape(f["description"])}</p><a class="primary" href="{escape(guide_path)}">'
+                f'{escape(guide_label)} <span aria-hidden="true">→</span></a></div>'
+                f'<div class="feature-preview beam-surface">{visual}</div></div>')
+        sections = "".join(f'<section><h2>{escape(heading)}</h2><p>{escape(paragraph)}</p></section>'
+                           for heading, paragraph in f["sections"])
         related = "/features/" + f["related"] + "/"
-        body += f'<nav class="resources" aria-label="Further reading">{link(*f["guide"])}{link(NAMES[f["related"]], related)}</nav>'
-        feature_page(path, f["title"], f["description"], body, [home, hub, (f["name"],path)], **social)
+        body = (f'<div class="feature-sections">{sections}</div>'
+                f'<nav class="resources" aria-label="More features"><a href="/features/">← All features</a>'
+                f'<a href="{related}">{escape(NAMES[f["related"]])} <span aria-hidden="true">→</span></a></nav>')
+        feature_page(path, f["title"], f["description"], hero, body, [home, hub, (f["name"], path)], shell, **social)
         parts = ["# "+f["title"], f["description"]]
         if "example" in f:
             parts.append("```\n"+f["example"]+"\n```")

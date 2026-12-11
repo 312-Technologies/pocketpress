@@ -8,6 +8,7 @@
   <title>PocketPress — Open-source blog infrastructure</title>
   <link rel="icon" href="assets/pocketpress.svg">
   <link rel="stylesheet" href="style.css">
+  <script defer src="/assets/site-shell.js"></script>
   <script defer src="tour.js"></script>
   <script>
     function openLegacyInstallLink() {
@@ -172,41 +173,43 @@
         <button type="button" role="tab" id="tab-custom" aria-controls="panel-custom" aria-selected="false" tabindex="-1">For custom frontends</button>
       </div>
     </div>
-    <div id="panel-dev" class="audience-panel" role="tabpanel" aria-labelledby="tab-dev" tabindex="0">
-    <div class="routes" data-framework="next">
-      <div class="wiring">
-        <span class="origin"><img src="assets/pocketpress.svg" width="46" height="46" alt="PocketPress"></span>
-        <svg viewBox="0 0 200 160" preserveAspectRatio="none" aria-hidden="true">
-          <g class="wires"><path d="M0 80 C95 80 100 25 200 25"/><path d="M0 80 H200"/><path d="M0 80 C95 80 100 135 200 135"/></g>
-          <g class="pulses"><path data-wire="next" pathLength="100" d="M0 80 C95 80 100 25 200 25"/><path data-wire="astro" pathLength="100" d="M0 80 H200"/><path data-wire="svelte" pathLength="100" d="M0 80 C95 80 100 135 200 135"/></g>
-        </svg>
-        <div class="framework-picker" role="group" aria-label="Select your frontend">
-          <button type="button" data-framework="next" aria-pressed="true">Next.js</button>
-          <button type="button" data-framework="astro" aria-pressed="false">Astro</button>
-          <button type="button" data-framework="svelte" aria-pressed="false">SvelteKit</button>
+    <div class="audience-panels">
+      <div id="panel-dev" class="audience-panel" role="tabpanel" aria-labelledby="tab-dev" tabindex="0">
+      <div class="routes" data-framework="next">
+        <div class="wiring">
+          <span class="origin"><img src="assets/pocketpress.svg" width="46" height="46" alt="PocketPress"></span>
+          <svg viewBox="0 0 200 160" preserveAspectRatio="none" aria-hidden="true">
+            <g class="wires"><path d="M0 80 C95 80 100 25 200 25"/><path d="M0 80 H200"/><path d="M0 80 C95 80 100 135 200 135"/></g>
+            <g class="pulses"><path data-wire="next" pathLength="100" d="M0 80 C95 80 100 25 200 25"/><path data-wire="astro" pathLength="100" d="M0 80 H200"/><path data-wire="svelte" pathLength="100" d="M0 80 C95 80 100 135 200 135"/></g>
+          </svg>
+          <div class="framework-picker" role="group" aria-label="Select your frontend">
+            <button type="button" data-framework="next" aria-pressed="true">Next.js</button>
+            <button type="button" data-framework="astro" aria-pressed="false">Astro</button>
+            <button type="button" data-framework="svelte" aria-pressed="false">SvelteKit</button>
+          </div>
         </div>
+        <a class="framework-guide" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.11/docs/integration.md#nextjs-app-router">Read the Next.js guide</a>
       </div>
-      <a class="framework-guide" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.11/docs/integration.md#nextjs-app-router">Read the Next.js guide</a>
-    </div>
-      <pre class="sdk-sample"><code>const blog = createPocketPressClient({ baseUrl });
+        <pre class="sdk-sample"><code>const blog = createPocketPressClient({ baseUrl });
 const { data: posts } = await blog.posts.list();</code></pre>
-    </div>
-    <div id="panel-vibe" class="audience-panel example-card" role="tabpanel" aria-labelledby="tab-vibe" tabindex="0" hidden>
-      <h3>Give your AI editor a starting point.</h3>
-      <p>Connect your existing site to PocketPress with your AI editor.</p>
-      <template id="build-prompt"><!-- blog integration prompt --></template>
-      <button type="button" class="example-action" id="copy-prompt">Copy prompt</button>
-      <span class="prompt-status" role="status" id="prompt-feedback"></span>
-      <a id="prompt-file" href="/docs/blog-prompt.md" hidden>Open prompt</a>
-    </div>
-    <div id="panel-custom" class="audience-panel example-card" role="tabpanel" aria-labelledby="tab-custom" tabindex="0" hidden>
-      <h3>Bring your own layout.</h3>
-      <p>Enable the public content API in PocketPress. Fetch your posts and render them with your own components.</p>
-      <pre><code>const res = await fetch(
+      </div>
+      <div id="panel-vibe" class="audience-panel example-card" role="tabpanel" aria-labelledby="tab-vibe" tabindex="0" inert>
+        <h3>Give your AI editor a starting point.</h3>
+        <p>Connect your existing site to PocketPress with your AI editor.</p>
+        <template id="build-prompt"><!-- blog integration prompt --></template>
+        <button type="button" class="example-action" id="copy-prompt">Copy prompt</button>
+        <span class="prompt-status" role="status" id="prompt-feedback"></span>
+        <a id="prompt-file" href="/docs/blog-prompt.md" hidden>Open prompt</a>
+      </div>
+      <div id="panel-custom" class="audience-panel example-card" role="tabpanel" aria-labelledby="tab-custom" tabindex="0" inert>
+        <h3>Bring your own layout.</h3>
+        <p>Enable the public content API in PocketPress. Fetch your posts and render them with your own components.</p>
+        <pre><code>const res = await fetch(
   "https://press.example.com/api/v1/posts"
 );
 const { data: posts } = await res.json();</code></pre>
-      <a class="example-action" href="/docs/reference/">Open the API reference ↗</a>
+        <a class="example-action" href="/docs/reference/">Open the API reference ↗</a>
+      </div>
     </div>
   </section>
   <section class="catalogue frame" id="features" aria-labelledby="features-title">
