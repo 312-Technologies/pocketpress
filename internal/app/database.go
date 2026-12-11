@@ -71,8 +71,8 @@ func (c Config) OpenStore(ctx context.Context) (*store.Store, error) {
 	}
 	address := c.databaseAddress(driver)
 	if address == "" && secret != "" {
-		if c.EncryptionKey == "" {
-			return nil, fmt.Errorf("PP_ENCRYPTION_KEY is required to read the saved database connection")
+		if err := c.loadDatabaseKey(); err != nil {
+			return nil, err
 		}
 		address, err = c.databaseCipher().Decrypt(secret)
 		if err != nil {
@@ -81,6 +81,15 @@ func (c Config) OpenStore(ctx context.Context) (*store.Store, error) {
 	}
 	if driver != store.SQLite && address == "" {
 		return nil, fmt.Errorf("the selected %s connection is missing from the server environment", driver)
+	}
+	// A CLI command such as migrate up can create the first SQLite file
+	// before serve runs. Preserve the installation keys at that point too.
+	if driver == store.SQLite && c.autoBootstrap && (c.AppSecret == "" || c.EncryptionKey == "") {
+		if _, err := os.Stat(filepath.Join(c.DataDir, store.DBFileName)); errors.Is(err, os.ErrNotExist) {
+			if err := c.PrepareInstallation(ctx); err != nil {
+				return nil, err
+			}
+		}
 	}
 	return store.OpenDatabase(ctx, c.DataDir, driver, address)
 }
@@ -267,6 +276,9 @@ func (r *databaseRuntime) TestConnection(ctx context.Context, connection auth.Se
 func (r *databaseRuntime) validateSetupToken(token string) error {
 	if r.cfg.SetupToken == "" {
 		return nil
+	}
+	if !r.cfg.setupCodeExpires.IsZero() && !time.Now().Before(r.cfg.setupCodeExpires) {
+		return &auth.SetupDatabaseError{Field: "database_setup_token", Message: "This setup code expired. Restart PocketPress and use the new code from the server logs."}
 	}
 	submitted := sha256.Sum256([]byte(token))
 	configured := sha256.Sum256([]byte(r.cfg.SetupToken))

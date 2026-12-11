@@ -33,7 +33,7 @@ PocketPress is a tiny, self-hosted blog backend for product developers. It gives
 - Automatic SQLite backups with retention and manual archives for the database and local files
 - OpenAPI specification
 
-For a new deployment on any host, [generate installation tokens](https://pocketpress.312.sh/#install) in your browser and copy the values into your environment settings. Keep the same secrets on redeploy.
+To supply your own credentials on any host, [generate installation tokens](https://pocketpress.312.sh/install/) in your browser and copy the values into your environment settings. Keep the same secrets on redeploy.
 
 ## Quick start
 
@@ -63,12 +63,7 @@ uploads in a named volume. Set `PP_HOST_PORT` if port 8090 is in use.
 
 ### Docker in production
 
-Copy `.env.example` to `.env` in the project directory and keep it private.
-Set `PP_PUBLIC_URL` to your HTTPS admin URL. Run `openssl rand -hex 32` twice
-and put one result in `PP_APP_SECRET` and the other in `PP_ENCRYPTION_KEY`.
-Keep both values across redeploys and with your recovery credentials. The
-application secret signs preview tokens, and the encryption key is required
-to read stored webhook secrets.
+On a fresh persistent volume, PocketPress automatically stores two private keys in `PP_DATA_DIR/installation-keys.json`. Read the 30-minute first-owner code in the service logs and enter it at `/setup`. Restart the unclaimed service to renew it. To move hosts, stop the service and copy the data volume, including the key file. Back up the keys separately from SQLite backup ZIPs.
 
 ```bash
 docker compose up -d --build --wait
@@ -86,8 +81,7 @@ cms.example.com {
 }
 ```
 
-Set `PP_SETUP_TOKEN` to a separate random value to protect the setup wizard
-until you have created the owner account.
+Optionally supply a fixed `PP_SETUP_TOKEN` before first start.
 Complete setup and sign in at the HTTPS address. `PP_PUBLIC_URL` is the CMS
 address, while the setup wizard's **Site URL** is the public website that
 consumes your content. Set `PP_TRUSTED_PROXIES` to the specific proxy peer
@@ -170,7 +164,7 @@ use its database backup tools and keep a separate backup of the data directory.
 Configure the required `PP_S3_*` variables to enable S3-compatible media
 storage in step two. Local media uses the data directory.
 
-**Production requirement:** When `PP_ENV=production`, both `PP_APP_SECRET` and `PP_ENCRYPTION_KEY` must be set to at least 32 characters, or the server refuses to start.
+**Production requirement:** When `PP_ENV=production`, environment overrides for application and encryption keys must each be at least 32 characters. Keep the original credentials on upgrades.
 
 ## Invitation email
 

@@ -7,6 +7,7 @@ import http.cookiejar
 import io
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import socket
@@ -125,12 +126,14 @@ class Deployment:
         else:
             subprocess.run(self.compose + ["stop", "pocketpress"], env=self.env, check=True, timeout=30)
 
-    def diagnose(self):
+    def logs(self):
         if self.binary:
-            if self.log.exists():
-                print(self.log.read_text())
-        else:
-            subprocess.run(self.compose + ["logs", "--tail", "60"], env=self.env, timeout=15)
+            return self.log.read_text() if self.log.exists() else ""
+        return subprocess.run(self.compose + ["logs", "--no-color", "pocketpress"], env=self.env,
+                              capture_output=True, text=True, timeout=15).stdout
+
+    def diagnose(self):
+        print(re.sub(r"(PocketPress setup code: )[a-f0-9]+", r"\1[redacted]", self.logs()))
 
     def cleanup(self):
         if self.binary:
@@ -178,21 +181,25 @@ def verify(deployment, base, context, upstream):
 
     if not deployment.binary:
         subprocess.run(deployment.compose + ["build"], env=deployment.env, check=True, timeout=900)
-    missing = deployment.run("serve", capture_output=True, text=True)
-    assert missing.returncode != 0, "startup accepted missing production secrets"
-    for variable in ("PP_APP_SECRET", "PP_ENCRYPTION_KEY"):
-        assert variable in missing.stderr, f"startup error did not name {variable}"
-        deployment.env[variable] = secrets.token_hex(32)
-    setup_code = secrets.token_hex(32)
-    deployment.env["PP_SETUP_TOKEN"] = setup_code
+    def latest_setup_code():
+        codes = re.findall(r"PocketPress setup code: ([a-f0-9]{64})", deployment.logs())
+        assert codes, "fresh service did not issue a setup code"
+        return codes[-1]
 
     deployment.start()
     ready()
+    previous_code = latest_setup_code()
+    deployment.stop()
+    deployment.start()
+    ready()
+    setup_code = latest_setup_code()
+    assert previous_code != setup_code, "restart reused the first-run code"
     admin = "/api/admin/v1"
     credentials = {"email": "owner@example.test", "password": secrets.token_urlsafe(24)}
     initialized, _ = request(admin + "/setup/status")
     assert not initialized["initialized"] and initialized["database"]["setup_token_required"]
     request(admin + "/backups", status=401)
+    request(admin + "/setup/database/test", body={"database_driver": "sqlite", "database_setup_token": previous_code}, status=400)
     request(admin + "/setup/database/test", body={"database_driver": "sqlite"}, status=400)
     request(admin + "/setup/database/test", body={"database_driver": "sqlite", "database_setup_token": setup_code}, status=204)
     assert not request(admin + "/setup/status")[0]["initialized"]
@@ -203,6 +210,7 @@ def verify(deployment, base, context, upstream):
     }
     request(admin + "/setup", body=setup, status=400)
     request(admin + "/setup", body={**setup, "database_setup_token": setup_code}, status=201)
+    request(admin + "/setup", body={**setup, "database_setup_token": setup_code}, status=403)
     request(admin + "/setup/database/test", body={"database_driver": "sqlite"}, status=403)
     request(admin + "/auth/logout", body=b"", status=204)
     _, headers = request(admin + "/auth/login", body=credentials)
@@ -251,6 +259,7 @@ def verify(deployment, base, context, upstream):
     assert headers.get("Cache-Control") == "no-store" and len(archive) == created["size"]
     with zipfile.ZipFile(io.BytesIO(archive)) as package:
         assert {"manifest.json", "pocketpress.db"} <= set(package.namelist())
+        assert "installation-keys.json" not in package.namelist()
         assert any(package.read(name) == PNG for name in package.namelist() if name.startswith("uploads/"))
     extra, _ = request(admin + "/posts", body={"title": "After backup"}, status=201)
 
@@ -258,9 +267,20 @@ def verify(deployment, base, context, upstream):
     data_dir = deployment.env["PP_DATA_DIR"] if deployment.binary else "/app/data"
     archive_path = f"{data_dir}/backups/{created['name']}"
     deployment.run("backup", "restore", archive_path, "--force", check=True)
+    if deployment.binary:
+        moved = Path(data_dir).with_name("moved-data")
+        Path(data_dir).rename(moved)
+        deployment.env["PP_DATA_DIR"] = str(moved)
+        deployment.env["PP_PUBLIC_URL"] = "https://moved.example"
+    log_before_restart = deployment.logs()
     deployment.start()
     ready()
+    logs = deployment.logs()
+    fresh_logs = logs[len(log_before_restart):] if deployment.binary else logs
+    assert "PocketPress setup code:" not in fresh_logs, "initialized service issued a setup code"
     request(admin + "/auth/me")
+    request(admin + "/auth/logout", body=b"", status=204)
+    request(admin + "/auth/login", body=credentials)
     request("/api/v1/posts/smoke")
     image, _ = request(media["url"])
     assert image == PNG

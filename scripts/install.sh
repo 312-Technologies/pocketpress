@@ -46,7 +46,7 @@ umask 077
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 trap 'exit 1' HUP INT TERM
-base="https://github.com/0xymg/pocketpress/releases/download/$release"
+base="https://github.com/__POCKETPRESS_REPOSITORY__/releases/download/$release"
 archive="pocketpress-$release-linux-$arch.tar.gz"
 printf '%s\n' 'Downloading PocketPress…'
 curl --fail --silent --show-error --location --retry 2 "$base/$archive" -o "$scratch/$archive"
@@ -60,10 +60,7 @@ curl --fail --silent --show-error --location --retry 2 "$base/SHA256SUMS" -o "$s
 
 printf '%s\n' 'Setting up HTTPS and the PocketPress service…'
 apt-get update
-DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends caddy openssl
-app_secret=$(openssl rand -hex 32)
-encryption_key=$(openssl rand -hex 32)
-setup_code=$(openssl rand -hex 32)
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends caddy
 
 cat > "$scratch/environment" <<EOF
 PP_ENV=production
@@ -71,9 +68,6 @@ PP_HTTP_ADDR=127.0.0.1:8090
 PP_PUBLIC_URL=https://$domain
 PP_TRUSTED_PROXIES=127.0.0.1/32
 PP_DATA_DIR=/var/lib/pocketpress
-PP_APP_SECRET=$app_secret
-PP_ENCRYPTION_KEY=$encryption_key
-PP_SETUP_TOKEN=$setup_code
 EOF
 
 cat > "$scratch/pocketpress.service" <<'EOF'
@@ -117,4 +111,5 @@ install -m 0644 "$scratch/Caddyfile" /etc/caddy/Caddyfile
 systemctl enable caddy.service
 systemctl restart caddy.service
 
-printf '\nOpen https://%s/setup to finish installation.\nSetup code: %s\n' "$domain" "$setup_code"
+printf '\nOpen https://%s/setup to finish installation.\n' "$domain"
+printf '%s\n' 'Read the setup code with: sudo journalctl -u pocketpress -b -o cat --grep="^PocketPress setup code:" -n 1'

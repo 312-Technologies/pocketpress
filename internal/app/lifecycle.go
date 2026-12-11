@@ -149,15 +149,22 @@ func Serve(ctx context.Context, cfg Config, logger *slog.Logger, build func(db *
 	}
 	logger.Info("database migrations applied", slog.Int("count", len(applied)))
 
+	ln, err := net.Listen("tcp", cfg.HTTPAddr)
+	if err != nil {
+		_ = st.Close()
+		return fmt.Errorf("listen on %q: %w", cfg.HTTPAddr, err)
+	}
+
+	if err := cfg.issueSetupCode(ctx, st.DB(), os.Stderr); err != nil {
+		_ = ln.Close()
+		_ = st.Close()
+		return fmt.Errorf("prepare first-run setup: %w", err)
+	}
+
 	runtime := &databaseRuntime{ctx: ctx, cfg: cfg, logger: logger, started: true}
 	runtime.build = func(db *sql.DB) Components { return build(db, runtime) }
 	runtime.install(st)
 	defer runtime.close()
-
-	ln, err := net.Listen("tcp", cfg.HTTPAddr)
-	if err != nil {
-		return fmt.Errorf("listen on %q: %w", cfg.HTTPAddr, err)
-	}
 
 	srv := &http.Server{
 		Handler:           runtime,

@@ -25,9 +25,11 @@ type Config struct {
 	// DataDir is the directory used for SQLite storage and uploaded files.
 	DataDir string
 
-	PostgresURL string
-	MySQLDSN    string
-	SetupToken  string
+	PostgresURL      string
+	MySQLDSN         string
+	SetupToken       string
+	autoBootstrap    bool
+	setupCodeExpires time.Time
 
 	// PublicURL is the externally reachable base URL of this instance, if any.
 	// Optional; empty string means it was not configured.
@@ -165,13 +167,14 @@ const (
 // call Load, which wires it to os.Getenv.
 func LoadConfig(getenv func(string) string) Config {
 	return Config{
-		Env:         stringOrDefault(getenv(envPPEnv), defaultEnv),
-		HTTPAddr:    stringOrDefault(getenv(envPPHTTPAddr), defaultHTTPAddr),
-		DataDir:     stringOrDefault(getenv(envPPDataDir), defaultDataDir),
-		PostgresURL: getenv("PP_POSTGRES_URL"),
-		MySQLDSN:    getenv("PP_MYSQL_DSN"),
-		SetupToken:  getenv("PP_SETUP_TOKEN"),
-		PublicURL:   getenv(envPPPublicURL),
+		Env:           stringOrDefault(getenv(envPPEnv), defaultEnv),
+		HTTPAddr:      stringOrDefault(getenv(envPPHTTPAddr), defaultHTTPAddr),
+		DataDir:       stringOrDefault(getenv(envPPDataDir), defaultDataDir),
+		PostgresURL:   getenv("PP_POSTGRES_URL"),
+		MySQLDSN:      getenv("PP_MYSQL_DSN"),
+		SetupToken:    getenv("PP_SETUP_TOKEN"),
+		autoBootstrap: getenv(envPPEnv) == "" || getenv(envPPEnv) == "production",
+		PublicURL:     getenv(envPPPublicURL),
 		FormCaptcha: captcha.Config{
 			Turnstile: captcha.Keys{SiteKey: strings.TrimSpace(getenv("PP_TURNSTILE_SITE_KEY")), SecretKey: strings.TrimSpace(getenv("PP_TURNSTILE_SECRET_KEY"))},
 			HCaptcha:  captcha.Keys{SiteKey: strings.TrimSpace(getenv("PP_HCAPTCHA_SITE_KEY")), SecretKey: strings.TrimSpace(getenv("PP_HCAPTCHA_SECRET_KEY"))},

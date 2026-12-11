@@ -140,6 +140,7 @@ func TestLoadConfigDefaults(t *testing.T) {
 	cfg := LoadConfig(fakeEnv(nil))
 
 	want := Config{
+		autoBootstrap:    true,
 		Env:              "development",
 		HTTPAddr:         "0.0.0.0:8090",
 		DataDir:          "./pp_data",
@@ -189,6 +190,7 @@ func TestLoadConfigOverrides(t *testing.T) {
 	cfg := LoadConfig(env)
 
 	want := Config{
+		autoBootstrap:    true,
 		Env:              "production",
 		HTTPAddr:         "127.0.0.1:9090",
 		DataDir:          "/var/lib/pocketpress",

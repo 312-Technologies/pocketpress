@@ -192,11 +192,11 @@
 						<div class="space-y-1.5">
 							<Label for="database-setup-token">Setup code</Label>
 							<Input id="database-setup-token" type="password" autocomplete="off" bind:value={databaseSetupToken} aria-invalid={!!fieldErrors.database_setup_token} disabled={submitting} />
-							<p class="text-xs text-muted-foreground">Enter the code shown when PocketPress was installed.</p>
+							<p class="text-xs text-muted-foreground">Use the code from the PocketPress startup logs, or your configured PP_SETUP_TOKEN. Automatic codes expire after 30 minutes. Restart the unconfigured service for a new code.</p>
 							{#if fieldErrors.database_setup_token}<p class="text-xs text-destructive">{fieldErrors.database_setup_token}</p>{/if}
 						</div>
 					{/if}
-					<p class="text-xs text-muted-foreground"><a class="underline underline-offset-2" href="https://pocketpress.312.sh/#install" target="_blank" rel="noopener noreferrer">Generate tokens</a> for a new deployment. Already deployed? Use the setup code configured on your server.</p>
+					<p class="text-xs text-muted-foreground"><a class="underline underline-offset-2" href="https://pocketpress.312.sh/install/" target="_blank" rel="noopener noreferrer">Generate tokens</a> to manage credentials yourself on a new deployment.</p>
 				{:else if step === 1}
 					<p class="text-xs text-muted-foreground" role="status">{databaseOptions.find((option) => option.value === databaseDriver)?.label} connection verified.</p>
 					<div class="space-y-1.5">

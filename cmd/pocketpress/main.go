@@ -64,6 +64,9 @@ func newServeCmd() *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg := app.Load()
 			logger := app.NewLogger(cfg)
+			if err := cfg.PrepareInstallation(cmd.Context()); err != nil {
+				return fmt.Errorf("load installation keys: %w", err)
+			}
 
 			// Validate configuration and build the media storage driver
 			// before doing anything else — in particular, before opening
