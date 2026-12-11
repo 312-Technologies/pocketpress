@@ -134,7 +134,6 @@ h1 span {display:block}
 .ordinary {text-underline-offset:5px;text-decoration:underline}
 footer {padding:27px 0;border-top:1px solid var(--rule);gap:22px;color:#a2afa7;font-size:.9rem}
 footer .brand {color:white}
-.footer-brand {display:grid;justify-items:start;gap:4px;margin-right:auto}
 @keyframes rise {from {opacity:0;translate:0 20px} to {opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:no-preference) {
   h1 span,.lead,.hero-actions,.in-view {animation:rise .75s cubic-bezier(.16,.85,.23,1) backwards}
@@ -374,7 +373,7 @@ footer.frame {border-top:0}
 .install-card h3,.install-card p {margin:0}
 .install-card p {color:var(--muted)}
 .install-card .primary {gap:10px}
-.studio-mark {display:inline-flex;align-items:center;gap:7px;min-height:24px;font-size:.76rem}
+.studio-mark {display:inline-flex;align-items:center;justify-content:flex-end;margin-left:auto;min-width:44px;min-height:44px}
 .studio-mark svg {display:block;width:24px;height:auto}
 </style>
   <script>
@@ -723,11 +722,8 @@ SOFTWARE.
   <div class="preview-detail"></div>
 </dialog>
 <footer class="frame">
-  <div class="footer-brand">
-    <a class="brand" href="#top"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTA4IDExMDgiIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiPgogIDx0aXRsZT5Qb2NrZXRQcmVzczwvdGl0bGU+CiAgPHJlY3Qgd2lkdGg9IjExMDgiIGhlaWdodD0iMTEwOCIgcng9IjIzMiIgZmlsbD0iIzE2MTYxNiIvPgogIDxnIGZpbGw9IiNmZmY3ZWQiPgogICAgPHBhdGggZD0iTTI0NSAyMDAgNjg1IDExMiA2OTggMTc2IDMwNyAyNDYgMzU2IDQ5NiAzMTAgNDgyWiIvPgogICAgPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMzUzIDI1OCA4MjYgMTc5IDg1MSA0MDAgMzc2IDQ5M1ogTTQxNiAzMjAgNDIzIDM3NCA3ODcgMzA5IDc4MCAyNTdaIi8+CiAgICA8cGF0aCBkPSJNMjQ5IDQ4NiAzNTQgNTE5IDg3MSA0MjAgODY4IDc3MVE4NjggODIwIDgyNyA4MzlMNTg3IDk2NVE1NjEgOTc5IDUzMyA5NjZMMjkxIDg0MVEyNDggODIxIDI0OCA3NzJaIi8+CiAgPC9nPgo8L3N2Zz4K" alt="" width="29" height="29">PocketPress</a>
-    <a class="studio-mark" href="https://312.sh/" aria-label="Built by 312 Technologies"><span>Built by</span><svg viewBox="0 0 824 259" fill="currentColor" aria-hidden="true"><path d="M3 1H210C265 1 291 29 291 71C291 96 281 113 262 124C287 136 298 155 298 186C298 231 269 258 215 258H34C11 258 0 247 0 223V220H216C242 220 257 208 257 185C257 161 241 146 214 146H117C93 146 85 137 85 113V108H210C235 108 250 94 250 72C250 49 235 38 210 38H34C12 38 3 28 3 9Z"></path><path d="M335 1H374C420 1 438 29 438 73V258H414C403 258 397 252 397 239V75C397 55 396 38 390 38H341C334 38 332 36 331 29L329 12C328 4 330 1 335 1Z"></path><path d="M516 38C516 14 530 1 553 1H741C790 1 820 29 820 73C820 115 791 146 743 146H579C551 146 539 160 539 181V220H788C809 220 824 232 824 258H531C509 258 499 248 499 228V178C499 135 529 108 579 108H742C767 108 778 92 778 73C778 51 764 38 741 38Z"></path></svg></a>
-  </div>
-  <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/LICENSE">MIT License</a>
+  <a class="brand" href="#top"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTA4IDExMDgiIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiPgogIDx0aXRsZT5Qb2NrZXRQcmVzczwvdGl0bGU+CiAgPHJlY3Qgd2lkdGg9IjExMDgiIGhlaWdodD0iMTEwOCIgcng9IjIzMiIgZmlsbD0iIzE2MTYxNiIvPgogIDxnIGZpbGw9IiNmZmY3ZWQiPgogICAgPHBhdGggZD0iTTI0NSAyMDAgNjg1IDExMiA2OTggMTc2IDMwNyAyNDYgMzU2IDQ5NiAzMTAgNDgyWiIvPgogICAgPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMzUzIDI1OCA4MjYgMTc5IDg1MSA0MDAgMzc2IDQ5M1ogTTQxNiAzMjAgNDIzIDM3NCA3ODcgMzA5IDc4MCAyNTdaIi8+CiAgICA8cGF0aCBkPSJNMjQ5IDQ4NiAzNTQgNTE5IDg3MSA0MjAgODY4IDc3MVE4NjggODIwIDgyNyA4MzlMNTg3IDk2NVE1NjEgOTc5IDUzMyA5NjZMMjkxIDg0MVEyNDggODIxIDI0OCA3NzJaIi8+CiAgPC9nPgo8L3N2Zz4K" alt="" width="29" height="29">PocketPress</a>
+  <a class="studio-mark" href="https://312.sh/" aria-label="312 Technologies"><svg viewBox="0 0 824 259" fill="currentColor" aria-hidden="true"><path d="M3 1H210C265 1 291 29 291 71C291 96 281 113 262 124C287 136 298 155 298 186C298 231 269 258 215 258H34C11 258 0 247 0 223V220H216C242 220 257 208 257 185C257 161 241 146 214 146H117C93 146 85 137 85 113V108H210C235 108 250 94 250 72C250 49 235 38 210 38H34C12 38 3 28 3 9Z"></path><path d="M335 1H374C420 1 438 29 438 73V258H414C403 258 397 252 397 239V75C397 55 396 38 390 38H341C334 38 332 36 331 29L329 12C328 4 330 1 335 1Z"></path><path d="M516 38C516 14 530 1 553 1H741C790 1 820 29 820 73C820 115 791 146 743 146H579C551 146 539 160 539 181V220H788C809 220 824 232 824 258H531C509 258 499 248 499 228V178C499 135 529 108 579 108H742C767 108 778 92 778 73C778 51 764 38 741 38Z"></path></svg></a>
 </footer>
 <script>
 const views = {
