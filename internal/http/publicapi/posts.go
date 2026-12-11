@@ -65,6 +65,7 @@ func (h *Handler) listPosts(w http.ResponseWriter, r *http.Request, kind string)
 		return
 	}
 	query := content.PublicPostListQuery{
+		Summary:    q.Get("view") == "summary",
 		Kind:       kind,
 		Page:       parsePage(q),
 		PerPage:    parsePerPage(q),
@@ -112,7 +113,7 @@ func (h *Handler) getPost(w http.ResponseWriter, r *http.Request, kind string) {
 	w.Header().Set("Cache-Control", resolveCacheControl(r.Context(), postDetailCacheControl))
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 
-	if inm := r.Header.Get("If-None-Match"); inm != "" && inm == etag {
+	if matchesETag(r, etag) {
 		w.WriteHeader(http.StatusNotModified)
 		return
 	}
@@ -122,26 +123,30 @@ func (h *Handler) getPost(w http.ResponseWriter, r *http.Request, kind string) {
 
 // writePostList maps posts to the public list envelope and writes it.
 func (h *Handler) writePostList(w http.ResponseWriter, r *http.Request, posts []content.Post, page, perPage, totalItems int) {
+	meta := newMeta(page, perPage, totalItems)
+	cacheControl := listCacheControl
+	if strings.TrimSpace(searchQuery(r.URL.Query())) != "" {
+		cacheControl = "no-store"
+	}
+	if r.URL.Query().Get("view") == "summary" {
+		items := make([]postSummaryDTO, 0, len(posts))
+		for _, p := range posts {
+			items = append(items, postSummaryDTO{ID: p.Row.ID, Slug: p.Row.Slug, Title: p.Row.Title, Excerpt: p.Row.Excerpt, PublishedAt: p.Row.PublishedAt, CoverImage: toCoverImageDTO(p.CoverImage)})
+		}
+		h.writeListData(w, r, http.StatusOK, cacheControl, items, meta)
+		return
+	}
 	dtos := make([]postDTO, 0, len(posts))
 	for _, p := range posts {
 		dtos = append(dtos, toPostDTO(p))
 	}
-	totalPages := 0
-	if perPage > 0 {
-		totalPages = (totalItems + perPage - 1) / perPage
-	}
-	meta := metaDTO{Page: page, PerPage: perPage, TotalItems: totalItems, TotalPages: totalPages}
 	hasEmbeds, err := h.expandFormEmbeds(r.Context(), dtos)
 	if err != nil {
 		h.serverError(w, err)
 		return
 	}
-	cacheControl := listCacheControl
-	if hasEmbeds {
+	if hasEmbeds && cacheControl == listCacheControl {
 		cacheControl = postDetailCacheControl
-	}
-	if strings.TrimSpace(r.URL.Query().Get("search")) != "" {
-		cacheControl = "no-store"
 	}
 	h.writeListData(w, r, http.StatusOK, cacheControl, dtos, meta)
 }

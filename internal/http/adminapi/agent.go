@@ -11,7 +11,7 @@ import (
 	"github.com/pocketpress/pocketpress/internal/store"
 )
 
-func (h *Handler) registerAgent(mux *http.ServeMux) {
+func (h *Handler) registerAgent(mux middleware.RouteRegistrar) {
 	mux.Handle("GET /api/agent/v1/capabilities", h.requireAgent("", h.agentCapabilities))
 	mux.Handle("GET /api/agent/v1/content", h.requireAgent(agent.ReadContent, h.listPosts))
 	mux.Handle("GET /api/agent/v1/content/{id}", h.requireAgent(agent.ReadContent, h.getPost))

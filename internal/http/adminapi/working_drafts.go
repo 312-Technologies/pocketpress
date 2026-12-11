@@ -9,7 +9,7 @@ import (
 	"github.com/pocketpress/pocketpress/internal/http/middleware"
 )
 
-func (h *Handler) registerWorkingDrafts(mux *http.ServeMux, user func(http.HandlerFunc) http.Handler) {
+func (h *Handler) registerWorkingDrafts(mux middleware.RouteRegistrar, user func(http.HandlerFunc) http.Handler) {
 	const adminPath = "/api/admin/v1/posts/{id}/working-draft"
 	const agentPath = "/api/agent/v1/content/{id}/working-draft"
 	mux.Handle("GET "+adminPath, user(h.getWorkingDraft))

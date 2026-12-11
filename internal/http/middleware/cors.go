@@ -62,6 +62,8 @@ func CORS(allowedOrigins AllowedOriginsFunc) func(http.Handler) http.Handler {
 					w.Header().Set("Access-Control-Expose-Headers", "Retry-After")
 				} else {
 					w.Header().Set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
+					w.Header().Set("Access-Control-Allow-Headers", "If-None-Match")
+					w.Header().Set("Access-Control-Expose-Headers", "ETag")
 				}
 			} else if submission && r.Method == http.MethodPost && crossOrigin.Check(r) != nil {
 				WriteError(w, http.StatusForbidden, "origin_not_allowed", "This origin is not allowed to submit forms.")

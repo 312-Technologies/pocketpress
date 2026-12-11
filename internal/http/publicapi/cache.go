@@ -20,16 +20,46 @@ func writeDiscoveryXML(w http.ResponseWriter, r *http.Request, contentType strin
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Cache-Control", resolveCacheControl(r.Context(), listCacheControl))
 	w.Header().Set("ETag", etag)
-	for _, candidate := range strings.Split(r.Header.Get("If-None-Match"), ",") {
-		candidate = strings.TrimSpace(candidate)
-		if candidate == "*" || strings.TrimPrefix(candidate, "W/") == etag {
-			w.WriteHeader(http.StatusNotModified)
-			return
-		}
+	if matchesETag(r, etag) {
+		w.WriteHeader(http.StatusNotModified)
+		return
 	}
 	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 	w.WriteHeader(http.StatusOK)
 	if r.Method != http.MethodHead {
 		_, _ = w.Write(body)
 	}
+}
+
+// matchesETag performs weak comparison for GET and HEAD. Our validators
+// are quoted hex digests. Consume whole quoted tags (which may contain commas).
+func matchesETag(r *http.Request, etag string) bool {
+	raw := strings.TrimSpace(strings.Join(r.Header.Values("If-None-Match"), ","))
+	if raw == "*" {
+		return true
+	}
+	for raw != "" {
+		raw = strings.TrimSpace(raw)
+		if strings.HasPrefix(raw, ",") {
+			raw = raw[1:]
+			continue
+		}
+		raw = strings.TrimPrefix(raw, "W/")
+		if !strings.HasPrefix(raw, `"`) {
+			return false
+		}
+		end := strings.IndexByte(raw[1:], '"')
+		if end < 0 {
+			return false
+		}
+		tag := raw[:end+2]
+		raw = strings.TrimSpace(raw[end+2:])
+		if raw != "" && raw[0] != ',' {
+			return false
+		}
+		if tag == etag {
+			return true
+		}
+	}
+	return false
 }

@@ -10,7 +10,7 @@ import (
 	"github.com/pocketpress/pocketpress/internal/store"
 )
 
-func (h *Handler) registerForms(mux *http.ServeMux, user func(http.HandlerFunc) http.Handler) {
+func (h *Handler) registerForms(mux middleware.RouteRegistrar, user func(http.HandlerFunc) http.Handler) {
 	const path = "/api/admin/v1/forms"
 	crossOrigin := http.NewCrossOriginProtection()
 	crossOrigin.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

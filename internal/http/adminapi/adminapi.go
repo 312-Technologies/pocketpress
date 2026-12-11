@@ -95,7 +95,7 @@ func (h *Handler) SetBackupDirectory(dataDir, version string) {
 // (setup/status, setup, login, logout) are registered directly; the
 // current-user route is wrapped in RequireUser; the user-management routes
 // are wrapped in RequireUser + RequireOwner.
-func (h *Handler) Register(mux *http.ServeMux) {
+func (h *Handler) Register(mux middleware.RouteRegistrar) {
 	mux.HandleFunc("GET /api/admin/v1/setup/status", h.setupStatus)
 	mux.HandleFunc("POST /api/admin/v1/setup/database/test", h.testSetupConnection)
 	mux.HandleFunc("POST /api/admin/v1/setup", h.setup)

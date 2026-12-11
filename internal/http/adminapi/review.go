@@ -9,7 +9,7 @@ import (
 	"github.com/pocketpress/pocketpress/internal/http/middleware"
 )
 
-func (h *Handler) registerReview(mux *http.ServeMux, user func(http.HandlerFunc) http.Handler) {
+func (h *Handler) registerReview(mux middleware.RouteRegistrar, user func(http.HandlerFunc) http.Handler) {
 	mux.Handle("GET /api/admin/v1/reviews", user(h.listReviews))
 	mux.Handle("GET /api/admin/v1/posts/{id}/review", user(h.getReview))
 	mux.Handle("POST /api/admin/v1/posts/{id}/review/submit", user(h.submitReview))

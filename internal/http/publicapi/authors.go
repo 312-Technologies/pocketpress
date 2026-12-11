@@ -10,7 +10,17 @@ import (
 
 // listAuthors handles GET /api/v1/authors.
 func (h *Handler) listAuthors(w http.ResponseWriter, r *http.Request) {
-	authors, err := h.content.ListAuthors(r.Context())
+	var authors []content.Author
+	var err error
+	var total int
+	q := r.URL.Query()
+	paginated := q.Has("page") || q.Has("per_page")
+	page, size := parsePage(q), parsePerPage(q)
+	if paginated {
+		authors, total, err = h.content.ListAuthorPage(r.Context(), page, size)
+	} else {
+		authors, err = h.content.ListAuthors(r.Context())
+	}
 	if err != nil {
 		h.serverError(w, err)
 		return
@@ -18,6 +28,10 @@ func (h *Handler) listAuthors(w http.ResponseWriter, r *http.Request) {
 	dtos := make([]authorDTO, 0, len(authors))
 	for _, a := range authors {
 		dtos = append(dtos, toAuthorDTO(a))
+	}
+	if paginated {
+		h.writeListData(w, r, http.StatusOK, listCacheControl, dtos, newMeta(page, size, total))
+		return
 	}
 	h.writeData(w, r, http.StatusOK, listCacheControl, dtos)
 }
@@ -69,6 +83,7 @@ func (h *Handler) authorPosts(w http.ResponseWriter, r *http.Request) {
 	}
 
 	query := content.PublicPostListQuery{
+		Summary:    q.Get("view") == "summary",
 		Page:       parsePage(q),
 		PerPage:    parsePerPage(q),
 		CategoryID: catID,
@@ -76,7 +91,7 @@ func (h *Handler) authorPosts(w http.ResponseWriter, r *http.Request) {
 		Featured:   parseFeatured(q.Get("featured")),
 		AuthorID:   author.ID,
 		Locale:     localeFilter,
-		Search:     q.Get("q"),
+		Search:     searchQuery(q),
 	}
 	query.Sort, query.SortDesc = parseSort(q.Get("sort"))
 

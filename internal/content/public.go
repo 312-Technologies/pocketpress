@@ -26,6 +26,7 @@ func (s *Service) ListPublications(ctx context.Context, limit int, includePosts,
 // Featured nil means "any"; AuthorID is a user id ("" = any).
 // Search is the public `q` full-text query ("" = no FTS filter).
 type PublicPostListQuery struct {
+	Summary    bool
 	Kind       string
 	Page       int
 	PerPage    int
@@ -71,8 +72,19 @@ func (s *Service) ListPublicPosts(ctx context.Context, q PublicPostListQuery) (P
 		return PostListResult{}, err
 	}
 
+	if q.Page > 0 && q.PerPage > 0 && (total == 0 || q.Page-1 > (total-1)/q.PerPage) {
+		pages := 0
+		if total > 0 {
+			pages = 1 + (total-1)/q.PerPage
+		}
+		return PostListResult{Posts: []Post{}, Page: q.Page, PerPage: q.PerPage, TotalItems: total, TotalPages: pages}, nil
+	}
 	offset := (q.Page - 1) * q.PerPage
-	rows, err := store.ListPosts(ctx, s.db, filter, q.Sort, q.SortDesc, q.PerPage, offset)
+	list := store.ListPosts
+	if q.Summary {
+		list = store.ListPostSummaries
+	}
+	rows, err := list(ctx, s.db, filter, q.Sort, q.SortDesc, q.PerPage, offset)
 	if err != nil {
 		return PostListResult{}, err
 	}
@@ -80,6 +92,15 @@ func (s *Service) ListPublicPosts(ctx context.Context, q PublicPostListQuery) (P
 	authorCache := map[string]store.User{}
 	posts := make([]Post, 0, len(rows))
 	for _, row := range rows {
+		if q.Summary {
+			p := Post{Row: row}
+			p.CoverImage, err = s.lookupMedia(ctx, row.CoverImage)
+			if err != nil {
+				return PostListResult{}, err
+			}
+			posts = append(posts, p)
+			continue
+		}
 		p, err := hydratePost(ctx, s.db, row, authorCache)
 		if err != nil {
 			return PostListResult{}, err
@@ -130,4 +151,16 @@ func (s *Service) GetCategoryBySlug(ctx context.Context, slug string) (store.Cat
 
 func (s *Service) GetTagBySlug(ctx context.Context, slug string) (store.Tag, error) {
 	return store.GetTagBySlug(ctx, s.db, slug)
+}
+
+func (s *Service) ListAuthorPage(ctx context.Context, page, size int) ([]Author, int, error) {
+	users, total, err := store.ListActiveUserPage(ctx, s.db, page, size)
+	if err != nil {
+		return nil, 0, err
+	}
+	authors := make([]Author, 0, len(users))
+	for _, u := range users {
+		authors = append(authors, s.toAuthor(ctx, u))
+	}
+	return authors, total, nil
 }

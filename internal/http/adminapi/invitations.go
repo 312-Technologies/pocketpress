@@ -24,7 +24,7 @@ func (h *Handler) SetInvitationDelivery(publicURL string, mailer invitemail.Mail
 	h.invitationMailer = mailer
 }
 
-func (h *Handler) registerInvitations(mux *http.ServeMux, owner func(http.HandlerFunc) http.Handler) {
+func (h *Handler) registerInvitations(mux middleware.RouteRegistrar, owner func(http.HandlerFunc) http.Handler) {
 	const invitations = "/api/admin/v1/invitations"
 	protect := http.NewCrossOriginProtection()
 	protect.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
