@@ -1,8 +1,11 @@
-"""Build the landing and installation pages as self-contained HTML files."""
+"""Build the PocketPress website pages as self-contained HTML files."""
 from base64 import b64encode
 from html import escape
 from pathlib import Path
+import json
 import re
+
+from reference import render
 
 root = Path(__file__).resolve().parent
 
@@ -16,10 +19,14 @@ def asset_uri(match):
 
 def build_page(source, stylesheet, script, destination):
     page = (root / source).read_text()
+    if source == "reference.html":
+        catalog = json.loads((root / "docs/reference/examples.json").read_text())
+        page = render(page, catalog)
     css = (root / stylesheet).read_text()
     page = page.replace(f'<link rel="stylesheet" href="{stylesheet}">', f"<style>\n{css}</style>")
-    page = page.replace(f'  <script defer src="{script}"></script>\n', '')
-    page = page.replace('</body>', '<script>\n' + (root / script).read_text() + '\n</script>\n</body>')
+    if script:
+        page = page.replace(f'  <script defer src="{script}"></script>\n', '')
+        page = page.replace('</body>', '<script>\n' + (root / script).read_text() + '\n</script>\n</body>')
     if '<!-- embedded Dokploy Compose -->' in page:
         compose = (root.parent / 'docs/examples/dokploy.compose.yaml').read_text()
         page = page.replace('<!-- embedded Dokploy Compose -->', f'<template id="install-compose">{escape(compose)}</template>')
@@ -34,3 +41,5 @@ def build_page(source, stylesheet, script, destination):
 if __name__ == "__main__":
     build_page("page.html", "style.css", "tour.js", "index.html")
     build_page("install.html", "install.css", "setup.js", "install/index.html")
+    build_page("docs.html", "docs.css", None, "docs/index.html")
+    build_page("reference.html", "docs.css", "reference.js", "docs/reference/index.html")
