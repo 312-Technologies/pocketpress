@@ -23,12 +23,18 @@
 		return site.multilingual_enabled && (site.available_locales ?? [site.locale]).includes(code);
 	}
 
+	function editableProfile(site: Settings) {
+		const profile = { ...site.locale_profiles?.[code] };
+		if (profile.label?.trim().toLowerCase() === code.toLowerCase()) delete profile.label;
+		return profile;
+	}
+
 	async function load() {
 		error = '';
 		try {
 			const result = await getSettings();
 			settings = result.settings;
-			draft = { ...result.settings.locale_profiles?.[code] };
+			draft = editableProfile(result.settings);
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Unable to load language settings.';
 		}
@@ -50,7 +56,7 @@
 			}
 			const result = await updateSettings({ locale_profiles: { ...latest.locale_profiles, [code]: { ...draft } } });
 			settings = result.settings;
-			draft = { ...result.settings.locale_profiles?.[code] };
+			draft = editableProfile(result.settings);
 			saved = true;
 		} catch (err) {
 			error = err instanceof ApiError ? err.details?.locale_profiles || err.message : 'Unable to save language settings.';

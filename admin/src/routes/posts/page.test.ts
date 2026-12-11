@@ -208,12 +208,13 @@ describe('Posts list', () => {
 
 	it('combines the language and status filters and clears the language independently', async () => {
 		const fetchMock = routedFetch({settings: () => jsonResponse(200,true,{ settings:{
-			multilingual_enabled:true, available_locales:['en','tr'], locale:'tr'
-		}})});
+			multilingual_enabled:true, available_locales:['en','tr'], locale:'tr', locale_profiles:{tr:{label:'TR'}}
+		}}), posts: () => jsonResponse(200, true, { ...defaultPostsResponse(), posts: [{ ...POST_A, locale: 'tr' }] }) });
 		vi.stubGlobal('fetch',fetchMock);
 		render(Page);
 		const language = await screen.findByRole('combobox',{name:'Language'});
-		expect(language).toHaveValue('tr');
+		expect(language).toHaveDisplayValue('Türkçe');
+		expect(await screen.findByText('Türkçe', { selector: 'td span' })).toBeVisible();
 		const initial = fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/admin/v1/posts?'));
 		expect(initial.length).toBeGreaterThan(0);
 		expect(initial.every(([url]) => new URL(String(url),'http://localhost').searchParams.get('locale') === 'tr')).toBe(true);

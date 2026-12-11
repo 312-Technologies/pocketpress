@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { matchingLanguages } from '$lib/publishing-languages';
+	import { matchingLanguages, publishingLanguages } from '$lib/publishing-languages';
 	import { languageName } from '$lib/language-name';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -39,6 +39,7 @@
 	let pickerOpen = $state(false);
 	const profiles = $derived(baseline?.locale_profiles ?? {});
 	const languageCodes = $derived([...new Set([locale, ...availableLocales].map(tag => tag.trim().toLowerCase()).filter(Boolean))]);
+	const defaultLanguageCodes = $derived(multilingual ? languageCodes : [...new Set([...languageCodes, ...publishingLanguages.map(item => item.code)])]);
 	const languageOptions = $derived(pickerOpen ? matchingLanguages(languageSearch).filter(item => !languageCodes.includes(item.code)) : []);
 	let requireReview = $state(false);
 	let timezone = $state('');
@@ -275,16 +276,12 @@
 					<SettingsSection title="Regional settings">
 						<SettingsRow label="Default language" control="settings-locale" hintId="default-language-help"
 							hint="Used for new entries and the initial language filter in Posts and Pages.">
-							{#if multilingual}
-								<select id="settings-locale" bind:value={locale} aria-invalid={!!fieldErrors.locale}
-									class="h-[var(--control-height-sm)] max-w-full rounded-md border border-control-border bg-control px-2 text-sm text-foreground">
-									{#each languageCodes as code (code)}
-										<option value={code}>{languageName(code, profiles[code]?.label)}</option>
-									{/each}
-								</select>
-							{:else}
-								<Input id="settings-locale" placeholder="en" bind:value={locale} aria-invalid={!!fieldErrors.locale} />
-							{/if}
+							<select id="settings-locale" bind:value={locale} aria-invalid={!!fieldErrors.locale}
+								class="h-[var(--control-height-sm)] max-w-full rounded-md border border-control-border bg-control px-2 text-sm text-foreground">
+								{#each defaultLanguageCodes as code (code)}
+									<option value={code}>{languageName(code, profiles[code]?.label)}</option>
+								{/each}
+							</select>
 							{#if fieldErrors.locale}<p class="text-xs text-destructive">{fieldErrors.locale}</p>{/if}
 						</SettingsRow>
 						<SettingsRow label="Multilingual publishing" control="multilingual-enabled" hintId="multilingual-help"

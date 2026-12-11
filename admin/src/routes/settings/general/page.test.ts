@@ -116,7 +116,8 @@ describe('General settings page', () => {
 		expect((screen.getByLabelText('Site URL') as HTMLInputElement).value).toBe(
 			'https://example.com'
 		);
-		expect((screen.getByLabelText('Default language') as HTMLInputElement).value).toBe('en');
+		expect(screen.getByRole('combobox', { name: 'Default language' })).toHaveDisplayValue('English');
+		expect(screen.getByRole('option', { name: 'Türkçe' })).toHaveValue('tr');
 		expect(screen.getByRole('button', { name: 'Timezone' })).toHaveTextContent('UTC');
 		expect(screen.queryByRole('checkbox', { name: 'Public API enabled' })).not.toBeInTheDocument();
 	});

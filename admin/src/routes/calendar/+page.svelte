@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { languageName } from '$lib/language-name';
 	/**
 	 * Content scheduling calendar (v0.3): month grid of scheduled and
 	 * published posts. Click a chip to open the editor; scheduled posts can
@@ -276,7 +277,7 @@
 					{formatTime(selected.at)}
 					· {selected.author.name}
 					{#if selected.locale}
-						· {selected.locale}
+						· {languageName(selected.locale)}
 					{/if}
 				</p>
 			</div>

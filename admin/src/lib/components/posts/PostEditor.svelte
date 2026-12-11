@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { languageName } from '$lib/language-name';
 	/**
 	 * Shared editor for /posts/new and /posts/[id] (plan section 9 — editor
 	 * screen). Both routes are thin wrappers around this component: /posts/new
@@ -139,11 +140,6 @@
 		} catch { return ''; }
 	});
 	const direction = $derived(languages?.locale_profiles?.[currentLanguage]?.direction || languages?.locale_profiles?.[languages.locale]?.direction || 'auto');
-	function languageName(code: string) {
-		const label = languages?.locale_profiles?.[code]?.label;
-		if (label) return label;
-		try {return new Intl.DisplayNames([code], {type:'language'}).of(code) || code;} catch {return code;}
-	}
 	onMount(async () => {try { languages = (await getSettings()).settings; } catch { /* Server defaults still apply when saving. */ }});
 	async function switchLanguage(code: string) {
 		if (code === currentLanguage || creatingTranslation || saving || statusBusy) return;
@@ -943,12 +939,12 @@
 								disabled={creatingTranslation || saving || statusBusy}
 								onchange={e => { const code = e.currentTarget.value; e.currentTarget.value = currentLanguage; void switchLanguage(code); }}>
 								{#each [...new Set([currentLanguage, ...languageOptions, ...siblings.map(s => s.locale)])] as code}
-									<option value={code}>{languageName(code)}</option>
+									<option value={code}>{languageName(code, languages?.locale_profiles?.[code]?.label)}</option>
 								{/each}
 							</select>
 							{#if activePostId && formState.dirty}<span class="text-xs text-muted-foreground">Switching saves your changes.</span>{/if}
 						</div>
-						{#if source}<p class="text-xs text-muted-foreground">Empty fields use {languageName(source.locale || languages.locale)}. Type a translation to override them.</p>{/if}
+						{#if source}<p class="text-xs text-muted-foreground">Empty fields use {languageName(source.locale || languages.locale, languages.locale_profiles?.[source.locale || languages.locale]?.label)}. Type a translation to override them.</p>{/if}
 						{#if translationError || fieldErrors.locale}<p role="alert" class="text-sm text-destructive">{translationError || fieldErrors.locale}</p>{/if}
 					</section>
 				{/if}

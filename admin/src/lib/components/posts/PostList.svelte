@@ -673,7 +673,7 @@
 									>{post.title}</a
 								>
 								{#if languageSettings?.multilingual_enabled && post.locale}
-									<span title={languageName(post.locale, languageSettings.locale_profiles?.[post.locale]?.label)} class="ml-1.5 whitespace-nowrap rounded border border-control-border px-1.5 py-0.5 align-middle text-[10px] uppercase tracking-wide text-muted-foreground">{post.locale}</span>
+									<span class="ml-1.5 inline-block rounded border border-control-border px-1.5 py-0.5 align-middle text-[11px] font-normal text-muted-foreground">{languageName(post.locale, languageSettings.locale_profiles?.[post.locale]?.label)}</span>
 								{/if}
 								{#if post.excerpt}
 									<p class="mt-0.5 truncate text-xs leading-4 text-stone-500">{post.excerpt}</p>
