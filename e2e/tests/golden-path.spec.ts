@@ -437,6 +437,24 @@ test('Markdown import: preview is read-only, confirmation creates an editable dr
   expect(post.categories.some((category: { slug: string }) => category.slug === 'news')).toBe(true);
   expect(post.tags.some((tag: { slug: string }) => tag.slug === 'imported')).toBe(true);
   expect((await request.get('/api/v1/posts/imported-release-reviewed')).status()).toBe(404);
+
+  await test.step('drag a paragraph before the heading and persist the block order', async () => {
+    const content = page.getByRole('textbox', { name: 'Content', exact: true });
+    const blocks = content.locator(':scope > *');
+    await content.getByText('bold', { exact: true }).click();
+    const handle = page.getByRole('button', { name: 'Block actions', exact: true });
+    await handle.dragTo(content.getByRole('heading', { name: 'Imported heading' }), {
+      targetPosition: { x: 8, y: 1 },
+    });
+    await expect(blocks.first()).toHaveText('A bold paragraph.');
+    await expect(page.getByRole('menu', { name: 'Block actions' })).toBeHidden();
+    await page.getByRole('button', { name: 'Save draft', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+    await page.reload();
+    await expect(blocks.first()).toHaveText('A bold paragraph.');
+    await expect(blocks.nth(1)).toHaveText('Imported heading');
+    await expect(blocks.first().locator('strong, b').first()).toHaveText('bold');
+  });
 });
 
 test('WordPress export: choose and import a post as an editable draft', async ({ page, request }) => {

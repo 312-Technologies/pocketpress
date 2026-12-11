@@ -864,12 +864,68 @@
 	}
 
 	// --- Block drag/move handle -------------------------------------------------
-	// A faithful pointer-drag reorder in vanilla Lexical is fragile (drop-target
-	// hit-testing across decorator/list nodes), so the six-dot handle opens a
-	// Move up / Move down / Delete menu instead — solid and keyboard-reachable.
 	let blockHandle = $state<{ open: boolean; top: number }>({ open: false, top: 0 });
+	let drag: { pointerId: number; key: string; x: number; y: number; moved: boolean } | null = null;
+	let dropLine = $state<number | null>(null);
+	let ignoreHandleClick = false;
 
-	function toggleHandleMenu() {
+	function startBlockDrag(event: PointerEvent) {
+		if (!event.isPrimary || event.button !== 0 || !activeBlockKey) return;
+		ignoreHandleClick = false;
+		event.preventDefault();
+		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+		drag = { pointerId: event.pointerId, key: activeBlockKey, x: event.clientX, y: event.clientY, moved: false };
+	}
+
+	function blockDropTarget(event: PointerEvent) {
+		const bounds = rootEl.getBoundingClientRect();
+		const { clientX: x, clientY: y } = event;
+		if (x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom) return null;
+		// Treat each direct child as one block, including lists and decorators.
+		const blocks = Array.from(rootEl.children);
+		for (const element of blocks) {
+			const rect = element.getBoundingClientRect();
+			if (y < rect.top + rect.height / 2) return { element, before: true, edge: rect.top };
+		}
+		const last = blocks.at(-1);
+		return last ? { element: last, before: false, edge: last.getBoundingClientRect().bottom } : null;
+	}
+
+	function trackBlockDrag(event: PointerEvent) {
+		if (!drag || drag.pointerId !== event.pointerId) return;
+		if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 4) return;
+		drag.moved = true;
+		ignoreHandleClick = true;
+		blockHandle.open = false;
+		const target = blockDropTarget(event);
+		dropLine = target ? target.edge - rootEl.getBoundingClientRect().top : null;
+	}
+
+	function resetBlockDrag() {
+		drag = null;
+		dropLine = null;
+	}
+
+	function finishBlockDrag(event: PointerEvent) {
+		if (!drag || drag.pointerId !== event.pointerId) return;
+		const key = drag.key;
+		const target = drag.moved ? blockDropTarget(event) : null;
+		resetBlockDrag();
+		if (!target) return;
+		editor.update(() => {
+			const source = getNodeByKey(key);
+			const destination = getNearestNodeFromDOMNode(target.element);
+			const root = getRoot();
+			if (!source || !destination || source.is(destination) ||
+				!source.getParent()?.is(root) || !destination.getParent()?.is(root)) return;
+			if (target.before) destination.insertBefore(source);
+			else destination.insertAfter(source);
+		}, { tag: HISTORY_PUSH_TAG });
+		scheduleUiSync();
+	}
+
+	function toggleHandleMenu(event: MouseEvent) {
+		if (ignoreHandleClick && event.detail > 0) return;
 		blockHandle = { open: !blockHandle.open, top: addBtn.top };
 	}
 
@@ -1114,14 +1170,20 @@
 <div bind:this={containerEl} class={cn('pp-rt relative rounded-b-lg bg-card', invalid && 'ring-1 ring-inset ring-destructive')}>
 	<div class="relative">
 		{#if addBtn.visible || blockMenu.open || blockHandle.open}
-			<!-- Six-dot block handle: move up / down / delete -->
+			<!-- Drag to reorder, or open the keyboard-accessible actions menu. -->
 			<button
 				type="button"
 				aria-label="Block actions"
+				title="Drag to move block, or click for actions"
 				aria-expanded={blockHandle.open}
-				class="absolute left-0 z-[3] flex h-6 w-5 items-center justify-center rounded-[3px] text-stone-300 transition-colors hover:bg-stone-100 hover:text-stone-600"
+				class="absolute left-0 z-[3] flex h-6 w-5 touch-none cursor-grab active:cursor-grabbing items-center justify-center rounded-[3px] text-stone-300 transition-colors hover:bg-stone-100 hover:text-stone-600"
 				style={`top:${addBtn.top + 2}px`}
 				onmousedown={(e) => e.preventDefault()}
+				onpointerdown={startBlockDrag}
+				onpointermove={trackBlockDrag}
+				onpointerup={finishBlockDrag}
+				onpointercancel={resetBlockDrag}
+				onlostpointercapture={resetBlockDrag}
 				onclick={toggleHandleMenu}
 			>
 				<svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="4" r="1.2" /><circle cx="7" cy="4" r="1.2" /><circle cx="3" cy="8" r="1.2" /><circle cx="7" cy="8" r="1.2" /><circle cx="3" cy="12" r="1.2" /><circle cx="7" cy="12" r="1.2" /></svg>
@@ -1167,6 +1229,9 @@
 			aria-invalid={invalid}
 			spellcheck="true"
 		></div>
+		{#if dropLine !== null}
+			<div aria-hidden="true" class="pointer-events-none absolute right-5 left-12 z-[4] h-0.5 rounded bg-primary" style:top={`${dropLine}px`}></div>
+		{/if}
 		{#if contentEmpty}
 			<!-- Overlay uses the SAME padding + typography as the editor, so the
 			     placeholder's first line lands exactly on the first caret line. -->
