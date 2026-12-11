@@ -11,7 +11,7 @@
 #   docker run -e PP_ENV=development -p 127.0.0.1:8090:8090 -v pocketpress_data:/app/data pocketpress/pocketpress
 
 # ---- Stage 1: build the admin SPA ----
-FROM node:22-alpine AS admin-builder
+FROM --platform=$BUILDPLATFORM node:22-alpine AS admin-builder
 WORKDIR /admin
 
 # Install dependencies from the lockfile first so this layer caches until
@@ -25,7 +25,7 @@ COPY admin/ ./
 RUN npm run build
 
 # ---- Stage 2: build the Go binary with the admin build embedded ----
-FROM golang:1.26-alpine AS backend-builder
+FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS backend-builder
 WORKDIR /src
 
 # Download modules first for layer caching.
@@ -40,7 +40,8 @@ COPY --from=admin-builder /admin/dist ./admin/dist
 # VERSION is stamped into the binary via -ldflags. Pass with
 # `docker build --build-arg VERSION=x.y.z`.
 ARG VERSION=0.1.0
-RUN CGO_ENABLED=0 GOOS=linux go build \
+ARG TARGETARCH
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=$TARGETARCH go build \
 	-ldflags "-s -w -X github.com/pocketpress/pocketpress/internal/app.Version=${VERSION}" \
 	-o /out/pocketpress ./cmd/pocketpress
 
