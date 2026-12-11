@@ -208,7 +208,7 @@ SOFTWARE.
       <summary><span class="method">GET</span><span>/api/files/{id}/{filename}</span></summary>
       <p>Get the original image or a generated variant</p><p>Public</p>
       <h3>Request</h3><pre><code>GET /api/files/{id}/{filename}</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · image/png</h3><pre><code>Binary image/png bytes</code></pre>
       <small><a href="#get_api_files_id_filename">Link to this endpoint</a></small>
     </details>
@@ -216,7 +216,7 @@ SOFTWARE.
       <summary><span class="method">GET</span><span>/api/v1/atom.xml</span></summary>
       <p>Atom feed of the latest published posts</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/atom.xml</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/atom+xml</h3><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;feed xmlns=&quot;http://www.w3.org/2005/Atom&quot;&gt;&lt;id&gt;https://example.com&lt;/id&gt;&lt;title&gt;My Blog&lt;/title&gt;&lt;updated&gt;2026-12-11T05:36:31Z&lt;/updated&gt;&lt;author&gt;&lt;name&gt;My Blog&lt;/name&gt;&lt;/author&gt;&lt;link rel=&quot;alternate&quot; href=&quot;https://example.com&quot;&gt;&lt;/link&gt;&lt;entry&gt;&lt;id&gt;urn:uuid:01a2639a-62b0-7e2c-99d4-47f8c6496fbb&lt;/id&gt;&lt;title&gt;live&lt;/title&gt;&lt;link rel=&quot;alternate&quot; href=&quot;https://product.example.com/blog/live&quot;&gt;&lt;/link&gt;&lt;published&gt;2026-12-11T04:36:31Z&lt;/published&gt;&lt;updated&gt;2026-12-11T05:36:31Z&lt;/updated&gt;&lt;summary type=&quot;text&quot;&gt;&lt;/summary&gt;&lt;author&gt;&lt;name&gt;Owner&lt;/name&gt;&lt;/author&gt;&lt;/entry&gt;&lt;/feed&gt;</code></pre>
       <small><a href="#get_api_v1_atom_xml">Link to this endpoint</a></small>
@@ -225,7 +225,7 @@ SOFTWARE.
       <summary><span class="method">GET</span><span>/api/v1/authors</span></summary>
       <p>List active authors</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/authors?page=1&amp;per_page=20</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: [
     {
@@ -251,7 +251,7 @@ SOFTWARE.
       <summary><span class="method">GET</span><span>/api/v1/authors/{slug}</span></summary>
       <p>Get an author by slug</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/authors/{slug}</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: {
     &quot;id&quot;: &quot;01a2639a-6b99-7874-8787-216889b68c72&quot;,
@@ -269,7 +269,7 @@ SOFTWARE.
       <summary><span class="method">GET</span><span>/api/v1/authors/{slug}/posts</span></summary>
       <p>List published posts by an author</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/authors/{slug}/posts</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: [
     {
@@ -317,7 +317,7 @@ SOFTWARE.
       <summary><span class="method">GET</span><span>/api/v1/categories</span></summary>
       <p>List all categories</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/categories?page=1&amp;per_page=20</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: [
     {
@@ -340,7 +340,7 @@ SOFTWARE.
       <summary><span class="method">GET</span><span>/api/v1/categories/{slug}</span></summary>
       <p>Get a category by slug</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/categories/{slug}</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: {
     &quot;id&quot;: &quot;01a2639a-6fbc-7269-808e-731588b40d1b&quot;,
@@ -355,7 +355,7 @@ SOFTWARE.
       <summary><span class="method">GET</span><span>/api/v1/categories/{slug}/posts</span></summary>
       <p>List published posts in a category</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/categories/{slug}/posts?search=cafe+subma&amp;per_page=1&amp;sort=title</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: [
     {
@@ -415,7 +415,7 @@ SOFTWARE.
       <summary><span class="method">GET</span><span>/api/v1/feed.atom</span></summary>
       <p>Atom 1.0 feed of published posts</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/feed.atom</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/atom+xml</h3><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;feed xmlns=&quot;http://www.w3.org/2005/Atom&quot;&gt;
   &lt;title&gt;My Blog&lt;/title&gt;
@@ -455,7 +455,7 @@ SOFTWARE.
       <summary><span class="method">GET</span><span>/api/v1/feed.rss</span></summary>
       <p>RSS 2.0 feed of published posts</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/feed.rss</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/rss+xml</h3><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;rss version=&quot;2.0&quot;&gt;
   &lt;channel&gt;
@@ -486,7 +486,7 @@ SOFTWARE.
       <summary><span class="method">GET</span><span>/api/v1/feed.xml</span></summary>
       <p>RSS 2.0 feed of the latest published posts</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/feed.xml</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/rss+xml</h3><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;rss version=&quot;2.0&quot;&gt;&lt;channel&gt;&lt;title&gt;My Blog&lt;/title&gt;&lt;link&gt;https://example.com&lt;/link&gt;&lt;description&gt;Latest posts from My Blog&lt;/description&gt;&lt;language&gt;en&lt;/language&gt;&lt;lastBuildDate&gt;Fri, 11 Dec 2026 05:36:31 +0000&lt;/lastBuildDate&gt;&lt;item&gt;&lt;title&gt;live&lt;/title&gt;&lt;link&gt;https://product.example.com/blog/live&lt;/link&gt;&lt;description&gt;&lt;/description&gt;&lt;guid isPermaLink=&quot;false&quot;&gt;urn:uuid:01a2639a-62b0-7e2c-99d4-47f8c6496fbb&lt;/guid&gt;&lt;pubDate&gt;Fri, 11 Dec 2026 04:36:31 +0000&lt;/pubDate&gt;&lt;creator xmlns=&quot;http://purl.org/dc/elements/1.1/&quot;&gt;Owner&lt;/creator&gt;&lt;/item&gt;&lt;/channel&gt;&lt;/rss&gt;</code></pre>
       <small><a href="#get_api_v1_feed_xml">Link to this endpoint</a></small>
@@ -495,7 +495,7 @@ SOFTWARE.
       <summary><span class="method">GET</span><span>/api/v1/forms/{slug}</span></summary>
       <p>Load the current published form for the hosted page or a headless frontend</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/forms/{slug}</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: {
     &quot;captcha_provider&quot;: &quot;turnstile&quot;,
@@ -528,7 +528,7 @@ Content-Type: application/json
     &quot;email&quot;: &quot;visitor@example.com&quot;
   }
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;data&quot;: {
     &quot;submitted&quot;: true
@@ -540,7 +540,7 @@ Content-Type: application/json
       <summary><span class="method">GET</span><span>/api/v1/pages</span></summary>
       <p>List published standalone pages</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/pages</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: [
     {
@@ -588,7 +588,7 @@ Content-Type: application/json
       <summary><span class="method">GET</span><span>/api/v1/pages/{slug}</span></summary>
       <p>Get a published standalone page by slug</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/pages/{slug}</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: {
     &quot;locale&quot;: &quot;en&quot;,
@@ -629,7 +629,7 @@ Content-Type: application/json
       <summary><span class="method">GET</span><span>/api/v1/posts</span></summary>
       <p>List published posts</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/posts?page=1&amp;per_page=20&amp;view=summary</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: [
     {
@@ -654,7 +654,7 @@ Content-Type: application/json
       <summary><span class="method">GET</span><span>/api/v1/posts/{slug}</span></summary>
       <p>Get a published post by slug</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/posts/{slug}</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: {
     &quot;locale&quot;: &quot;en&quot;,
@@ -700,7 +700,7 @@ Content-Type: application/json
       <summary><span class="method">GET</span><span>/api/v1/preview/pages/{slug}</span></summary>
       <p>Preview a standalone page with a signed token</p><p>Post or page preview token, or API key · preview:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/preview/pages/{slug}?token=EXAMPLE_TOKEN</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: {
     &quot;locale&quot;: &quot;en&quot;,
@@ -740,7 +740,7 @@ Content-Type: application/json
       <summary><span class="method">GET</span><span>/api/v1/preview/posts/{slug}</span></summary>
       <p>Preview a post by slug with a signed token</p><p>Post or page preview token, or API key · preview:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/preview/posts/{slug}?token=EXAMPLE_TOKEN</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: {
     &quot;locale&quot;: &quot;en&quot;,
@@ -780,7 +780,7 @@ Content-Type: application/json
       <summary><span class="method">GET</span><span>/api/v1/redirects/pages/{slug}</span></summary>
       <p>Resolve a former public slug to the entry&#x27;s current slug</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/redirects/pages/{slug}</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: {
     &quot;from_slug&quot;: &quot;page-one&quot;,
@@ -794,7 +794,7 @@ Content-Type: application/json
       <summary><span class="method">GET</span><span>/api/v1/redirects/posts/{slug}</span></summary>
       <p>Resolve a former public slug to the entry&#x27;s current slug</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/redirects/posts/{slug}</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: {
     &quot;from_slug&quot;: &quot;post-one&quot;,
@@ -808,7 +808,7 @@ Content-Type: application/json
       <summary><span class="method">GET</span><span>/api/v1/sitemap.xml</span></summary>
       <p>XML sitemap of published post and page URLs</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/sitemap.xml</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/xml</h3><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;urlset xmlns=&quot;http://www.sitemaps.org/schemas/sitemap/0.9&quot;&gt;&lt;url&gt;&lt;loc&gt;https://product.example.com/blog/live&lt;/loc&gt;&lt;lastmod&gt;2026-12-11T05:36:31Z&lt;/lastmod&gt;&lt;/url&gt;&lt;/urlset&gt;</code></pre>
       <small><a href="#get_api_v1_sitemap_xml">Link to this endpoint</a></small>
@@ -817,7 +817,7 @@ Content-Type: application/json
       <summary><span class="method">GET</span><span>/api/v1/tags</span></summary>
       <p>List all tags</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/tags?page=1&amp;per_page=20</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: [
     {
@@ -839,7 +839,7 @@ Content-Type: application/json
       <summary><span class="method">GET</span><span>/api/v1/tags/{slug}</span></summary>
       <p>Get a tag by slug</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/tags/{slug}</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: {
     &quot;id&quot;: &quot;01a2639a-6fbc-7a4c-bb49-be2e8102ad7e&quot;,
@@ -853,7 +853,7 @@ Content-Type: application/json
       <summary><span class="method">GET</span><span>/api/v1/tags/{slug}/posts</span></summary>
       <p>List published posts with a tag</p><p>Public when enabled, or API key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/v1/tags/{slug}/posts?search=cafe+subma&amp;per_page=1&amp;sort=title</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;data&quot;: [
     {
@@ -913,7 +913,7 @@ Content-Type: application/json
       <summary><span class="method">GET</span><span>/healthz</span></summary>
       <p>Liveness probe</p><p>Public</p>
       <h3>Request</h3><pre><code>GET /healthz</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;status&quot;: &quot;ok&quot;,
   &quot;version&quot;: &quot;0.1.0-test&quot;
@@ -925,7 +925,7 @@ Content-Type: application/json
       <p>Owner session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/agent-keys
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;keys&quot;: [
     {
@@ -955,7 +955,7 @@ Content-Type: application/json
 {
   &quot;name&quot;: &quot;Copywriter&quot;
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;key&quot;: {
     &quot;id&quot;: &quot;01a2639a-638a-795a-b610-06d65b74d3fd&quot;,
@@ -979,7 +979,7 @@ Content-Type: application/json
       <p>Owner session</p>
       <h3>Request</h3><pre><code>DELETE /api/admin/v1/agent-keys/{id}
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
       <small><a href="#delete_api_admin_v1_agent_keys_id">Link to this endpoint</a></small>
     </details>
@@ -988,7 +988,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Owner session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/api-keys
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;api_keys&quot;: [
     {
@@ -1022,7 +1022,7 @@ Content-Type: application/json
     &quot;preview:read&quot;
   ]
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;api_key&quot;: {
     &quot;id&quot;: &quot;01a2639a-495c-7e15-8cff-ce884dd95e45&quot;,
@@ -1046,7 +1046,7 @@ Content-Type: application/json
       <p>Owner session</p>
       <h3>Request</h3><pre><code>DELETE /api/admin/v1/api-keys/{id}
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
       <small><a href="#delete_api_admin_v1_api_keys_id">Link to this endpoint</a></small>
     </details>
@@ -1055,7 +1055,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Owner session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/api-keys/{id}/revoke
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;api_key&quot;: {
     &quot;id&quot;: &quot;01a2639a-495c-7e15-8cff-ce884dd95e45&quot;,
@@ -1083,7 +1083,7 @@ Content-Type: application/json
   &quot;email&quot;: &quot;writer@example.com&quot;,
   &quot;password&quot;: &quot;EXAMPLE_PASSWORD&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;user&quot;: {
     &quot;id&quot;: &quot;01a2639a-476e-795a-b386-02e87004cf98&quot;,
@@ -1106,7 +1106,7 @@ Content-Type: application/json
       <summary><span class="method">POST</span><span>/api/admin/v1/auth/logout</span></summary>
       <p>Current session, if present</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/auth/logout</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
       <small><a href="#post_api_admin_v1_auth_logout">Link to this endpoint</a></small>
     </details>
@@ -1115,7 +1115,7 @@ Content-Type: application/json
       <p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/auth/me
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;user&quot;: {
     &quot;id&quot;: &quot;01a2639a-476e-795a-b386-02e87004cf98&quot;,
@@ -1144,7 +1144,7 @@ Content-Type: application/json
 {
   &quot;name&quot;: &quot;Publisher&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;user&quot;: {
     &quot;id&quot;: &quot;01a2639a-4755-7616-8772-fbf7c2833e26&quot;,
@@ -1168,7 +1168,7 @@ Content-Type: application/json
       <p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/authors
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;authors&quot;: [
     {
@@ -1190,7 +1190,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Owner session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/backups
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;archives&quot;: [
     {
@@ -1211,7 +1211,7 @@ Cookie: pp_session=EXAMPLE_SESSION
 Content-Type: application/json
 
 {}</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;name&quot;: &quot;pocketpress-backup-20261201-120000-example.zip&quot;,
   &quot;created_at&quot;: &quot;2026-12-01T12:00:00Z&quot;,
@@ -1224,7 +1224,7 @@ Content-Type: application/json
       <p>Owner session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/backups/{name}
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/zip</h3><pre><code>Binary application/zip bytes</code></pre>
       <small><a href="#get_api_admin_v1_backups_name">Link to this endpoint</a></small>
     </details>
@@ -1233,7 +1233,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/calendar?from=2026-12-09&amp;to=2026-12-25
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;entries&quot;: [
     {
@@ -1275,7 +1275,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/categories
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;categories&quot;: []
 }</code></pre>
@@ -1291,7 +1291,7 @@ Content-Type: application/json
 {
   &quot;name&quot;: &quot;Big News&quot;
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;category&quot;: {
     &quot;id&quot;: &quot;01a2639a-4bd8-7e0d-a05d-c71c653538c3&quot;,
@@ -1309,7 +1309,7 @@ Content-Type: application/json
       <p>Admin session</p>
       <h3>Request</h3><pre><code>DELETE /api/admin/v1/categories/{id}
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
       <small><a href="#delete_api_admin_v1_categories_id">Link to this endpoint</a></small>
     </details>
@@ -1323,7 +1323,7 @@ Content-Type: application/json
 {
   &quot;name&quot;: &quot;Technology&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;category&quot;: {
     &quot;id&quot;: &quot;01a2639a-4bda-75f7-821b-6ce210c1b30a&quot;,
@@ -1341,7 +1341,7 @@ Content-Type: application/json
       <p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/custom-field-groups?kind=page
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;groups&quot;: [
     {
@@ -1482,7 +1482,7 @@ Content-Type: application/json
   &quot;kind&quot;: &quot;both&quot;,
   &quot;name&quot;: &quot;Team settings&quot;
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;group&quot;: {
     &quot;id&quot;: &quot;01a2639a-6273-78a2-a258-7cf1ba469ed5&quot;,
@@ -1615,7 +1615,7 @@ Content-Type: application/json
   &quot;kind&quot;: &quot;both&quot;,
   &quot;name&quot;: &quot;cta&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;group&quot;: {
     &quot;id&quot;: &quot;01a2639a-72a7-79b0-94cc-b9206bf55aed&quot;,
@@ -1638,7 +1638,7 @@ Content-Type: application/json
       <p>Owner session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/deliveries/{id}/retry
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 202</h3><pre><code>No response body.</code></pre>
       <small><a href="#post_api_admin_v1_deliveries_id_retry">Link to this endpoint</a></small>
     </details>
@@ -1647,7 +1647,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>List forms with their drafts and published definitions</p><p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/forms
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;forms&quot;: [
     {
@@ -1699,7 +1699,7 @@ Content-Type: application/json
   &quot;submit_label&quot;: &quot;Get in touch&quot;,
   &quot;success_message&quot;: &quot;Your message is on its way.&quot;
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;form&quot;: {
     &quot;id&quot;: &quot;01a2639a-640d-7ca6-8d5b-3419be88ce1d&quot;,
@@ -1733,7 +1733,7 @@ Content-Type: application/json
       <p>List configured CAPTCHA providers and their public widget keys</p><p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/forms/captcha-providers
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;providers&quot;: [
     {
@@ -1749,7 +1749,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Delete a form that has no submissions</p><p>Admin session</p>
       <h3>Request</h3><pre><code>DELETE /api/admin/v1/forms/{id}
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
       <small><a href="#delete_api_admin_v1_forms_id">Link to this endpoint</a></small>
     </details>
@@ -1758,7 +1758,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Read a form including its current draft</p><p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/forms/{id}
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;form&quot;: {
     &quot;id&quot;: &quot;01a2639a-640d-7ca6-8d5b-3419be88ce1d&quot;,
@@ -1809,7 +1809,7 @@ Content-Type: application/json
   &quot;submit_label&quot;: &quot;Get in touch&quot;,
   &quot;success_message&quot;: &quot;Your message is on its way.&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;form&quot;: {
     &quot;id&quot;: &quot;01a2639a-640d-7ca6-8d5b-3419be88ce1d&quot;,
@@ -1843,7 +1843,7 @@ Content-Type: application/json
       <p>Publish the current draft, replacing any live definition</p><p>Admin session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/forms/{id}/publish
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;form&quot;: {
     &quot;id&quot;: &quot;01a2639a-640d-7ca6-8d5b-3419be88ce1d&quot;,
@@ -1891,7 +1891,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Read saved visitor responses with their corresponding form definitions</p><p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/forms/{id}/submissions
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;submissions&quot;: [
     {
@@ -1929,7 +1929,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Delete one response belonging to the specified form</p><p>Admin session</p>
       <h3>Request</h3><pre><code>DELETE /api/admin/v1/forms/{id}/submissions/{submissionID}
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
       <small><a href="#delete_api_admin_v1_forms_id_submissions_submissionID">Link to this endpoint</a></small>
     </details>
@@ -1938,7 +1938,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Close public submissions and remove the live form definition</p><p>Admin session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/forms/{id}/unpublish
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;form&quot;: {
     &quot;id&quot;: &quot;01a2639a-644a-73f3-bc16-e9c236cd1155&quot;,
@@ -1971,7 +1971,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>List pending and expired invitations as an owner</p><p>Owner session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/invitations
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;invitations&quot;: [
     {
@@ -1998,7 +1998,7 @@ Content-Type: application/json
   &quot;email&quot;: &quot;new-editor@example.com&quot;,
   &quot;role&quot;: &quot;editor&quot;
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;delivery&quot;: &quot;manual&quot;,
   &quot;invitation&quot;: {
@@ -2024,7 +2024,7 @@ Content-Type: application/json
   &quot;password&quot;: &quot;EXAMPLE_PASSWORD&quot;,
   &quot;token&quot;: &quot;EXAMPLE_TOKEN&quot;
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;user&quot;: {
     &quot;id&quot;: &quot;01a2639a-68df-792b-8ecf-bb5226eceb17&quot;,
@@ -2052,7 +2052,7 @@ Content-Type: application/json
 {
   &quot;token&quot;: &quot;EXAMPLE_TOKEN&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;invitation&quot;: {
     &quot;email&quot;: &quot;new-editor@example.com&quot;,
@@ -2067,7 +2067,7 @@ Content-Type: application/json
       <p>Revoke the link and remove the outstanding invitation</p><p>Owner session</p>
       <h3>Request</h3><pre><code>DELETE /api/admin/v1/invitations/{id}
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
       <small><a href="#delete_api_admin_v1_invitations_id">Link to this endpoint</a></small>
     </details>
@@ -2076,7 +2076,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Replace an outstanding invitation link and reset its seven-day expiry</p><p>Owner session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/invitations/{id}/reissue
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;delivery&quot;: &quot;manual&quot;,
   &quot;invitation&quot;: {
@@ -2096,7 +2096,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>List media across the library or in a single folder</p><p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/media
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;media&quot;: [
     {
@@ -2150,7 +2150,7 @@ Cookie: pp_session=EXAMPLE_SESSION
 Content-Type: multipart/form-data
 
 file = @cover.png</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;media&quot;: {
     &quot;id&quot;: &quot;01a2639a-4b5c-7052-b6f5-162fe9ba1b77&quot;,
@@ -2171,7 +2171,7 @@ file = @cover.png</code></pre>
       <p>List all media folders and their parent IDs</p><p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/media-folders
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;folders&quot;: [
     {
@@ -2209,7 +2209,7 @@ Content-Type: application/json
   &quot;name&quot;: &quot;Press&quot;,
   &quot;parent_id&quot;: &quot;&quot;
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;folder&quot;: {
     &quot;id&quot;: &quot;01a2639a-5345-7e8a-96ac-251a0e44ca58&quot;,
@@ -2224,7 +2224,7 @@ Content-Type: application/json
       <p>Delete an empty media folder</p><p>Admin session</p>
       <h3>Request</h3><pre><code>DELETE /api/admin/v1/media-folders/{id}
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
       <small><a href="#delete_api_admin_v1_media_folders_id">Link to this endpoint</a></small>
     </details>
@@ -2239,7 +2239,7 @@ Content-Type: application/json
   &quot;name&quot;: &quot;Visuals&quot;,
   &quot;parent_id&quot;: &quot;01a2639a-6a5e-70a0-9068-5b301dcd7f4a&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;folder&quot;: {
     &quot;id&quot;: &quot;01a2639a-6a5e-75b8-976d-d5bcef7803da&quot;,
@@ -2254,7 +2254,7 @@ Content-Type: application/json
       <p>Admin session</p>
       <h3>Request</h3><pre><code>DELETE /api/admin/v1/media/{id}
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
       <small><a href="#delete_api_admin_v1_media_id">Link to this endpoint</a></small>
     </details>
@@ -2268,7 +2268,7 @@ Content-Type: application/json
 {
   &quot;alt&quot;: &quot;A scenic photo&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;media&quot;: {
     &quot;id&quot;: &quot;01a2639a-537c-7e11-bd73-ace6c7ec24a5&quot;,
@@ -2294,7 +2294,7 @@ Content-Type: application/json
 {
   &quot;folder_id&quot;: &quot;01a2639a-6ad4-77a8-b7c3-18c453604002&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;media&quot;: {
     &quot;folder_id&quot;: &quot;01a2639a-6ad4-77a8-b7c3-18c453604002&quot;,
@@ -2316,7 +2316,7 @@ Content-Type: application/json
       <p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/posts
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;meta&quot;: {
     &quot;page&quot;: 1,
@@ -2427,7 +2427,7 @@ Content-Type: application/json
   &quot;slug&quot;: &quot;hello&quot;,
   &quot;title&quot;: &quot;Hello&quot;
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -2506,7 +2506,7 @@ Content-Type: application/json
     }
   ]
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;posts&quot;: [
     {
@@ -2550,7 +2550,7 @@ Content-Type: application/json
     ]
   }
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;posts&quot;: [
     {
@@ -2599,7 +2599,7 @@ Content-Type: application/json
   &quot;tags&quot;: [],
   &quot;posts_tags&quot;: []
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;failed&quot;: [],
   &quot;imported&quot;: [
@@ -2660,7 +2660,7 @@ Content-Type: application/json
   &quot;filename&quot;: &quot;release.md&quot;,
   &quot;markdown&quot;: &quot;---\ntitle: Imported article\ncategories: [News]\ntags: [Release]\n---\n# Hello\n\nBody&quot;
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -2729,7 +2729,7 @@ Content-Type: application/json
     }
   ]
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;imported&quot;: [
     {
@@ -2790,7 +2790,7 @@ Content-Type: application/json
   &quot;filename&quot;: &quot;release.md&quot;,
   &quot;markdown&quot;: &quot;---\ntitle: Imported article\ncategories: [News]\ntags: [Release]\n---\n# Hello\n\nBody&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;preview&quot;: {
     &quot;title&quot;: &quot;Imported article&quot;,
@@ -2826,7 +2826,7 @@ Cookie: pp_session=EXAMPLE_SESSION
 Content-Type: multipart/form-data
 
 file = @export.xml</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;failed&quot;: [],
   &quot;imported&quot;: [
@@ -2879,7 +2879,7 @@ file = @export.xml</code></pre>
       <p>Admin session</p>
       <h3>Request</h3><pre><code>DELETE /api/admin/v1/posts/{id}
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
       <small><a href="#delete_api_admin_v1_posts_id">Link to this endpoint</a></small>
     </details>
@@ -2888,7 +2888,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/posts/{id}
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -2940,7 +2940,7 @@ Content-Type: application/json
 {
   &quot;title&quot;: &quot;Second Renamed&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -2987,7 +2987,7 @@ Content-Type: application/json
       <p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/posts/{id}/agent-activity
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;activity&quot;: [
     {
@@ -3020,7 +3020,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Admin session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/posts/{id}/approve-review
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -3067,7 +3067,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Admin session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/posts/{id}/archive
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -3114,7 +3114,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Admin session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/posts/{id}/duplicate
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -3173,7 +3173,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Admin session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/posts/{id}/preview-token
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;token&quot;: &quot;EXAMPLE_TOKEN&quot;,
   &quot;expires_at&quot;: &quot;2026-12-11T05:51:28Z&quot;,
@@ -3186,7 +3186,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Admin session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/posts/{id}/publish
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -3238,7 +3238,7 @@ Content-Type: application/json
 {
   &quot;note&quot;: &quot;Tighten the intro.&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -3285,7 +3285,7 @@ Content-Type: application/json
       <p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/posts/{id}/review
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;review&quot;: {
     &quot;id&quot;: &quot;01a2639a-638c-781a-b451-5c2f7ea64161&quot;,
@@ -3313,7 +3313,7 @@ Content-Type: application/json
   &quot;note&quot;: &quot;Add the source.&quot;,
   &quot;review_id&quot;: &quot;01a2639a-638c-781a-b451-5c2f7ea64161&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;review&quot;: {
     &quot;id&quot;: &quot;01a2639a-638c-781a-b451-5c2f7ea64161&quot;,
@@ -3341,7 +3341,7 @@ Content-Type: application/json
   &quot;note&quot;: &quot;&quot;,
   &quot;review_id&quot;: &quot;01a2639a-6390-702a-9eb1-d3cfd48e3646&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -3388,7 +3388,7 @@ Content-Type: application/json
       <p>Admin session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/posts/{id}/review/submit
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;review&quot;: {
     &quot;id&quot;: &quot;01a2639a-6390-702a-9eb1-d3cfd48e3646&quot;,
@@ -3410,7 +3410,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/posts/{id}/revisions
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;revisions&quot;: [
     {
@@ -3434,7 +3434,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/posts/{id}/revisions/{revisionId}
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;revision&quot;: {
     &quot;id&quot;: &quot;01a2639a-59f2-7101-b393-358c8270a86d&quot;,
@@ -3457,7 +3457,7 @@ Content-Type: application/json
 {
   &quot;scheduled_for&quot;: &quot;2026-12-18T05:36:26Z&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -3504,7 +3504,7 @@ Content-Type: application/json
       <p>Admin session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/posts/{id}/submit-review
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -3551,7 +3551,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Admin session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/posts/{id}/unpublish
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -3598,7 +3598,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Admin session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/posts/{id}/withdraw-review
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -3646,7 +3646,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <h3>Request</h3><pre><code>DELETE /api/admin/v1/posts/{id}/working-draft
 Cookie: pp_session=EXAMPLE_SESSION
 If-Match: &quot;&lt;current-draft-etag&gt;&quot;</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
       <small><a href="#delete_api_admin_v1_posts_id_working_draft">Link to this endpoint</a></small>
     </details>
@@ -3655,7 +3655,7 @@ If-Match: &quot;&lt;current-draft-etag&gt;&quot;</code></pre>
       <p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/posts/{id}/working-draft
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -3713,7 +3713,7 @@ If-Match: &quot;&lt;current-draft-etag&gt;&quot;
 {
   &quot;seo_noindex&quot;: true
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -3765,7 +3765,7 @@ If-Match: &quot;&lt;current-draft-etag&gt;&quot;
       <p>Admin session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/posts/{id}/working-draft/preview-token
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;token&quot;: &quot;EXAMPLE_TOKEN&quot;,
   &quot;expires_at&quot;: &quot;2026-12-11T05:51:32Z&quot;,
@@ -3780,7 +3780,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <h3>Request</h3><pre><code>POST /api/admin/v1/posts/{id}/working-draft/publish
 Cookie: pp_session=EXAMPLE_SESSION
 If-Match: &quot;&lt;current-draft-etag&gt;&quot;</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -3833,7 +3833,7 @@ If-Match: &quot;&lt;current-draft-etag&gt;&quot;
 {
   &quot;scheduled_for&quot;: &quot;2026-12-11T06:36:36.437462Z&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -3886,7 +3886,7 @@ If-Match: &quot;&lt;current-draft-etag&gt;&quot;
       <p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/reviews
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;reviews&quot;: [
     {
@@ -3910,7 +3910,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/settings
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;settings&quot;: {
     &quot;available_locales&quot;: [
@@ -3943,7 +3943,7 @@ Content-Type: application/json
 {
   &quot;admin_title&quot;: &quot;Studio Desk&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;settings&quot;: {
     &quot;available_locales&quot;: [
@@ -3976,7 +3976,7 @@ Content-Type: application/json
 {
   &quot;logo_id&quot;: &quot;01a2639a-4b5c-7052-b6f5-162fe9ba1b77&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;branding&quot;: {
     &quot;title&quot;: &quot;Studio Desk&quot;,
@@ -4003,7 +4003,7 @@ Content-Type: application/json
   &quot;timezone&quot;: &quot;UTC&quot;,
   &quot;database_setup_token&quot;: &quot;EXAMPLE_SETUP_TOKEN&quot;
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;user&quot;: {
     &quot;id&quot;: &quot;01a2639a-4755-7616-8772-fbf7c2833e26&quot;,
@@ -4031,7 +4031,7 @@ Content-Type: application/json
 {
   &quot;database_driver&quot;: &quot;sqlite&quot;
 }</code></pre>
-      
+
       <h3>Response · 204 · application/json</h3><pre><code>No response body.</code></pre>
       <small><a href="#post_api_admin_v1_setup_database_test">Link to this endpoint</a></small>
     </details>
@@ -4039,7 +4039,7 @@ Content-Type: application/json
       <summary><span class="method">GET</span><span>/api/admin/v1/setup/status</span></summary>
       <p>First-run setup</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/setup/status</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;initialized&quot;: true,
   &quot;branding&quot;: {
@@ -4057,7 +4057,7 @@ Content-Type: application/json
       <p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/tags
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;tags&quot;: [
     {
@@ -4081,7 +4081,7 @@ Content-Type: application/json
 {
   &quot;name&quot;: &quot;Go Lang&quot;
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;tag&quot;: {
     &quot;id&quot;: &quot;01a2639a-4c19-7196-8f17-72dbcc326587&quot;,
@@ -4098,7 +4098,7 @@ Content-Type: application/json
       <p>Admin session</p>
       <h3>Request</h3><pre><code>DELETE /api/admin/v1/tags/{id}
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
       <small><a href="#delete_api_admin_v1_tags_id">Link to this endpoint</a></small>
     </details>
@@ -4112,7 +4112,7 @@ Content-Type: application/json
 {
   &quot;name&quot;: &quot;Design&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;tag&quot;: {
     &quot;id&quot;: &quot;01a2639a-4c19-7196-8f17-72dbcc326587&quot;,
@@ -4129,7 +4129,7 @@ Content-Type: application/json
       <p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/templates
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;templates&quot;: [
     {
@@ -4191,7 +4191,7 @@ Content-Type: application/json
   ],
   &quot;title&quot;: &quot;Changelog entry&quot;
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;template&quot;: {
     &quot;id&quot;: &quot;01a2639a-5a37-755b-a03f-e90ea3d4367c&quot;,
@@ -4234,7 +4234,7 @@ Content-Type: application/json
       <p>Admin session</p>
       <h3>Request</h3><pre><code>DELETE /api/admin/v1/templates/{id}
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
       <small><a href="#delete_api_admin_v1_templates_id">Link to this endpoint</a></small>
     </details>
@@ -4243,7 +4243,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Admin session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/templates/{id}
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;template&quot;: {
     &quot;id&quot;: &quot;01a2639a-5a37-755b-a03f-e90ea3d4367c&quot;,
@@ -4291,7 +4291,7 @@ Content-Type: application/json
 {
   &quot;name&quot;: &quot;Release notes&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;template&quot;: {
     &quot;id&quot;: &quot;01a2639a-5a37-755b-a03f-e90ea3d4367c&quot;,
@@ -4334,7 +4334,7 @@ Content-Type: application/json
       <p>Admin session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/templates/{id}/create-post
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -4393,7 +4393,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Owner session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/users
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;users&quot;: [
     {
@@ -4427,7 +4427,7 @@ Content-Type: application/json
   &quot;password&quot;: &quot;EXAMPLE_PASSWORD&quot;,
   &quot;role&quot;: &quot;editor&quot;
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;user&quot;: {
     &quot;id&quot;: &quot;01a2639a-476e-795a-b386-02e87004cf98&quot;,
@@ -4456,7 +4456,7 @@ Content-Type: application/json
 {
   &quot;active&quot;: false
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;user&quot;: {
     &quot;id&quot;: &quot;01a2639a-4ebe-7dd6-9917-e792718b0850&quot;,
@@ -4480,7 +4480,7 @@ Content-Type: application/json
       <p>Owner session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/webhooks
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;webhooks&quot;: [
     {
@@ -4519,7 +4519,7 @@ Content-Type: application/json
   &quot;name&quot;: &quot;Rebuild site&quot;,
   &quot;url&quot;: &quot;https://example.com/api/pocketpress-webhook&quot;
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;secret&quot;: &quot;EXAMPLE_SECRET&quot;,
   &quot;webhook&quot;: {
@@ -4547,7 +4547,7 @@ Content-Type: application/json
       <p>Owner session</p>
       <h3>Request</h3><pre><code>DELETE /api/admin/v1/webhooks/{id}
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
       <small><a href="#delete_api_admin_v1_webhooks_id">Link to this endpoint</a></small>
     </details>
@@ -4565,7 +4565,7 @@ Content-Type: application/json
   ],
   &quot;name&quot;: &quot;Rebuild (staging)&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;webhook&quot;: {
     &quot;filters&quot;: {
@@ -4591,7 +4591,7 @@ Content-Type: application/json
       <p>Owner session</p>
       <h3>Request</h3><pre><code>GET /api/admin/v1/webhooks/{id}/deliveries
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;deliveries&quot;: [
     {
@@ -4621,7 +4621,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Owner session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/webhooks/{id}/rotate-secret
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;secret&quot;: &quot;EXAMPLE_SECRET&quot;
 }</code></pre>
@@ -4632,7 +4632,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Owner session</p>
       <h3>Request</h3><pre><code>POST /api/admin/v1/webhooks/{id}/test
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 202 · application/json</h3><pre><code>{
   &quot;delivery_id&quot;: &quot;01a2639a-61f3-78f1-8785-3d7395c755e5&quot;
 }</code></pre>
@@ -4643,7 +4643,7 @@ Cookie: pp_session=EXAMPLE_SESSION</code></pre>
       <p>Agent key</p>
       <h3>Request</h3><pre><code>GET /api/agent/v1/capabilities
 Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;name&quot;: &quot;Editorial agent&quot;,
   &quot;scopes&quot;: [
@@ -4660,7 +4660,7 @@ Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
       <p>Agent key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/agent/v1/categories
 Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;categories&quot;: []
 }</code></pre>
@@ -4671,7 +4671,7 @@ Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
       <p>Agent key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/agent/v1/content
 Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;meta&quot;: {
     &quot;page&quot;: 1,
@@ -4784,7 +4784,7 @@ Content-Type: application/json
   &quot;kind&quot;: &quot;page&quot;,
   &quot;title&quot;: &quot;Agent draft&quot;
 }</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -4838,7 +4838,7 @@ Content-Type: application/json
       <p>Agent key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/agent/v1/content/{id}
 Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -4890,7 +4890,7 @@ Content-Type: application/json
 {
   &quot;content_html&quot;: &quot;&lt;p&gt;Revised draft&lt;/p&gt;&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -4944,7 +4944,7 @@ Content-Type: application/json
       <p>Agent key · preview:read</p>
       <h3>Request</h3><pre><code>POST /api/agent/v1/content/{id}/preview
 Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;token&quot;: &quot;EXAMPLE_TOKEN&quot;,
   &quot;expires_at&quot;: &quot;2026-12-11T05:51:36Z&quot;,
@@ -4958,7 +4958,7 @@ Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
       <p>Agent key · content:publish</p>
       <h3>Request</h3><pre><code>POST /api/agent/v1/content/{id}/publish
 Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -5012,7 +5012,7 @@ Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
       <p>Agent key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/agent/v1/content/{id}/review
 Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;review&quot;: {
     &quot;id&quot;: &quot;01a2639a-638c-781a-b451-5c2f7ea64161&quot;,
@@ -5034,7 +5034,7 @@ Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
       <p>Agent key · draft:write</p>
       <h3>Request</h3><pre><code>POST /api/agent/v1/content/{id}/review/submit
 Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;review&quot;: {
     &quot;id&quot;: &quot;01a2639a-638c-781a-b451-5c2f7ea64161&quot;,
@@ -5061,7 +5061,7 @@ Content-Type: application/json
 {
   &quot;scheduled_for&quot;: &quot;2026-12-18T05:36:26Z&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -5108,7 +5108,7 @@ Content-Type: application/json
       <p>Agent key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/agent/v1/content/{id}/working-draft
 Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -5166,7 +5166,7 @@ If-Match: &quot;&lt;current-draft-etag&gt;&quot;
 {
   &quot;title&quot;: &quot;Suggested title&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -5218,7 +5218,7 @@ If-Match: &quot;&lt;current-draft-etag&gt;&quot;
       <p>Agent key · preview:read</p>
       <h3>Request</h3><pre><code>POST /api/agent/v1/content/{id}/working-draft/preview
 Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;token&quot;: &quot;EXAMPLE_TOKEN&quot;,
   &quot;expires_at&quot;: &quot;2026-12-11T05:51:36Z&quot;,
@@ -5233,7 +5233,7 @@ Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
       <h3>Request</h3><pre><code>POST /api/agent/v1/content/{id}/working-draft/publish
 Authorization: Bearer EXAMPLE_AGENT_KEY
 If-Match: &quot;&lt;current-draft-etag&gt;&quot;</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -5286,7 +5286,7 @@ If-Match: &quot;&lt;current-draft-etag&gt;&quot;
 {
   &quot;scheduled_for&quot;: &quot;2026-12-11T06:36:36.437462Z&quot;
 }</code></pre>
-      
+
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;post&quot;: {
     &quot;translation_group&quot;: null,
@@ -5339,7 +5339,7 @@ If-Match: &quot;&lt;current-draft-etag&gt;&quot;
       <p>Agent key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/agent/v1/custom-field-groups
 Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;groups&quot;: [
     {
@@ -5383,7 +5383,7 @@ Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
       <p>Agent key · media:read</p>
       <h3>Request</h3><pre><code>GET /api/agent/v1/media
 Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;media&quot;: [
     {
@@ -5437,7 +5437,7 @@ Authorization: Bearer EXAMPLE_AGENT_KEY
 Content-Type: multipart/form-data
 
 file = @cover.png</code></pre>
-      
+
       <h3>Response · 201 · application/json</h3><pre><code>{
   &quot;media&quot;: {
     &quot;id&quot;: &quot;01a2639a-4b5c-7052-b6f5-162fe9ba1b77&quot;,
@@ -5458,7 +5458,7 @@ file = @cover.png</code></pre>
       <p>Agent key · content:read</p>
       <h3>Request</h3><pre><code>GET /api/agent/v1/tags
 Authorization: Bearer EXAMPLE_AGENT_KEY</code></pre>
-      <small>No request body.</small>
+<small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code>{
   &quot;tags&quot;: [
     {

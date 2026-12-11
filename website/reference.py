@@ -33,7 +33,7 @@ def endpoint(key, entry):
       <summary><span class="method">{method}</span><span>{escape(path)}</span></summary>
       {description}<p>{escape(access)}</p>
       <h3>Request</h3><pre><code>{request}</code></pre>
-      {"" if "request" in entry else "<small>No request body.</small>"}
+{"" if "request" in entry else "<small>No request body.</small>"}
       <h3>Response · {status}</h3><pre><code>{response}</code></pre>
       <small><a href="#{key}">Link to this endpoint</a></small>
     </details>'''
