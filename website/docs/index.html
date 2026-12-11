@@ -70,6 +70,9 @@ pre code :is(.m,.mi,.mf,.mh,.mo,.il,.mb) {color:#ffc19b}
 pre code :is(.nb,.nf,.fm,.nx,.nc) {color:#e9d39d}
 pre code :is(.c,.c1,.cm,.cp) {color:#acb0b6}
 pre code :is(.p,.o) {color:#c3c6ce}
+
+.reference-cta {display:inline-flex;align-items:center;gap:12px;margin-top:18px;padding:8px 14px;border:1px solid #525252;border-radius:5px;color:#f5f5f5;text-decoration:none;font-size:.95rem}
+.reference-cta:hover,.reference-cta:focus-visible {border-color:#aaa;background:#202020}
 </style>
 <!-- Bundled asset licenses
 Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
@@ -201,12 +204,13 @@ SOFTWARE.
       <a href="#blocks">Content blocks</a>
       <a href="#access">Access and previews</a>
       <a href="#sdk">TypeScript SDK</a>
-      <a href="#reference">Endpoint reference</a>
+      <a href="/docs/reference/">API Reference</a>
     </nav></aside>
     <article id="content">
       <div class="intro"><small>Developer documentation · v0.1.0-beta.10</small>
         <h1>Content API</h1>
         <p>Write in PocketPress and render the result on your own site. Your frontend can read published content from any PocketPress instance over HTTP.</p>
+        <a class="reference-cta" href="/docs/reference/">Browse API Reference <span aria-hidden="true">→</span></a>
       </div>
       <section id="quickstart"><h2>Make your first request</h2>
         <p>Finish setup, enable the public API under <strong>Settings → General</strong>, and publish a post. Replace the local address below with your PocketPress URL if you host it elsewhere.</p>
