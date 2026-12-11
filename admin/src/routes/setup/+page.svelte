@@ -31,7 +31,6 @@
 	function validate(): boolean {
 		const errors: Record<string, string> = {};
 		if (!siteName.trim()) errors.site_name = 'Site name is required.';
-		if (!siteUrl.trim()) errors.site_url = 'Site URL is required.';
 		if (!ownerName.trim()) errors.owner_name = 'Owner name is required.';
 		if (!ownerEmail.trim()) errors.owner_email = 'Owner email is required.';
 		if (!password) errors.password = 'Password is required.';
@@ -50,7 +49,7 @@
 		try {
 			await auth.setup({
 				site_name: siteName,
-				site_url: siteUrl,
+				site_url: siteUrl.trim() || window.location.origin,
 				owner_name: ownerName,
 				owner_email: ownerEmail,
 				password,
@@ -99,8 +98,10 @@
 						type="url"
 						placeholder="https://example.com"
 						bind:value={siteUrl}
+						aria-describedby="site-url-help"
 						aria-invalid={!!fieldErrors.site_url}
 					/>
+					<p id="site-url-help" class="text-xs text-muted-foreground">Optional. Defaults to this PocketPress address. You can set your public blog URL later in Settings.</p>
 					{#if fieldErrors.site_url}
 						<p class="text-xs text-destructive">{fieldErrors.site_url}</p>
 					{/if}
