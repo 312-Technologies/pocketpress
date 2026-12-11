@@ -381,3 +381,5 @@ footer.frame {border-top:0}
 .prompt-details {margin-block:14px}
 .prompt-details summary {cursor:pointer;color:var(--ink);font-size:.92rem}
 #build-prompt {margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;color:var(--muted)}
+
+.field-doc-link {color:var(--ink);text-decoration:underline;text-underline-offset:.18em}
