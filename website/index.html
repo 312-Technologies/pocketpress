@@ -36,7 +36,9 @@ button {color:inherit;font:inherit;cursor:pointer}
 .skip:focus {position:fixed;z-index:20;top:8px;left:8px;padding:12px;background:white;color:black}
 .frame {width:min(calc(100% - var(--gutter)*2),1580px);margin-inline:auto}
 .mast {--bar-height:var(--mast-height);--item-scale:1;position:sticky;z-index:10;top:0;margin-bottom:calc(0px - var(--bar-height));background:transparent}
-.mast.scrolled {--bar-height:calc(var(--mast-height) - 6px);--item-scale:.94;background:#0d0d0ded;backdrop-filter:blur(16px)}
+.mast.scrolled {--bar-height:calc(var(--mast-height) - 6px);--item-scale:.94;}
+.mast::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.mast.scrolled::before {background:#171717b8;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .mast :is(.brand,summary,.doc-link,.repo,.primary) {scale:var(--item-scale)}
 .mast .brand {transform-origin:left center}
 .mast .primary {transform-origin:right center}
@@ -211,10 +213,23 @@ pre,code,kbd,samp,button,input,select,textarea {font-family:var(--sans)}
 .nav-menu summary .icon {width:12px;height:12px}
 .nav-menu[open] summary {color:#d8d8d8}
 .nav-menu[open] summary .icon {transform:rotate(180deg)}
-.mega-panel {position:absolute;top:100%;left:0;right:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:24px;border:1px solid #404040;border-radius:0 0 8px 8px;background:#131313;box-shadow:0 24px 48px #0009}
-.mega-panel p {margin:0 10px 12px;color:#9c9c9c;font-size:.73rem;letter-spacing:.07em;text-transform:uppercase}
-.mega-panel a {display:flex;align-items:center;gap:12px;padding:10px;border-radius:4px}
-.mega-panel a:hover,.mega-panel a:focus-visible {background:#252525;color:#f2f2f2}
+.mega-panel {
+  position:absolute;top:100%;inset-inline:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;padding:24px;border:1px solid #ffffff3d;border-radius:10px;
+  background:#393939;box-shadow:inset 0 1px 0 #ffffff17,0 16px 38px #0005;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .mega-panel {
+    background:linear-gradient(125deg,#ffffff12,transparent 58%),rgba(46,46,46,.7);
+    -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  }
+}
+@media (min-width:821px) and (hover:hover) {
+  .bar nav,.bar .nav-menu,.bar .nav-menu summary {height:100%}
+}
+.mega-panel p {margin:0 10px 12px;color:#dedede;font-size:.73rem;letter-spacing:.07em;text-transform:uppercase}
+.mega-panel a {display:flex;align-items:center;gap:12px;padding:10px;border-radius:4px;color:#fafafa}
+.mega-panel a:hover,.mega-panel a:focus-visible {background:#ffffff18;color:white}
 .mega-panel .icon,.feature-grid .icon {color:#cbcbcb}
 .sdk-path .icon {width:14px;height:14px}
 .preview-detail > img {width:min(1440px,94vw);height:auto}

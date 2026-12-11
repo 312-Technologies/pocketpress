@@ -100,13 +100,40 @@
   syncRibbons();
 
   const menus = Array.from(document.querySelectorAll('.nav-menu'));
+  const hoverPointer = window.matchMedia('(any-hover: hover)');
+  let hoverOpened;
+  let closeTimer;
   function closeMenus(except) {
+    clearTimeout(closeTimer);
     for (const menu of menus) {
       if (menu !== except) menu.open = false;
     }
+    if (hoverOpened !== except) hoverOpened = null;
   }
   for (const menu of menus) {
-    menu.querySelector('summary').addEventListener('click', () => closeMenus(menu));
+    const summary = menu.querySelector('summary');
+    menu.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch' || !hoverPointer.matches) return;
+      closeMenus(menu);
+      if (!menu.open) {
+        menu.open = true;
+        hoverOpened = menu;
+      }
+    });
+    menu.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'touch' || !hoverPointer.matches) return;
+      closeTimer = setTimeout(() => {
+        if (!menu.querySelector('.mega-panel :focus')) {
+          menu.open = false;
+          if (hoverOpened === menu) hoverOpened = null;
+        }
+      }, 180);
+    });
+    summary.addEventListener('click', event => {
+      closeMenus(menu);
+      if (event.detail > 0 && hoverOpened === menu) event.preventDefault();
+      hoverOpened = null;
+    });
   }
   document.addEventListener('click', event => {
     if (!event.target.closest('.nav-menu') || event.target.closest('.mega-panel a')) closeMenus();
