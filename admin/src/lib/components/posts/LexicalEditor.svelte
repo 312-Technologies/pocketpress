@@ -876,7 +876,7 @@
 			return event.clientY >= bounds.top && event.clientY <= bounds.bottom;
 		});
 		if (!element) return;
-		const key = editor.getEditorState().read(() => getNearestNodeFromDOMNode(element)?.getKey());
+		const key = editor.read(() => getNearestNodeFromDOMNode(element)?.getKey());
 		const top = addButtonTop(element.getBoundingClientRect(), rootBounds);
 		if (key && (hoveredBlock?.key !== key || hoveredBlock.top !== top)) hoveredBlock = { key, top };
 	}
