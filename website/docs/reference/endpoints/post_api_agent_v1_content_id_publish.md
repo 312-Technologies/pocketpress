@@ -1,0 +1,71 @@
+# POST /api/agent/v1/content/{id}/publish
+
+POST /api/agent/v1/content/{id}/publish
+
+Access: Agent key · content:publish
+
+## Request
+
+```http
+POST /api/agent/v1/content/{id}/publish
+Authorization: Bearer EXAMPLE_AGENT_KEY
+```
+
+## Response · 200 application/json
+
+```json
+{
+  "post": {
+    "translation_group": null,
+    "translations": [],
+    "metadata": {},
+    "locale": "en",
+    "review_status": "none",
+    "review_note": "",
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "submitted_for_review_at": null,
+    "kind": "page",
+    "id": "01a2639a-7350-79df-94cd-7b689bf55a6e",
+    "title": "Agent draft",
+    "slug": "agent-draft",
+    "status": "published",
+    "excerpt": "",
+    "featured": false,
+    "author": {
+      "id": "01a2639a-730f-7710-8093-c05092f568e0",
+      "name": "Owner",
+      "slug": "owner"
+    },
+    "categories": [],
+    "tags": [],
+    "cover_image": {
+      "id": "01a2639a-734e-74c2-8ca5-8e6a8b8bda76",
+      "url": "/api/files/01a2639a-734e-74c2-8ca5-8e6a8b8bda76/agent.png",
+      "alt": "",
+      "width": 4,
+      "height": 3
+    },
+    "og_image": null,
+    "scheduled_for": null,
+    "published_at": "2026-12-11T05:36:36Z",
+    "created_at": "2026-12-11T05:36:36Z",
+    "updated_at": "2026-12-11T05:36:36Z",
+    "custom_fields": {},
+    "content_json": "{}",
+    "content_html": "<p>Revised draft</p>",
+    "seo_title": "",
+    "seo_description": "",
+    "seo_noindex": false,
+    "canonical_url": ""
+  }
+}
+```
+
+## Parameters
+
+- `id` (path, required).
+
+Documented response codes: 200, 401, 403
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)

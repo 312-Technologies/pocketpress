@@ -387,6 +387,10 @@ footer.frame {border-top:0}
   .mast .bar {flex-wrap:wrap;row-gap:0;padding-block:6px}
   .mast nav {order:2;width:100%;gap:20px}
 }
+
+.prompt-details {margin-block:14px}
+.prompt-details summary {cursor:pointer;color:var(--ink);font-size:.92rem}
+#build-prompt {margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;color:var(--muted)}
 </style>
   <script>
     function openLegacyInstallLink() {
@@ -579,7 +583,7 @@ SOFTWARE.
 <header class="mast">
   <div class="frame bar">
     <a class="brand" href="#top"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTA4IDExMDgiIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiPgogIDx0aXRsZT5Qb2NrZXRQcmVzczwvdGl0bGU+CiAgPHJlY3Qgd2lkdGg9IjExMDgiIGhlaWdodD0iMTEwOCIgcng9IjIzMiIgZmlsbD0iIzE2MTYxNiIvPgogIDxnIGZpbGw9IiNmZmY3ZWQiPgogICAgPHBhdGggZD0iTTI0NSAyMDAgNjg1IDExMiA2OTggMTc2IDMwNyAyNDYgMzU2IDQ5NiAzMTAgNDgyWiIvPgogICAgPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMzUzIDI1OCA4MjYgMTc5IDg1MSA0MDAgMzc2IDQ5M1ogTTQxNiAzMjAgNDIzIDM3NCA3ODcgMzA5IDc4MCAyNTdaIi8+CiAgICA8cGF0aCBkPSJNMjQ5IDQ4NiAzNTQgNTE5IDg3MSA0MjAgODY4IDc3MVE4NjggODIwIDgyNyA4MzlMNTg3IDk2NVE1NjEgOTc5IDUzMyA5NjZMMjkxIDg0MVEyNDggODIxIDI0OCA3NzJaIi8+CiAgPC9nPgo8L3N2Zz4K" alt="" width="34" height="34">PocketPress</a>
-    <nav aria-label="Main navigation"><details class="nav-menu"><summary>Product<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-nav-arrow-down"></use></svg></summary><div class="mega-panel"><div><p>Publishing</p><a href="#feature-writing"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-journal-page"></use></svg><span>Posts &amp; pages</span></a><a href="#feature-workflow"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-calendar"></use></svg><span>Editorial workflow</span></a><a href="#feature-media"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-media-image"></use></svg><span>Media library</span></a></div><div><p>Workspace</p><a href="#feature-forms"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-input-field"></use></svg><span>Forms &amp; submissions</span></a><a href="#feature-discovery"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-rss-feed"></use></svg><span>Discovery &amp; migration</span></a><a href="#feature-team"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-group"></use></svg><span>Workspace &amp; team</span></a></div><div><p>Platform</p><a href="#feature-api"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code-brackets"></use></svg><span>API &amp; webhooks</span></a><a href="#feature-agents"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg><span>Agents &amp; MCP</span></a><a href="#feature-hosting"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-server"></use></svg><span>Hosting &amp; backups</span></a></div></div></details><details class="nav-menu"><summary>Developers<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-nav-arrow-down"></use></svg></summary><div class="mega-panel"><div><p>Build</p><a href="#developers"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"></use></svg><span>Integration guides</span></a><a href="https://github.com/312-Technologies/pocketpress/tree/v0.1.0-beta.10/sdk"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-packages"></use></svg><span>TypeScript SDK</span></a><a href="/docs/reference/"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-network"></use></svg><span>REST reference</span></a></div><div><p>Self-host</p><a href="install/"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-server"></use></svg><span>Installation</span></a><a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/docs/agent-api.md"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg><span>Agent API</span></a></div><div><p>Project</p><a href="https://github.com/312-Technologies/pocketpress"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"></use></svg><span>GitHub repository</span></a><a href="https://github.com/312-Technologies/pocketpress/releases"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"></use></svg><span>Releases</span></a><a href="https://github.com/312-Technologies/pocketpress/issues"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-git-fork"></use></svg><span>Issue tracker</span></a></div></div></details><a class="doc-link" href="/docs/"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"></use></svg>Docs</a>
+    <nav aria-label="Main navigation"><details class="nav-menu"><summary>Product<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-nav-arrow-down"></use></svg></summary><div class="mega-panel"><div><p>Publishing</p><a href="#feature-writing"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-journal-page"></use></svg><span>Posts &amp; pages</span></a><a href="#feature-workflow"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-calendar"></use></svg><span>Editorial workflow</span></a><a href="#feature-media"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-media-image"></use></svg><span>Media library</span></a></div><div><p>Workspace</p><a href="#feature-forms"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-input-field"></use></svg><span>Forms &amp; submissions</span></a><a href="#feature-discovery"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-rss-feed"></use></svg><span>Discovery &amp; migration</span></a><a href="#feature-team"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-group"></use></svg><span>Workspace &amp; team</span></a></div><div><p>Platform</p><a href="#feature-api"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code-brackets"></use></svg><span>API &amp; webhooks</span></a><a href="#feature-agents"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg><span>Agents &amp; MCP</span></a><a href="#feature-hosting"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-server"></use></svg><span>Hosting &amp; backups</span></a></div></div></details><details class="nav-menu"><summary>Developers<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-nav-arrow-down"></use></svg></summary><div class="mega-panel"><div><p>Build</p><a href="#developers"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"></use></svg><span>Integration guides</span></a><a href="https://github.com/312-Technologies/pocketpress/tree/v0.1.0-beta.11/sdk"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-packages"></use></svg><span>TypeScript SDK</span></a><a href="/docs/reference/"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-network"></use></svg><span>REST reference</span></a></div><div><p>Self-host</p><a href="install/"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-server"></use></svg><span>Installation</span></a><a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.11/docs/agent-api.md"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-terminal"></use></svg><span>Agent API</span></a></div><div><p>Project</p><a href="https://github.com/312-Technologies/pocketpress"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"></use></svg><span>GitHub repository</span></a><a href="https://github.com/312-Technologies/pocketpress/releases"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"></use></svg><span>Releases</span></a><a href="https://github.com/312-Technologies/pocketpress/issues"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-git-fork"></use></svg><span>Issue tracker</span></a></div></div></details><a class="doc-link" href="/docs/"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"></use></svg>Docs</a>
       <a class="doc-link" href="/docs/reference/">API Reference</a>
     </nav>
     <div class="utility"><a class="repo" aria-label="GitHub" href="https://github.com/312-Technologies/pocketpress"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"></use></svg><span>GitHub</span></a><a class="primary" href="install/"><span class="roll"><span>Generate tokens</span><span aria-hidden="true">Generate tokens</span></span></a></div>
@@ -634,9 +638,9 @@ SOFTWARE.
     </section>
     <section class="stack frame" aria-label="Frontend integrations"><p>Bring your own frontend.</p>
       <div class="frameworks">
-        <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/docs/integration.md#nextjs-app-router">Next<small>.js</small></a>
-        <a class="astro" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/docs/integration.md#astro">astro</a>
-        <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/docs/integration.md#sveltekit">SvelteKit</a>
+        <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.11/docs/integration.md#nextjs-app-router">Next<small>.js</small></a>
+        <a class="astro" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.11/docs/integration.md#astro">astro</a>
+        <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.11/docs/integration.md#sveltekit">SvelteKit</a>
         <a class="rest" href="/docs/reference/">{ } REST</a>
       </div>
     </section>
@@ -711,14 +715,29 @@ SOFTWARE.
           <button type="button" data-framework="svelte" aria-pressed="false">SvelteKit</button>
         </div>
       </div>
-      <a class="framework-guide" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/docs/integration.md#nextjs-app-router">Read the Next.js guide</a>
+      <a class="framework-guide" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.11/docs/integration.md#nextjs-app-router">Read the Next.js guide</a>
     </div>
       <pre class="sdk-sample"><code>const blog = createPocketPressClient({ baseUrl });
 const { data: posts } = await blog.posts.list();</code></pre>
     </div>
     <div id="panel-vibe" class="audience-panel example-card" role="tabpanel" aria-labelledby="tab-vibe" tabindex="0" hidden>
       <h3>Give your AI editor a starting point.</h3>
-      <p id="build-prompt">Add a blog to my existing site. Ask me for my PocketPress URL, then fetch published posts from /api/v1/posts. Use /api/v1/posts/{slug} for each article. Match my site's typography and navigation, and design an empty state for the first post.</p>
+      <p>Copy this prompt into your AI editor to add a blog index and article pages to your existing site. Have your PocketPress URL ready.</p>
+      <details class="prompt-details"><summary>Read the full prompt</summary>
+        <div id="build-prompt">Add a blog to my existing website using PocketPress. I want to write in PocketPress and have published posts appear on my site.
+
+1. Get to know my site. Check which framework, routes, styles and components it already uses. Reuse them. If you cannot find my PocketPress URL, ask me for it. It is the address where I open PocketPress, for example https://press.example.com.
+
+2. Connect to my blog. Read https://pocketpress.312.sh/docs/index.md first. For exact routes, inputs and responses, follow https://pocketpress.312.sh/llms.txt. Store the instance address as POCKETPRESS_URL. Try a read-only request to /api/v1/posts?per_page=1. If access is disabled, explain how to enable public reads or use a server-side content:read key. Tell me where to save a key locally if needed. Keep keys out of chat, browser code and Git.
+
+3. Build the blog index. Follow the site’s routing conventions and use /blog unless it already has a blog route. Fetch /api/v1/posts?view=summary&amp;page=1&amp;per_page=10. Read posts from data and use meta.page and meta.total_pages for Previous and Next. Show each title, excerpt, publication date and cover image when available. Link each title to its article and add Blog to the existing navigation.
+
+4. Build the article page. Fetch /api/v1/posts/{slug}?include=blocks using the actual URL-encoded slug. Show the title, author, date and body. Render the ordered blocks using the site’s typography and components. Walk children for inline text and nested lists. For older PocketPress versions or content your renderer cannot represent, use the sanitized content_html for the whole article. Use seo.title and seo.description for page metadata, falling back to the post title and excerpt. The complete plain-text body is in content_text. If you see a form-embed block, fetch /api/v1/forms/{slug} with its slug and render the returned fields and steps in order.
+
+5. Handle everyday cases. An empty blog should say “No posts yet.” A missing article should use the site&#x27;s 404 page. If PocketPress is temporarily unreachable, show a retry option. Keep the layouts readable on phones. Use real published posts and leave my content and drafts untouched.
+
+6. Check the result. Run the project’s build and relevant tests. Try opening the index, an article and a missing slug. Check pagination if there is a second page. Tell me which files changed, where to set the URL, and which local page to open. If I have no published posts yet, tell me how to publish the first one so I can verify the article layout.</div>
+      </details>
       <button type="button" class="example-action" id="copy-prompt">Copy prompt</button>
       <span class="prompt-status" role="status" id="prompt-feedback"></span>
     </div>
@@ -1036,6 +1055,7 @@ document.getElementById('copy-prompt').addEventListener('click', async () => {
     feedback.textContent = 'Copied.';
   } catch {
     const range = document.createRange();
+    prompt.closest('details').open = true;
     range.selectNodeContents(prompt);
     const selection = window.getSelection();
     selection.removeAllRanges();

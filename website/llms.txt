@@ -1,0 +1,27 @@
+# PocketPress
+
+
+> Self-hosted blog infrastructure. Use the Content API for frontend reads, the Admin API for administration and the Agent API for scoped agent operations.
+
+
+## Guides and API reference
+
+- [Content API quickstart](https://pocketpress.312.sh/docs/index.md)
+- [Installation tokens](https://pocketpress.312.sh/docs/install.md)
+- [AI editor integration prompt](https://pocketpress.312.sh/docs/blog-prompt.md)
+- [PocketPress](https://pocketpress.312.sh/docs/guides/README.md)
+- [`@pocketpress/sdk`](https://pocketpress.312.sh/docs/guides/sdk/README.md)
+- [PocketPress e2e](https://pocketpress.312.sh/docs/guides/e2e/README.md)
+- [Agent API and MCP](https://pocketpress.312.sh/docs/guides/docs/agent-api.md)
+- [Import a Ghost or WordPress blog](https://pocketpress.312.sh/docs/guides/docs/blog-export-import.md)
+- [Hello, world](https://pocketpress.312.sh/docs/guides/docs/examples/import-post.md)
+- [Connecting your frontend to PocketPress](https://pocketpress.312.sh/docs/guides/docs/integration.md)
+- [Importing Markdown](https://pocketpress.312.sh/docs/guides/docs/markdown-import.md)
+- [Install PocketPress on Dokploy](https://pocketpress.312.sh/docs/guides/docs/dokploy.md)
+- [API Reference and individual endpoint examples](https://pocketpress.312.sh/docs/reference/index.md)
+
+## Machine-readable files
+
+- [OpenAPI 3.1 schema](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+- [Request and response examples](https://pocketpress.312.sh/docs/reference/examples.json)
+- [Complete documentation in one file](https://pocketpress.312.sh/llms-full.txt)

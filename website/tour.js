@@ -278,6 +278,7 @@ document.getElementById('copy-prompt').addEventListener('click', async () => {
     feedback.textContent = 'Copied.';
   } catch {
     const range = document.createRange();
+    prompt.closest('details').open = true;
     range.selectNodeContents(prompt);
     const selection = window.getSelection();
     selection.removeAllRanges();

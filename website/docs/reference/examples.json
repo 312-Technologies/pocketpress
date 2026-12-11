@@ -2089,20 +2089,109 @@
     "response": {
       "value": {
         "data": {
-          "captcha_provider": "turnstile",
           "name": "Contact",
           "slug": "contact",
           "fields": [
             {
+              "key": "text",
+              "label": "Name",
+              "type": "text",
+              "required": false,
+              "step_id": "contact",
+              "placeholder": "Your name",
+              "help_text": "Enter your full name.",
+              "min_length": 1,
+              "max_length": 100,
+              "width": "half",
+              "new_row": true
+            },
+            {
               "key": "email",
-              "label": "Your email",
+              "label": "Email address",
               "type": "email",
-              "required": true
+              "required": true,
+              "step_id": "contact"
+            },
+            {
+              "key": "tel",
+              "label": "Telephone",
+              "type": "tel",
+              "required": false,
+              "step_id": "contact"
+            },
+            {
+              "key": "url",
+              "label": "Website",
+              "type": "url",
+              "required": false,
+              "step_id": "contact"
+            },
+            {
+              "key": "number",
+              "label": "Team size",
+              "type": "number",
+              "required": false,
+              "step_id": "contact",
+              "min": 1,
+              "max": 100
+            },
+            {
+              "key": "select",
+              "label": "Topic",
+              "type": "select",
+              "required": false,
+              "step_id": "message",
+              "options": [
+                "Support",
+                "Feedback"
+              ]
+            },
+            {
+              "key": "radio",
+              "label": "Contact method",
+              "type": "radio",
+              "required": false,
+              "step_id": "message",
+              "options": [
+                "Email",
+                "Phone"
+              ]
+            },
+            {
+              "key": "checkbox",
+              "label": "Send updates",
+              "type": "checkbox",
+              "required": false,
+              "step_id": "message"
+            },
+            {
+              "key": "date",
+              "label": "Preferred date",
+              "type": "date",
+              "required": false,
+              "step_id": "message"
+            },
+            {
+              "key": "textarea",
+              "label": "Message",
+              "type": "textarea",
+              "required": false,
+              "step_id": "message"
             }
           ],
-          "submit_label": "Get in touch",
-          "success_message": "Your message is on its way.",
-          "captcha_site_key": "EXAMPLE_CAPTCHA_SITE_KEY"
+          "steps": [
+            {
+              "id": "contact",
+              "title": "About you",
+              "description": "How can we reach you?"
+            },
+            {
+              "id": "message",
+              "title": "Your message"
+            }
+          ],
+          "submit_label": "Send",
+          "success_message": "Thanks for writing."
         }
       }
     },
@@ -2230,7 +2319,10 @@
                 }
               ]
             }
-          ]
+          ],
+          "content_text": "Release notes\n\nFirst update.",
+          "kind": "page",
+          "created_at": "2026-12-11T05:35:32Z"
         }
       }
     },
@@ -2344,7 +2436,10 @@
                 }
               ]
             }
-          ]
+          ],
+          "content_text": "Release notes\n\nFirst update.",
+          "kind": "post",
+          "created_at": "2026-12-11T05:35:28Z"
         }
       }
     },
@@ -2419,7 +2514,10 @@
                 }
               ]
             }
-          ]
+          ],
+          "content_text": "Release notes\n\nFirst update.",
+          "kind": "page",
+          "created_at": "2026-12-11T05:36:32Z"
         }
       }
     },
@@ -2494,7 +2592,10 @@
                 }
               ]
             }
-          ]
+          ],
+          "content_text": "Release notes\n\nFirst update.",
+          "kind": "post",
+          "created_at": "2026-12-11T05:36:25Z"
         }
       }
     },

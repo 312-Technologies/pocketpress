@@ -1,0 +1,29 @@
+# POST /api/admin/v1/backups
+
+POST /api/admin/v1/backups
+
+Access: Owner session
+
+## Request
+
+```http
+POST /api/admin/v1/backups
+Cookie: pp_session=EXAMPLE_SESSION
+Content-Type: application/json
+
+{}
+```
+
+## Response · 201 application/json
+
+```json
+{
+  "name": "pocketpress-backup-20261201-120000-example.zip",
+  "created_at": "2026-12-01T12:00:00Z",
+  "size": 8452
+}
+```
+
+Documented response codes: 201, 401, 403
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)

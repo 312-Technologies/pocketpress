@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101010">
   <meta name="description" content="Request and response examples for the PocketPress content, administration and agent APIs.">
+  <link rel="alternate" type="text/markdown" href="/docs/reference/index.md">
   <title>API Reference · PocketPress Docs</title>
   <link rel="icon" href="assets/pocketpress.svg">
   <link rel="stylesheet" href="docs.css">
@@ -15,9 +16,10 @@
   <main>
     <aside><nav aria-label="Endpoint groups"><p>API reference</p><a href="#content-api">Content and delivery</a><a href="#admin">Administration</a><a href="#agent">Agent API</a><a href="/docs/">Integration guide ↗</a></nav></aside>
     <article id="content">
-      <div class="intro"><small>API v1 · v0.1.0-beta.10</small><h1>API Reference</h1>
+      <div class="intro"><small>API v1 · v0.1.0-beta.11</small><h1>API Reference</h1>
         <p>Find a route, its access requirements and an example exchange. Replace path parameters and example credentials with values from your instance.</p>
         <p><a href="./openapi.yaml" download>OpenAPI 3.1</a> · <a href="./examples.json" download>Example data</a> · <a href="https://github.com/312-Technologies/pocketpress/pull/25">API changes ↗</a></p>
+        <p class="doc-formats"><a href="/docs/reference/index.md">View as Markdown</a> · <a href="/llms.txt">LLM docs index</a> · <a href="/llms-full.txt">Full text</a></p>
       </div>
       <section><h2>Reading the examples</h2>
         <p>Content reads return published entries. With the public API switched off, send a server-side <code>Authorization: Bearer</code> credential with <code>content:read</code>. Admin operations use the session cookie from login. Agent operations use an agent key with the scope shown for each route.</p>

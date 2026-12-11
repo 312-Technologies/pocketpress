@@ -450,7 +450,7 @@ paths:
                 - data
                 properties:
                   data:
-                    $ref: '#/components/schemas/Post'
+                    $ref: '#/components/schemas/PostDetail'
               examples:
                 sample:
                   $ref: examples.json#/get_api_v1_posts_slug/response
@@ -572,7 +572,7 @@ paths:
                 - data
                 properties:
                   data:
-                    $ref: '#/components/schemas/Post'
+                    $ref: '#/components/schemas/PostDetail'
               examples:
                 sample:
                   $ref: examples.json#/get_api_v1_pages_slug/response
@@ -706,7 +706,7 @@ paths:
                 - data
                 properties:
                   data:
-                    $ref: '#/components/schemas/Post'
+                    $ref: '#/components/schemas/PostDetail'
               examples:
                 sample:
                   $ref: examples.json#/get_api_v1_preview_posts_slug/response
@@ -774,7 +774,7 @@ paths:
                 - data
                 properties:
                   data:
-                    $ref: '#/components/schemas/Post'
+                    $ref: '#/components/schemas/PostDetail'
               examples:
                 sample:
                   $ref: examples.json#/get_api_v1_preview_pages_slug/response
@@ -6795,10 +6795,14 @@ components:
         width: {type: integer}
         height: {type: integer}
         checked: {type: boolean}
+    PostDetail:
+      allOf:
+      - $ref: '#/components/schemas/Post'
+      - type: object
+        required: [kind, created_at, content_text, locale, translations, metadata]
     Post:
       type: object
-      description: 'Never carries admin-only/internal fields: no status, content_json, content_text, scheduled_for,
-        timestamps other than published_at and updated_at, or author email/role.'
+      description: 'Never carries admin-only/internal fields: no status, content_json, scheduled_for, internal reviews or author email/role.'
       required:
       - id
       - title
@@ -6822,6 +6826,17 @@ components:
           type: string
         excerpt:
           type: string
+        content_text:
+          type: string
+          description: Full plain-text body, including paragraph breaks. Always returned on detail and authorized preview reads. Empty for entries without text.
+        created_at:
+          type: string
+          format: date-time
+          description: Creation timestamp on detail and preview reads.
+        kind:
+          type: string
+          enum: [post, page]
+          description: Entry kind on detail and preview reads.
         blocks:
           type: array
           description: Ordered top-level editor nodes when include=blocks is requested. Nested inline and list nodes are in children. Legacy HTML is converted when possible.

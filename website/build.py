@@ -5,6 +5,7 @@ from pathlib import Path
 import json
 import re
 
+from llm_docs import build as build_llm_docs
 from reference import render
 from syntax import code_markup
 
@@ -20,6 +21,9 @@ def asset_uri(match):
 
 def build_page(source, stylesheet, script, destination):
     page = (root / source).read_text()
+    if source == "page.html":
+        prompt = (root / "docs/blog-prompt.md").read_text().strip()
+        page = page.replace("<!-- blog integration prompt -->", escape(prompt))
     if source == "reference.html":
         catalog = json.loads((root / "docs/reference/examples.json").read_text())
         page = render(page, catalog)
@@ -50,3 +54,4 @@ if __name__ == "__main__":
     build_page("install.html", "install.css", "setup.js", "install/index.html")
     build_page("docs.html", "docs.css", None, "docs/index.html")
     build_page("reference.html", "docs.css", "reference.js", "docs/reference/index.html")
+    build_llm_docs()

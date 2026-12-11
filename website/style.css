@@ -377,3 +377,7 @@ footer.frame {border-top:0}
   .mast .bar {flex-wrap:wrap;row-gap:0;padding-block:6px}
   .mast nav {order:2;width:100%;gap:20px}
 }
+
+.prompt-details {margin-block:14px}
+.prompt-details summary {cursor:pointer;color:var(--ink);font-size:.92rem}
+#build-prompt {margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;color:var(--muted)}

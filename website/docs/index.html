@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101010">
   <meta name="description" content="Connect your blog to PocketPress. Read posts and pages, preview drafts and publish feeds with the v1 content API.">
+  <link rel="alternate" type="text/markdown" href="/docs/index.md">
   <title>Content API · PocketPress Docs</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTA4IDExMDgiIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiPgogIDx0aXRsZT5Qb2NrZXRQcmVzczwvdGl0bGU+CiAgPHJlY3Qgd2lkdGg9IjExMDgiIGhlaWdodD0iMTEwOCIgcng9IjIzMiIgZmlsbD0iIzE2MTYxNiIvPgogIDxnIGZpbGw9IiNmZmY3ZWQiPgogICAgPHBhdGggZD0iTTI0NSAyMDAgNjg1IDExMiA2OTggMTc2IDMwNyAyNDYgMzU2IDQ5NiAzMTAgNDgyWiIvPgogICAgPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMzUzIDI1OCA4MjYgMTc5IDg1MSA0MDAgMzc2IDQ5M1ogTTQxNiAzMjAgNDIzIDM3NCA3ODcgMzA5IDc4MCAyNTdaIi8+CiAgICA8cGF0aCBkPSJNMjQ5IDQ4NiAzNTQgNTE5IDg3MSA0MjAgODY4IDc3MVE4NjggODIwIDgyNyA4MzlMNTg3IDk2NVE1NjEgOTc5IDUzMyA5NjZMMjkxIDg0MVEyNDggODIxIDI0OCA3NzJaIi8+CiAgPC9nPgo8L3N2Zz4K">
   <style>
@@ -73,6 +74,7 @@ pre code :is(.p,.o) {color:#c3c6ce}
 
 .reference-cta {display:inline-flex;align-items:center;gap:12px;margin-top:18px;padding:8px 14px;border:1px solid #525252;border-radius:5px;color:#f5f5f5;text-decoration:none;font-size:.95rem}
 .reference-cta:hover,.reference-cta:focus-visible {border-color:#aaa;background:#202020}
+.intro .doc-formats {font-size:.89rem;margin-top:12px}
 </style>
 <!-- Bundled asset licenses
 Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
@@ -202,15 +204,17 @@ SOFTWARE.
       <a href="#quickstart">First request</a>
       <a href="#posts">Posts and pages</a>
       <a href="#blocks">Content blocks</a>
+      <a href="#forms">Form fields</a>
       <a href="#access">Access and previews</a>
       <a href="#sdk">TypeScript SDK</a>
       <a href="/docs/reference/">API Reference</a>
     </nav></aside>
     <article id="content">
-      <div class="intro"><small>Developer documentation · v0.1.0-beta.10</small>
+      <div class="intro"><small>Developer documentation · v0.1.0-beta.11</small>
         <h1>Content API</h1>
         <p>Write in PocketPress and render the result on your own site. Your frontend can read published content from any PocketPress instance over HTTP.</p>
         <a class="reference-cta" href="/docs/reference/">Browse API Reference <span aria-hidden="true">→</span></a>
+        <p class="doc-formats"><a href="/docs/index.md">View as Markdown</a> · <a href="/llms.txt">LLM docs index</a> · <a href="/llms-full.txt">Full text</a></p>
       </div>
       <section id="quickstart"><h2>Make your first request</h2>
         <p>Finish setup, enable the public API under <strong>Settings → General</strong>, and publish a post. Replace the local address below with your PocketPress URL if you host it elsewhere.</p>
@@ -240,6 +244,8 @@ curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;<
 <span class="p">}</span></code></pre>
         <p>Use <code>/api/v1/pages</code> for standalone pages. For a post archive, start at <code>page=1</code> and continue up to <code>meta.total_pages</code>. The default page size is 20 and the maximum is 100.</p>
         <p>Search posts with <code>?q=release</code>, filter by category or tag slug with <code>?category=journal</code> or <code>?tag=design</code>, and sort by newest first with <code>?sort=-published_at</code>.</p>
+        <p>Every post and page detail includes the complete plain-text body in <code>data.content_text</code> and sanitized HTML in <code>data.content_html</code>. Paragraphs in plain text are separated by a blank line. Use <code>excerpt</code> for a short introduction.</p>
+        <p>Read the entry’s <code>kind</code>, title, slug, author, cover image, categories, tags and featured flag alongside <code>created_at</code>, <code>published_at</code> and <code>updated_at</code>. <code>seo</code> holds the title, description, canonical URL, Open Graph image and optional <code>noindex</code> flag. Use <code>locale</code> and <code>translations</code> for language navigation, <code>metadata</code> for arbitrary page data and <code>custom_fields</code> for fields configured for public delivery.</p>
       </section>
       <section id="blocks"><h2>Render content blocks</h2>
         <p>PocketPress uses Lexical to power its post and page editor. A heading, a paragraph, or an image is a block you can render with your own frontend components.</p>
@@ -257,6 +263,18 @@ curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;<
         <p>Switch on <code>type</code> to choose a frontend component. Headings carry <code>tag</code>, images carry <code>src</code> and <code>altText</code>, links carry <code>url</code>, and forms carry <code>slug</code>. Lexical text formatting is a bitmask, so <code>format &amp; 1</code> detects bold text. Render text as text nodes.</p>
         <p>The same option works for authorized post and page previews. With the SDK, use <code>blog.posts.get(slug, { includeBlocks: true })</code>. For older HTML imports, PocketPress converts the markup it recognizes. Use <code>content_html</code> when you need the full sanitized HTML.</p>
       </section>
+      <section id="forms"><h2>Render a published form</h2>
+        <p>A Lexical <code>form-embed</code> block carries a <code>slug</code>. Use that slug to read the published definition. The response includes every field in designer order.</p>
+        <pre><code data-lang="javascript"><span class="kd">const</span><span class="w"> </span><span class="nx">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">URL</span><span class="p">(</span><span class="s2">&quot;/api/v1/forms/&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">encodeURIComponent</span><span class="p">(</span><span class="nx">block</span><span class="p">.</span><span class="nx">slug</span><span class="p">),</span><span class="w"> </span><span class="nx">base</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="nx">url</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">res</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="s2">&quot;Form unavailable&quot;</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="nx">form</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">field</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">form</span><span class="p">.</span><span class="nx">fields</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">field</span><span class="p">.</span><span class="nx">key</span><span class="p">,</span><span class="w"> </span><span class="nx">field</span><span class="p">.</span><span class="nx">type</span><span class="p">,</span><span class="w"> </span><span class="nx">field</span><span class="p">.</span><span class="nx">label</span><span class="p">,</span><span class="w"> </span><span class="nx">field</span><span class="p">.</span><span class="nx">required</span><span class="p">);</span>
+<span class="p">}</span></code></pre>
+        <p>Use <code>type</code> to render text, textarea, email, telephone (<code>tel</code>), URL, number, date, checkbox, select or radio controls. Select and radio fields carry ordered <code>options</code>. Optional attributes include <code>placeholder</code>, <code>help_text</code>, numeric bounds (<code>min</code>, <code>max</code>), length limits (<code>min_length</code>, <code>max_length</code>) and layout (<code>width</code>, <code>new_row</code>).</p>
+        <p>For multi-step forms, follow <code>steps</code> in order and match each field’s <code>step_id</code>. Use <code>submit_label</code> on the button and <code>success_message</code> after submission. When configured, <code>captcha_provider</code> and <code>captcha_site_key</code> identify the public widget. Send answers keyed by <code>field.key</code> to the form’s submissions endpoint. <a href="/docs/reference/#get_api_v1_forms_slug">See the complete ten-field example →</a></p>
+      </section>
       <section id="access"><h2>Access and previews</h2>
         <p>Public reads work without a key. For browser requests from a different origin, add your frontend origin to the CORS allowlist. For a private blog, create a <code>content:read</code> key in <strong>Settings → API keys</strong> and use it in your frontend’s server environment.</p>
         <pre><code data-lang="bash">curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$POCKETPRESS_URL</span><span class="s2">/api/v1/posts&quot;</span><span class="w"> </span><span class="se">\</span>
@@ -265,7 +283,7 @@ curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;<
         <p>A <code>404</code> with <code>error.code</code> set to <code>api_disabled</code> means the public API is off or setup is incomplete. A <code>401</code> on a preview can mean the token expired. Generate a fresh preview from the editor.</p>
       </section>
       <section id="sdk"><h2>Use the TypeScript SDK</h2>
-        <p>From a checkout of <a href="https://github.com/312-Technologies/pocketpress/tree/v0.1.0-beta.10">v0.1.0-beta.10</a>, build and pack the SDK. Then install the resulting tarball in your frontend project.</p>
+        <p>From a checkout of <a href="https://github.com/312-Technologies/pocketpress/tree/v0.1.0-beta.11">v0.1.0-beta.11</a>, build and pack the SDK. Then install the resulting tarball in your frontend project.</p>
         <pre><code data-lang="bash">npm<span class="w"> </span>ci<span class="w"> </span>--prefix<span class="w"> </span>sdk
 npm<span class="w"> </span>run<span class="w"> </span>build<span class="w"> </span>--prefix<span class="w"> </span>sdk
 npm<span class="w"> </span>pack<span class="w"> </span>./sdk<span class="w"> </span>--pack-destination<span class="w"> </span>./sdk</code></pre>
@@ -273,11 +291,11 @@ npm<span class="w"> </span>pack<span class="w"> </span>./sdk<span class="w"> </s
 
 <span class="kd">const</span><span class="w"> </span><span class="nx">blog</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createPocketPressClient</span><span class="p">({</span><span class="w"> </span><span class="nx">baseUrl</span><span class="o">:</span><span class="w"> </span><span class="kt">process.env.POCKETPRESS_URL</span><span class="o">!</span><span class="w"> </span><span class="p">});</span>
 <span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="kt">posts</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">blog</span><span class="p">.</span><span class="nx">posts</span><span class="p">.</span><span class="nx">list</span><span class="p">({</span><span class="w"> </span><span class="nx">page</span><span class="o">:</span><span class="w"> </span><span class="kt">1</span><span class="w"> </span><span class="p">});</span></code></pre>
-        <p>Follow the <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/docs/integration.md">frontend integration guide</a> for framework examples.</p>
+        <p>Follow the <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.11/docs/integration.md">frontend integration guide</a> for framework examples.</p>
       </section>
       <section id="reference"><h2>Endpoint reference</h2>
         <p><a href="/docs/reference/">Browse all endpoints with request and response examples ↗</a>.</p>
-        <p>Append these paths to <code>/api/v1</code> on your instance. Use the <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/api/openapi.yaml">OpenAPI specification ↗</a> for request schemas and response fields.</p>
+        <p>Append these paths to <code>/api/v1</code> on your instance. Use the <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.11/api/openapi.yaml">OpenAPI specification ↗</a> for request schemas and response fields.</p>
         <dl class="routes">
           <dt>GET /posts · /pages</dt><dd>List published content. Append <code>/{slug}</code> to read one entry.</dd>
           <dt>GET /authors · /categories · /tags</dt><dd>Browse authors and terms. Append <code>/{slug}/posts</code> for the associated post archive.</dd>

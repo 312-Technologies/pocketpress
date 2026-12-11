@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101010">
   <meta name="description" content="Request and response examples for the PocketPress content, administration and agent APIs.">
+  <link rel="alternate" type="text/markdown" href="/docs/reference/index.md">
   <title>API Reference · PocketPress Docs</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTA4IDExMDgiIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiPgogIDx0aXRsZT5Qb2NrZXRQcmVzczwvdGl0bGU+CiAgPHJlY3Qgd2lkdGg9IjExMDgiIGhlaWdodD0iMTEwOCIgcng9IjIzMiIgZmlsbD0iIzE2MTYxNiIvPgogIDxnIGZpbGw9IiNmZmY3ZWQiPgogICAgPHBhdGggZD0iTTI0NSAyMDAgNjg1IDExMiA2OTggMTc2IDMwNyAyNDYgMzU2IDQ5NiAzMTAgNDgyWiIvPgogICAgPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMzUzIDI1OCA4MjYgMTc5IDg1MSA0MDAgMzc2IDQ5M1ogTTQxNiAzMjAgNDIzIDM3NCA3ODcgMzA5IDc4MCAyNTdaIi8+CiAgICA8cGF0aCBkPSJNMjQ5IDQ4NiAzNTQgNTE5IDg3MSA0MjAgODY4IDc3MVE4NjggODIwIDgyNyA4MzlMNTg3IDk2NVE1NjEgOTc5IDUzMyA5NjZMMjkxIDg0MVEyNDggODIxIDI0OCA3NzJaIi8+CiAgPC9nPgo8L3N2Zz4K">
   <style>
@@ -73,6 +74,7 @@ pre code :is(.p,.o) {color:#c3c6ce}
 
 .reference-cta {display:inline-flex;align-items:center;gap:12px;margin-top:18px;padding:8px 14px;border:1px solid #525252;border-radius:5px;color:#f5f5f5;text-decoration:none;font-size:.95rem}
 .reference-cta:hover,.reference-cta:focus-visible {border-color:#aaa;background:#202020}
+.intro .doc-formats {font-size:.89rem;margin-top:12px}
 </style>
 <!-- Bundled asset licenses
 Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
@@ -199,9 +201,10 @@ SOFTWARE.
   <main>
     <aside><nav aria-label="Endpoint groups"><p>API reference</p><a href="#content-api">Content and delivery</a><a href="#admin">Administration</a><a href="#agent">Agent API</a><a href="/docs/">Integration guide ↗</a></nav></aside>
     <article id="content">
-      <div class="intro"><small>API v1 · v0.1.0-beta.10</small><h1>API Reference</h1>
+      <div class="intro"><small>API v1 · v0.1.0-beta.11</small><h1>API Reference</h1>
         <p>Find a route, its access requirements and an example exchange. Replace path parameters and example credentials with values from your instance.</p>
         <p><a href="./openapi.yaml" download>OpenAPI 3.1</a> · <a href="./examples.json" download>Example data</a> · <a href="https://github.com/312-Technologies/pocketpress/pull/25">API changes ↗</a></p>
+        <p class="doc-formats"><a href="/docs/reference/index.md">View as Markdown</a> · <a href="/llms.txt">LLM docs index</a> · <a href="/llms-full.txt">Full text</a></p>
       </div>
       <section><h2>Reading the examples</h2>
         <p>Content reads return published entries. With the public API switched off, send a server-side <code>Authorization: Bearer</code> credential with <code>content:read</code>. Admin operations use the session cookie from login. Agent operations use an agent key with the scope shown for each route.</p>
@@ -222,7 +225,7 @@ SOFTWARE.
       <h3>Request</h3><pre><code><span class="k">GET</span> <span class="s">/api/files/{id}/{filename}</span></code></pre>
 <small>No request body.</small>
       <h3>Response · 200 · image/png</h3><pre><code>Binary image/png bytes</code></pre>
-      <small><a href="#get_api_files_id_filename">Link to this endpoint</a></small>
+      <small><a href="#get_api_files_id_filename">Link to this endpoint</a> · <a href="./endpoints/get_api_files_id_filename.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_atom_xml" data-search="get /api/v1/atom.xml public when enabled, or api key · content:read atom feed of the latest published posts">
       <summary><span class="method">GET</span><span>/api/v1/atom.xml</span></summary>
@@ -231,7 +234,7 @@ SOFTWARE.
 <small>No request body.</small>
       <h3>Response · 200 · application/atom+xml</h3><pre><code><span class="cp">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;</span>
 <span class="nt">&lt;feed</span><span class="w"> </span><span class="na">xmlns=</span><span class="s">&quot;http://www.w3.org/2005/Atom&quot;</span><span class="nt">&gt;&lt;id&gt;</span>https://example.com<span class="nt">&lt;/id&gt;&lt;title&gt;</span>My<span class="w"> </span>Blog<span class="nt">&lt;/title&gt;&lt;updated&gt;</span>2026-12-11T05:36:31Z<span class="nt">&lt;/updated&gt;&lt;author&gt;&lt;name&gt;</span>My<span class="w"> </span>Blog<span class="nt">&lt;/name&gt;&lt;/author&gt;&lt;link</span><span class="w"> </span><span class="na">rel=</span><span class="s">&quot;alternate&quot;</span><span class="w"> </span><span class="na">href=</span><span class="s">&quot;https://example.com&quot;</span><span class="nt">&gt;&lt;/link&gt;&lt;entry&gt;&lt;id&gt;</span>urn:uuid:01a2639a-62b0-7e2c-99d4-47f8c6496fbb<span class="nt">&lt;/id&gt;&lt;title&gt;</span>live<span class="nt">&lt;/title&gt;&lt;link</span><span class="w"> </span><span class="na">rel=</span><span class="s">&quot;alternate&quot;</span><span class="w"> </span><span class="na">href=</span><span class="s">&quot;https://product.example.com/blog/live&quot;</span><span class="nt">&gt;&lt;/link&gt;&lt;published&gt;</span>2026-12-11T04:36:31Z<span class="nt">&lt;/published&gt;&lt;updated&gt;</span>2026-12-11T05:36:31Z<span class="nt">&lt;/updated&gt;&lt;summary</span><span class="w"> </span><span class="na">type=</span><span class="s">&quot;text&quot;</span><span class="nt">&gt;&lt;/summary&gt;&lt;author&gt;&lt;name&gt;</span>Owner<span class="nt">&lt;/name&gt;&lt;/author&gt;&lt;/entry&gt;&lt;/feed&gt;</span></code></pre>
-      <small><a href="#get_api_v1_atom_xml">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_atom_xml">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_atom_xml.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_authors" data-search="get /api/v1/authors?page=1&amp;per_page=20 public when enabled, or api key · content:read list active authors">
       <summary><span class="method">GET</span><span>/api/v1/authors</span></summary>
@@ -257,7 +260,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;total_pages&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_authors">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_authors">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_authors.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_authors_slug" data-search="get /api/v1/authors/{slug} public when enabled, or api key · content:read get an author by slug">
       <summary><span class="method">GET</span><span>/api/v1/authors/{slug}</span></summary>
@@ -275,7 +278,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;avatar&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_authors_slug">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_authors_slug">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_authors_slug.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_authors_slug_posts" data-search="get /api/v1/authors/{slug}/posts public when enabled, or api key · content:read list published posts by an author">
       <summary><span class="method">GET</span><span>/api/v1/authors/{slug}/posts</span></summary>
@@ -323,7 +326,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;total_pages&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_authors_slug_posts">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_authors_slug_posts">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_authors_slug_posts.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_categories" data-search="get /api/v1/categories?page=1&amp;per_page=20 public when enabled, or api key · content:read list all categories">
       <summary><span class="method">GET</span><span>/api/v1/categories</span></summary>
@@ -346,7 +349,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;total_pages&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_categories">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_categories">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_categories.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_categories_slug" data-search="get /api/v1/categories/{slug} public when enabled, or api key · content:read get a category by slug">
       <summary><span class="method">GET</span><span>/api/v1/categories/{slug}</span></summary>
@@ -361,7 +364,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_categories_slug">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_categories_slug">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_categories_slug.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_categories_slug_posts" data-search="get /api/v1/categories/{slug}/posts?search=cafe+subma&amp;per_page=1&amp;sort=title public when enabled, or api key · content:read list published posts in a category">
       <summary><span class="method">GET</span><span>/api/v1/categories/{slug}/posts</span></summary>
@@ -421,7 +424,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;total_pages&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_categories_slug_posts">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_categories_slug_posts">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_categories_slug_posts.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_feed_atom" data-search="get /api/v1/feed.atom public when enabled, or api key · content:read atom 1.0 feed of published posts">
       <summary><span class="method">GET</span><span>/api/v1/feed.atom</span></summary>
@@ -461,7 +464,7 @@ SOFTWARE.
 <span class="w">  </span><span class="nt">&lt;/entry&gt;</span>
 <span class="nt">&lt;/feed&gt;</span>
 </code></pre>
-      <small><a href="#get_api_v1_feed_atom">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_feed_atom">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_feed_atom.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_feed_rss" data-search="get /api/v1/feed.rss public when enabled, or api key · content:read rss 2.0 feed of published posts">
       <summary><span class="method">GET</span><span>/api/v1/feed.rss</span></summary>
@@ -492,7 +495,7 @@ SOFTWARE.
 <span class="w">  </span><span class="nt">&lt;/channel&gt;</span>
 <span class="nt">&lt;/rss&gt;</span>
 </code></pre>
-      <small><a href="#get_api_v1_feed_rss">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_feed_rss">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_feed_rss.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_feed_xml" data-search="get /api/v1/feed.xml public when enabled, or api key · content:read rss 2.0 feed of the latest published posts">
       <summary><span class="method">GET</span><span>/api/v1/feed.xml</span></summary>
@@ -501,7 +504,7 @@ SOFTWARE.
 <small>No request body.</small>
       <h3>Response · 200 · application/rss+xml</h3><pre><code><span class="cp">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;</span>
 <span class="nt">&lt;rss</span><span class="w"> </span><span class="na">version=</span><span class="s">&quot;2.0&quot;</span><span class="nt">&gt;&lt;channel&gt;&lt;title&gt;</span>My<span class="w"> </span>Blog<span class="nt">&lt;/title&gt;&lt;link&gt;</span>https://example.com<span class="nt">&lt;/link&gt;&lt;description&gt;</span>Latest<span class="w"> </span>posts<span class="w"> </span>from<span class="w"> </span>My<span class="w"> </span>Blog<span class="nt">&lt;/description&gt;&lt;language&gt;</span>en<span class="nt">&lt;/language&gt;&lt;lastBuildDate&gt;</span>Fri,<span class="w"> </span>11<span class="w"> </span>Dec<span class="w"> </span>2026<span class="w"> </span>05:36:31<span class="w"> </span>+0000<span class="nt">&lt;/lastBuildDate&gt;&lt;item&gt;&lt;title&gt;</span>live<span class="nt">&lt;/title&gt;&lt;link&gt;</span>https://product.example.com/blog/live<span class="nt">&lt;/link&gt;&lt;description&gt;&lt;/description&gt;&lt;guid</span><span class="w"> </span><span class="na">isPermaLink=</span><span class="s">&quot;false&quot;</span><span class="nt">&gt;</span>urn:uuid:01a2639a-62b0-7e2c-99d4-47f8c6496fbb<span class="nt">&lt;/guid&gt;&lt;pubDate&gt;</span>Fri,<span class="w"> </span>11<span class="w"> </span>Dec<span class="w"> </span>2026<span class="w"> </span>04:36:31<span class="w"> </span>+0000<span class="nt">&lt;/pubDate&gt;&lt;creator</span><span class="w"> </span><span class="na">xmlns=</span><span class="s">&quot;http://purl.org/dc/elements/1.1/&quot;</span><span class="nt">&gt;</span>Owner<span class="nt">&lt;/creator&gt;&lt;/item&gt;&lt;/channel&gt;&lt;/rss&gt;</span></code></pre>
-      <small><a href="#get_api_v1_feed_xml">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_feed_xml">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_feed_xml.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_forms_slug" data-search="get /api/v1/forms/{slug} public when enabled, or api key · content:read load the current published form for the hosted page or a headless frontend">
       <summary><span class="method">GET</span><span>/api/v1/forms/{slug}</span></summary>
@@ -510,23 +513,112 @@ SOFTWARE.
 <small>No request body.</small>
       <h3>Response · 200 · application/json</h3><pre><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;data&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;captcha_provider&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;turnstile&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Contact&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;slug&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;contact&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;fields&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;text&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Name&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;text&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;step_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;contact&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;placeholder&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Your name&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;help_text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Enter your full name.&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;min_length&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;max_length&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;width&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;half&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;new_row&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span>
 <span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;email&quot;</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Your email&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Email address&quot;</span><span class="p">,</span>
 <span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;email&quot;</span><span class="p">,</span>
-<span class="w">        </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">        </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;step_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;contact&quot;</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;tel&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Telephone&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;tel&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;step_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;contact&quot;</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;url&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Website&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;url&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;step_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;contact&quot;</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;number&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Team size&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;number&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;step_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;contact&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;min&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;max&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;select&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Topic&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;select&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;step_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;message&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;options&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">          </span><span class="s2">&quot;Support&quot;</span><span class="p">,</span>
+<span class="w">          </span><span class="s2">&quot;Feedback&quot;</span>
+<span class="w">        </span><span class="p">]</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;radio&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Contact method&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;radio&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;step_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;message&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;options&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">          </span><span class="s2">&quot;Email&quot;</span><span class="p">,</span>
+<span class="w">          </span><span class="s2">&quot;Phone&quot;</span>
+<span class="w">        </span><span class="p">]</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;checkbox&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Send updates&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;checkbox&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;step_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;message&quot;</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;date&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Preferred date&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;date&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;step_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;message&quot;</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;textarea&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Message&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;textarea&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;step_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;message&quot;</span>
 <span class="w">      </span><span class="p">}</span>
 <span class="w">    </span><span class="p">],</span>
-<span class="w">    </span><span class="nt">&quot;submit_label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Get in touch&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;success_message&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Your message is on its way.&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;captcha_site_key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;EXAMPLE_CAPTCHA_SITE_KEY&quot;</span>
+<span class="w">    </span><span class="nt">&quot;steps&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;contact&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;About you&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;How can we reach you?&quot;</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;message&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Your message&quot;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;submit_label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Send&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;success_message&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Thanks for writing.&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_forms_slug">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_forms_slug">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_forms_slug.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_v1_forms_slug_submissions" data-search="post /api/v1/forms/{slug}/submissions public when enabled, or api key · content:read submit visitor responses to a published form">
       <summary><span class="method">POST</span><span>/api/v1/forms/{slug}/submissions</span></summary>
@@ -546,7 +638,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;submitted&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_v1_forms_slug_submissions">Link to this endpoint</a></small>
+      <small><a href="#post_api_v1_forms_slug_submissions">Link to this endpoint</a> · <a href="./endpoints/post_api_v1_forms_slug_submissions.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_pages" data-search="get /api/v1/pages public when enabled, or api key · content:read list published standalone pages">
       <summary><span class="method">GET</span><span>/api/v1/pages</span></summary>
@@ -594,7 +686,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;total_pages&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_pages">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_pages">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_pages.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_pages_slug" data-search="get /api/v1/pages/{slug}?include=blocks public when enabled, or api key · content:read get a published standalone page by slug">
       <summary><span class="method">GET</span><span>/api/v1/pages/{slug}</span></summary>
@@ -659,10 +751,13 @@ SOFTWARE.
 <span class="w">          </span><span class="p">}</span>
 <span class="w">        </span><span class="p">]</span>
 <span class="w">      </span><span class="p">}</span>
-<span class="w">    </span><span class="p">]</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;content_text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Release notes\n\nFirst update.&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;page&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:35:32Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_pages_slug">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_pages_slug">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_pages_slug.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_posts" data-search="get /api/v1/posts?page=1&amp;per_page=20&amp;view=summary public when enabled, or api key · content:read list published posts">
       <summary><span class="method">GET</span><span>/api/v1/posts</span></summary>
@@ -687,7 +782,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;total_pages&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_posts">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_posts">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_posts.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_posts_slug" data-search="get /api/v1/posts/{slug}?include=blocks public when enabled, or api key · content:read get a published post by slug">
       <summary><span class="method">GET</span><span>/api/v1/posts/{slug}</span></summary>
@@ -757,10 +852,13 @@ SOFTWARE.
 <span class="w">          </span><span class="p">}</span>
 <span class="w">        </span><span class="p">]</span>
 <span class="w">      </span><span class="p">}</span>
-<span class="w">    </span><span class="p">]</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;content_text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Release notes\n\nFirst update.&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;post&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:35:28Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_posts_slug">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_posts_slug">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_posts_slug.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_preview_pages_slug" data-search="get /api/v1/preview/pages/{slug}?token=example_token&amp;include=blocks post or page preview token, or api key · preview:read preview a standalone page with a signed token">
       <summary><span class="method">GET</span><span>/api/v1/preview/pages/{slug}</span></summary>
@@ -824,10 +922,13 @@ SOFTWARE.
 <span class="w">          </span><span class="p">}</span>
 <span class="w">        </span><span class="p">]</span>
 <span class="w">      </span><span class="p">}</span>
-<span class="w">    </span><span class="p">]</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;content_text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Release notes\n\nFirst update.&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;page&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:32Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_preview_pages_slug">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_preview_pages_slug">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_preview_pages_slug.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_preview_posts_slug" data-search="get /api/v1/preview/posts/{slug}?token=example_token&amp;include=blocks post or page preview token, or api key · preview:read preview a post by slug with a signed token">
       <summary><span class="method">GET</span><span>/api/v1/preview/posts/{slug}</span></summary>
@@ -891,10 +992,13 @@ SOFTWARE.
 <span class="w">          </span><span class="p">}</span>
 <span class="w">        </span><span class="p">]</span>
 <span class="w">      </span><span class="p">}</span>
-<span class="w">    </span><span class="p">]</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;content_text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Release notes\n\nFirst update.&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;post&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:25Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_preview_posts_slug">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_preview_posts_slug">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_preview_posts_slug.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_redirects_pages_slug" data-search="get /api/v1/redirects/pages/{slug} public when enabled, or api key · content:read resolve a former public slug to the entry&#x27;s current slug">
       <summary><span class="method">GET</span><span>/api/v1/redirects/pages/{slug}</span></summary>
@@ -908,7 +1012,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;to_slug&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;page-three&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_redirects_pages_slug">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_redirects_pages_slug">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_redirects_pages_slug.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_redirects_posts_slug" data-search="get /api/v1/redirects/posts/{slug} public when enabled, or api key · content:read resolve a former public slug to the entry&#x27;s current slug">
       <summary><span class="method">GET</span><span>/api/v1/redirects/posts/{slug}</span></summary>
@@ -922,7 +1026,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;to_slug&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;post-three&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_redirects_posts_slug">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_redirects_posts_slug">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_redirects_posts_slug.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_sitemap_xml" data-search="get /api/v1/sitemap.xml public when enabled, or api key · content:read xml sitemap of published post and page urls">
       <summary><span class="method">GET</span><span>/api/v1/sitemap.xml</span></summary>
@@ -931,7 +1035,7 @@ SOFTWARE.
 <small>No request body.</small>
       <h3>Response · 200 · application/xml</h3><pre><code><span class="cp">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;</span>
 <span class="nt">&lt;urlset</span><span class="w"> </span><span class="na">xmlns=</span><span class="s">&quot;http://www.sitemaps.org/schemas/sitemap/0.9&quot;</span><span class="nt">&gt;&lt;url&gt;&lt;loc&gt;</span>https://product.example.com/blog/live<span class="nt">&lt;/loc&gt;&lt;lastmod&gt;</span>2026-12-11T05:36:31Z<span class="nt">&lt;/lastmod&gt;&lt;/url&gt;&lt;/urlset&gt;</span></code></pre>
-      <small><a href="#get_api_v1_sitemap_xml">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_sitemap_xml">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_sitemap_xml.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_tags" data-search="get /api/v1/tags?page=1&amp;per_page=20 public when enabled, or api key · content:read list all tags">
       <summary><span class="method">GET</span><span>/api/v1/tags</span></summary>
@@ -953,7 +1057,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;total_pages&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_tags">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_tags">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_tags.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_tags_slug" data-search="get /api/v1/tags/{slug} public when enabled, or api key · content:read get a tag by slug">
       <summary><span class="method">GET</span><span>/api/v1/tags/{slug}</span></summary>
@@ -967,7 +1071,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;slug&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;go&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_tags_slug">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_tags_slug">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_tags_slug.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_tags_slug_posts" data-search="get /api/v1/tags/{slug}/posts?search=cafe+subma&amp;per_page=1&amp;sort=title public when enabled, or api key · content:read list published posts with a tag">
       <summary><span class="method">GET</span><span>/api/v1/tags/{slug}/posts</span></summary>
@@ -1027,7 +1131,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;total_pages&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_v1_tags_slug_posts">Link to this endpoint</a></small>
+      <small><a href="#get_api_v1_tags_slug_posts">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_tags_slug_posts.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_healthz" data-search="get /healthz public liveness probe">
       <summary><span class="method">GET</span><span>/healthz</span></summary>
@@ -1038,7 +1142,7 @@ SOFTWARE.
 <span class="w">  </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ok&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0.1.0-test&quot;</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_healthz">Link to this endpoint</a></small>
+      <small><a href="#get_healthz">Link to this endpoint</a> · <a href="./endpoints/get_healthz.md">Markdown</a></small>
     </details></section>
 <section class="route-group" id="admin"><h2>Administration</h2><details class="endpoint" id="get_api_admin_v1_agent_keys" data-search="get /api/admin/v1/agent-keys owner session get /api/admin/v1/agent-keys">
       <summary><span class="method">GET</span><span>/api/admin/v1/agent-keys</span></summary>
@@ -1063,7 +1167,7 @@ SOFTWARE.
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_agent_keys">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_agent_keys">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_agent_keys.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_agent_keys" data-search="post /api/admin/v1/agent-keys owner session post /api/admin/v1/agent-keys">
       <summary><span class="method">POST</span><span>/api/admin/v1/agent-keys</span></summary>
@@ -1092,7 +1196,7 @@ SOFTWARE.
 <span class="w">  </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">&quot;token&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;EXAMPLE_TOKEN&quot;</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_agent_keys">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_agent_keys">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_agent_keys.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="delete_api_admin_v1_agent_keys_id" data-search="delete /api/admin/v1/agent-keys/{id} owner session delete /api/admin/v1/agent-keys/{id}">
       <summary><span class="method">DELETE</span><span>/api/admin/v1/agent-keys/{id}</span></summary>
@@ -1101,7 +1205,7 @@ SOFTWARE.
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
-      <small><a href="#delete_api_admin_v1_agent_keys_id">Link to this endpoint</a></small>
+      <small><a href="#delete_api_admin_v1_agent_keys_id">Link to this endpoint</a> · <a href="./endpoints/delete_api_admin_v1_agent_keys_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_api_keys" data-search="get /api/admin/v1/api-keys owner session get /api/admin/v1/api-keys">
       <summary><span class="method">GET</span><span>/api/admin/v1/api-keys</span></summary>
@@ -1126,7 +1230,7 @@ SOFTWARE.
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_api_keys">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_api_keys">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_api_keys.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_api_keys" data-search="post /api/admin/v1/api-keys owner session post /api/admin/v1/api-keys">
       <summary><span class="method">POST</span><span>/api/admin/v1/api-keys</span></summary>
@@ -1159,7 +1263,7 @@ SOFTWARE.
 <span class="w">  </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;EXAMPLE_API_KEY&quot;</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_api_keys">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_api_keys">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_api_keys.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="delete_api_admin_v1_api_keys_id" data-search="delete /api/admin/v1/api-keys/{id} owner session delete /api/admin/v1/api-keys/{id}">
       <summary><span class="method">DELETE</span><span>/api/admin/v1/api-keys/{id}</span></summary>
@@ -1168,7 +1272,7 @@ SOFTWARE.
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
-      <small><a href="#delete_api_admin_v1_api_keys_id">Link to this endpoint</a></small>
+      <small><a href="#delete_api_admin_v1_api_keys_id">Link to this endpoint</a> · <a href="./endpoints/delete_api_admin_v1_api_keys_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_api_keys_id_revoke" data-search="post /api/admin/v1/api-keys/{id}/revoke owner session post /api/admin/v1/api-keys/{id}/revoke">
       <summary><span class="method">POST</span><span>/api/admin/v1/api-keys/{id}/revoke</span></summary>
@@ -1191,7 +1295,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:25Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_api_keys_id_revoke">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_api_keys_id_revoke">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_api_keys_id_revoke.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_auth_login" data-search="post /api/admin/v1/auth/login login credentials post /api/admin/v1/auth/login">
       <summary><span class="method">POST</span><span>/api/admin/v1/auth/login</span></summary>
@@ -1220,7 +1324,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:24Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_auth_login">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_auth_login">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_auth_login.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_auth_logout" data-search="post /api/admin/v1/auth/logout current session, if present post /api/admin/v1/auth/logout">
       <summary><span class="method">POST</span><span>/api/admin/v1/auth/logout</span></summary>
@@ -1228,7 +1332,7 @@ SOFTWARE.
       <h3>Request</h3><pre><code><span class="k">POST</span> <span class="s">/api/admin/v1/auth/logout</span></code></pre>
 <small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
-      <small><a href="#post_api_admin_v1_auth_logout">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_auth_logout">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_auth_logout.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_auth_me" data-search="get /api/admin/v1/auth/me admin session get /api/admin/v1/auth/me">
       <summary><span class="method">GET</span><span>/api/admin/v1/auth/me</span></summary>
@@ -1252,7 +1356,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:24Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_auth_me">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_auth_me">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_auth_me.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="patch_api_admin_v1_auth_me" data-search="patch /api/admin/v1/auth/me admin session patch /api/admin/v1/auth/me">
       <summary><span class="method">PATCH</span><span>/api/admin/v1/auth/me</span></summary>
@@ -1281,7 +1385,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:24Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#patch_api_admin_v1_auth_me">Link to this endpoint</a></small>
+      <small><a href="#patch_api_admin_v1_auth_me">Link to this endpoint</a> · <a href="./endpoints/patch_api_admin_v1_auth_me.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_authors" data-search="get /api/admin/v1/authors admin session get /api/admin/v1/authors">
       <summary><span class="method">GET</span><span>/api/admin/v1/authors</span></summary>
@@ -1303,7 +1407,7 @@ SOFTWARE.
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_authors">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_authors">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_authors.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_backups" data-search="get /api/admin/v1/backups owner session get /api/admin/v1/backups">
       <summary><span class="method">GET</span><span>/api/admin/v1/backups</span></summary>
@@ -1321,7 +1425,7 @@ SOFTWARE.
 <span class="w">  </span><span class="p">],</span>
 <span class="w">  </span><span class="nt">&quot;can_create&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_backups">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_backups">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_backups.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_backups" data-search="post /api/admin/v1/backups owner session post /api/admin/v1/backups">
       <summary><span class="method">POST</span><span>/api/admin/v1/backups</span></summary>
@@ -1337,7 +1441,7 @@ SOFTWARE.
 <span class="w">  </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-01T12:00:00Z&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;size&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">8452</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_backups">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_backups">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_backups.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_backups_name" data-search="get /api/admin/v1/backups/{name} owner session get /api/admin/v1/backups/{name}">
       <summary><span class="method">GET</span><span>/api/admin/v1/backups/{name}</span></summary>
@@ -1346,7 +1450,7 @@ SOFTWARE.
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
       <h3>Response · 200 · application/zip</h3><pre><code>Binary application/zip bytes</code></pre>
-      <small><a href="#get_api_admin_v1_backups_name">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_backups_name">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_backups_name.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_calendar" data-search="get /api/admin/v1/calendar?from=2026-12-09&amp;to=2026-12-25 admin session get /api/admin/v1/calendar">
       <summary><span class="method">GET</span><span>/api/admin/v1/calendar</span></summary>
@@ -1388,7 +1492,7 @@ SOFTWARE.
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_calendar">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_calendar">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_calendar.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_categories" data-search="get /api/admin/v1/categories admin session get /api/admin/v1/categories">
       <summary><span class="method">GET</span><span>/api/admin/v1/categories</span></summary>
@@ -1399,7 +1503,7 @@ SOFTWARE.
       <h3>Response · 200 · application/json</h3><pre><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;categories&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_categories">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_categories">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_categories.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_categories" data-search="post /api/admin/v1/categories admin session post /api/admin/v1/categories">
       <summary><span class="method">POST</span><span>/api/admin/v1/categories</span></summary>
@@ -1422,7 +1526,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:26.072921Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_categories">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_categories">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_categories.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="delete_api_admin_v1_categories_id" data-search="delete /api/admin/v1/categories/{id} admin session delete /api/admin/v1/categories/{id}">
       <summary><span class="method">DELETE</span><span>/api/admin/v1/categories/{id}</span></summary>
@@ -1431,7 +1535,7 @@ SOFTWARE.
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
-      <small><a href="#delete_api_admin_v1_categories_id">Link to this endpoint</a></small>
+      <small><a href="#delete_api_admin_v1_categories_id">Link to this endpoint</a> · <a href="./endpoints/delete_api_admin_v1_categories_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="patch_api_admin_v1_categories_id" data-search="patch /api/admin/v1/categories/{id} admin session patch /api/admin/v1/categories/{id}">
       <summary><span class="method">PATCH</span><span>/api/admin/v1/categories/{id}</span></summary>
@@ -1454,7 +1558,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:26Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#patch_api_admin_v1_categories_id">Link to this endpoint</a></small>
+      <small><a href="#patch_api_admin_v1_categories_id">Link to this endpoint</a> · <a href="./endpoints/patch_api_admin_v1_categories_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_custom_field_groups" data-search="get /api/admin/v1/custom-field-groups?kind=page admin session get /api/admin/v1/custom-field-groups">
       <summary><span class="method">GET</span><span>/api/admin/v1/custom-field-groups</span></summary>
@@ -1498,7 +1602,7 @@ SOFTWARE.
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_custom_field_groups">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_custom_field_groups">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_custom_field_groups.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_custom_field_groups" data-search="post /api/admin/v1/custom-field-groups owner session post /api/admin/v1/custom-field-groups">
       <summary><span class="method">POST</span><span>/api/admin/v1/custom-field-groups</span></summary>
@@ -1714,7 +1818,7 @@ SOFTWARE.
 <span class="w">    </span><span class="p">]</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_custom_field_groups">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_custom_field_groups">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_custom_field_groups.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="put_api_admin_v1_custom_field_groups_id" data-search="put /api/admin/v1/custom-field-groups/{id} owner session put /api/admin/v1/custom-field-groups/{id}">
       <summary><span class="method">PUT</span><span>/api/admin/v1/custom-field-groups/{id}</span></summary>
@@ -1751,7 +1855,7 @@ SOFTWARE.
 <span class="w">    </span><span class="p">]</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#put_api_admin_v1_custom_field_groups_id">Link to this endpoint</a></small>
+      <small><a href="#put_api_admin_v1_custom_field_groups_id">Link to this endpoint</a> · <a href="./endpoints/put_api_admin_v1_custom_field_groups_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_deliveries_id_retry" data-search="post /api/admin/v1/deliveries/{id}/retry owner session post /api/admin/v1/deliveries/{id}/retry">
       <summary><span class="method">POST</span><span>/api/admin/v1/deliveries/{id}/retry</span></summary>
@@ -1760,7 +1864,7 @@ SOFTWARE.
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
       <h3>Response · 202</h3><pre><code>No response body.</code></pre>
-      <small><a href="#post_api_admin_v1_deliveries_id_retry">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_deliveries_id_retry">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_deliveries_id_retry.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_forms" data-search="get /api/admin/v1/forms admin session list forms with their drafts and published definitions">
       <summary><span class="method">GET</span><span>/api/admin/v1/forms</span></summary>
@@ -1795,7 +1899,7 @@ SOFTWARE.
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_forms">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_forms">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_forms.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_forms" data-search="post /api/admin/v1/forms admin session create a draft form">
       <summary><span class="method">POST</span><span>/api/admin/v1/forms</span></summary>
@@ -1846,7 +1950,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;submission_count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_forms">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_forms">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_forms.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_forms_captcha_providers" data-search="get /api/admin/v1/forms/captcha-providers admin session list configured captcha providers and their public widget keys">
       <summary><span class="method">GET</span><span>/api/admin/v1/forms/captcha-providers</span></summary>
@@ -1862,7 +1966,7 @@ SOFTWARE.
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_forms_captcha_providers">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_forms_captcha_providers">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_forms_captcha_providers.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="delete_api_admin_v1_forms_id" data-search="delete /api/admin/v1/forms/{id} admin session delete a form that has no submissions">
       <summary><span class="method">DELETE</span><span>/api/admin/v1/forms/{id}</span></summary>
@@ -1871,7 +1975,7 @@ SOFTWARE.
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
-      <small><a href="#delete_api_admin_v1_forms_id">Link to this endpoint</a></small>
+      <small><a href="#delete_api_admin_v1_forms_id">Link to this endpoint</a> · <a href="./endpoints/delete_api_admin_v1_forms_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_forms_id" data-search="get /api/admin/v1/forms/{id} admin session read a form including its current draft">
       <summary><span class="method">GET</span><span>/api/admin/v1/forms/{id}</span></summary>
@@ -1905,7 +2009,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;submission_count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_forms_id">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_forms_id">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_forms_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="put_api_admin_v1_forms_id" data-search="put /api/admin/v1/forms/{id} admin session replace the complete draft definition">
       <summary><span class="method">PUT</span><span>/api/admin/v1/forms/{id}</span></summary>
@@ -1956,7 +2060,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;submission_count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#put_api_admin_v1_forms_id">Link to this endpoint</a></small>
+      <small><a href="#put_api_admin_v1_forms_id">Link to this endpoint</a> · <a href="./endpoints/put_api_admin_v1_forms_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_forms_id_publish" data-search="post /api/admin/v1/forms/{id}/publish admin session publish the current draft, replacing any live definition">
       <summary><span class="method">POST</span><span>/api/admin/v1/forms/{id}/publish</span></summary>
@@ -2004,7 +2108,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;submission_count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_forms_id_publish">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_forms_id_publish">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_forms_id_publish.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_forms_id_submissions" data-search="get /api/admin/v1/forms/{id}/submissions admin session read saved visitor responses with their corresponding form definitions">
       <summary><span class="method">GET</span><span>/api/admin/v1/forms/{id}/submissions</span></summary>
@@ -2042,7 +2146,7 @@ SOFTWARE.
 <span class="w">  </span><span class="nt">&quot;page&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;per_page&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_forms_id_submissions">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_forms_id_submissions">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_forms_id_submissions.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="delete_api_admin_v1_forms_id_submissions_submissionID" data-search="delete /api/admin/v1/forms/{id}/submissions/{submissionid} admin session delete one response belonging to the specified form">
       <summary><span class="method">DELETE</span><span>/api/admin/v1/forms/{id}/submissions/{submissionID}</span></summary>
@@ -2051,7 +2155,7 @@ SOFTWARE.
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
-      <small><a href="#delete_api_admin_v1_forms_id_submissions_submissionID">Link to this endpoint</a></small>
+      <small><a href="#delete_api_admin_v1_forms_id_submissions_submissionID">Link to this endpoint</a> · <a href="./endpoints/delete_api_admin_v1_forms_id_submissions_submissionID.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_forms_id_unpublish" data-search="post /api/admin/v1/forms/{id}/unpublish admin session close public submissions and remove the live form definition">
       <summary><span class="method">POST</span><span>/api/admin/v1/forms/{id}/unpublish</span></summary>
@@ -2084,7 +2188,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;submission_count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_forms_id_unpublish">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_forms_id_unpublish">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_forms_id_unpublish.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_invitations" data-search="get /api/admin/v1/invitations owner session list pending and expired invitations as an owner">
       <summary><span class="method">GET</span><span>/api/admin/v1/invitations</span></summary>
@@ -2105,7 +2209,7 @@ SOFTWARE.
 <span class="w">  </span><span class="p">],</span>
 <span class="w">  </span><span class="nt">&quot;smtp_configured&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_invitations">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_invitations">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_invitations.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_invitations" data-search="post /api/admin/v1/invitations owner session invite an owner or editor">
       <summary><span class="method">POST</span><span>/api/admin/v1/invitations</span></summary>
@@ -2131,7 +2235,7 @@ SOFTWARE.
 <span class="w">  </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">&quot;invite_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://press.example.com/invite?token=EXAMPLE_TOKEN&quot;</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_invitations">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_invitations">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_invitations.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_invitations_accept" data-search="post /api/admin/v1/invitations/accept invitation token exchange an invitation for a new account and admin session">
       <summary><span class="method">POST</span><span>/api/admin/v1/invitations/accept</span></summary>
@@ -2161,7 +2265,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:33.503601Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_invitations_accept">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_invitations_accept">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_invitations_accept.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_invitations_lookup" data-search="post /api/admin/v1/invitations/lookup invitation token read the email, role and expiry for an invitation token">
       <summary><span class="method">POST</span><span>/api/admin/v1/invitations/lookup</span></summary>
@@ -2180,7 +2284,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;role&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;editor&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_invitations_lookup">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_invitations_lookup">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_invitations_lookup.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="delete_api_admin_v1_invitations_id" data-search="delete /api/admin/v1/invitations/{id} owner session revoke the link and remove the outstanding invitation">
       <summary><span class="method">DELETE</span><span>/api/admin/v1/invitations/{id}</span></summary>
@@ -2189,7 +2293,7 @@ SOFTWARE.
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
-      <small><a href="#delete_api_admin_v1_invitations_id">Link to this endpoint</a></small>
+      <small><a href="#delete_api_admin_v1_invitations_id">Link to this endpoint</a> · <a href="./endpoints/delete_api_admin_v1_invitations_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_invitations_id_reissue" data-search="post /api/admin/v1/invitations/{id}/reissue owner session replace an outstanding invitation link and reset its seven-day expiry">
       <summary><span class="method">POST</span><span>/api/admin/v1/invitations/{id}/reissue</span></summary>
@@ -2209,7 +2313,7 @@ SOFTWARE.
 <span class="w">  </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">&quot;invite_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://press.example.com/invite?token=EXAMPLE_TOKEN&quot;</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_invitations_id_reissue">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_invitations_id_reissue">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_invitations_id_reissue.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_media" data-search="get /api/admin/v1/media admin session list media across the library or in a single folder">
       <summary><span class="method">GET</span><span>/api/admin/v1/media</span></summary>
@@ -2260,7 +2364,7 @@ SOFTWARE.
 <span class="w">    </span><span class="nt">&quot;total_pages&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_media">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_media">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_media.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_media" data-search="post /api/admin/v1/media admin session upload an image to the root or a specified folder">
       <summary><span class="method">POST</span><span>/api/admin/v1/media</span></summary>
@@ -2284,7 +2388,7 @@ file = @cover.png</code></pre>
 <span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:25.948257Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_media">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_media">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_media.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_media_folders" data-search="get /api/admin/v1/media-folders admin session list all media folders and their parent ids">
       <summary><span class="method">GET</span><span>/api/admin/v1/media-folders</span></summary>
@@ -2316,7 +2420,7 @@ file = @cover.png</code></pre>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_media_folders">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_media_folders">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_media_folders.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_media_folders" data-search="post /api/admin/v1/media-folders admin session create a folder in the root or an existing folder">
       <summary><span class="method">POST</span><span>/api/admin/v1/media-folders</span></summary>
@@ -2337,7 +2441,7 @@ file = @cover.png</code></pre>
 <span class="w">    </span><span class="nt">&quot;parent_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_media_folders">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_media_folders">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_media_folders.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="delete_api_admin_v1_media_folders_id" data-search="delete /api/admin/v1/media-folders/{id} admin session delete an empty media folder">
       <summary><span class="method">DELETE</span><span>/api/admin/v1/media-folders/{id}</span></summary>
@@ -2346,7 +2450,7 @@ file = @cover.png</code></pre>
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
-      <small><a href="#delete_api_admin_v1_media_folders_id">Link to this endpoint</a></small>
+      <small><a href="#delete_api_admin_v1_media_folders_id">Link to this endpoint</a> · <a href="./endpoints/delete_api_admin_v1_media_folders_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="patch_api_admin_v1_media_folders_id" data-search="patch /api/admin/v1/media-folders/{id} admin session rename a folder or move its subtree to a new parent">
       <summary><span class="method">PATCH</span><span>/api/admin/v1/media-folders/{id}</span></summary>
@@ -2367,7 +2471,7 @@ file = @cover.png</code></pre>
 <span class="w">    </span><span class="nt">&quot;parent_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;01a2639a-6a5e-70a0-9068-5b301dcd7f4a&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#patch_api_admin_v1_media_folders_id">Link to this endpoint</a></small>
+      <small><a href="#patch_api_admin_v1_media_folders_id">Link to this endpoint</a> · <a href="./endpoints/patch_api_admin_v1_media_folders_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="delete_api_admin_v1_media_id" data-search="delete /api/admin/v1/media/{id} admin session delete /api/admin/v1/media/{id}">
       <summary><span class="method">DELETE</span><span>/api/admin/v1/media/{id}</span></summary>
@@ -2376,7 +2480,7 @@ file = @cover.png</code></pre>
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
-      <small><a href="#delete_api_admin_v1_media_id">Link to this endpoint</a></small>
+      <small><a href="#delete_api_admin_v1_media_id">Link to this endpoint</a> · <a href="./endpoints/delete_api_admin_v1_media_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="patch_api_admin_v1_media_id" data-search="patch /api/admin/v1/media/{id} admin session patch /api/admin/v1/media/{id}">
       <summary><span class="method">PATCH</span><span>/api/admin/v1/media/{id}</span></summary>
@@ -2402,7 +2506,7 @@ file = @cover.png</code></pre>
 <span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:28Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#patch_api_admin_v1_media_id">Link to this endpoint</a></small>
+      <small><a href="#patch_api_admin_v1_media_id">Link to this endpoint</a> · <a href="./endpoints/patch_api_admin_v1_media_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="put_api_admin_v1_media_id_folder" data-search="put /api/admin/v1/media/{id}/folder admin session move a file into a folder or back to the root">
       <summary><span class="method">PUT</span><span>/api/admin/v1/media/{id}/folder</span></summary>
@@ -2429,7 +2533,7 @@ file = @cover.png</code></pre>
 <span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:34Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#put_api_admin_v1_media_id_folder">Link to this endpoint</a></small>
+      <small><a href="#put_api_admin_v1_media_id_folder">Link to this endpoint</a> · <a href="./endpoints/put_api_admin_v1_media_id_folder.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_posts" data-search="get /api/admin/v1/posts admin session get /api/admin/v1/posts">
       <summary><span class="method">GET</span><span>/api/admin/v1/posts</span></summary>
@@ -2534,7 +2638,7 @@ file = @cover.png</code></pre>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_posts">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_posts">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_posts.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts" data-search="post /api/admin/v1/posts admin session post /api/admin/v1/posts">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts</span></summary>
@@ -2587,7 +2691,7 @@ file = @cover.png</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_import_export" data-search="post /api/admin/v1/posts/import/export admin session post /api/admin/v1/posts/import/export">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/import/export</span></summary>
@@ -2641,7 +2745,7 @@ file = @cover.png</code></pre>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_import_export">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_import_export">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_import_export.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_import_export_preview" data-search="post /api/admin/v1/posts/import/export/preview?format=ghost admin session post /api/admin/v1/posts/import/export/preview">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/import/export/preview</span></summary>
@@ -2696,7 +2800,7 @@ file = @cover.png</code></pre>
 <span class="w">  </span><span class="p">],</span>
 <span class="w">  </span><span class="nt">&quot;skipped&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_import_export_preview">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_import_export_preview">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_import_export_preview.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_import_ghost" data-search="post /api/admin/v1/posts/import/ghost admin session post /api/admin/v1/posts/import/ghost">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/import/ghost</span></summary>
@@ -2765,7 +2869,7 @@ file = @cover.png</code></pre>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_import_ghost">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_import_ghost">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_import_ghost.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_import_markdown" data-search="post /api/admin/v1/posts/import/markdown admin session post /api/admin/v1/posts/import/markdown">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/import/markdown</span></summary>
@@ -2832,7 +2936,7 @@ file = @cover.png</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_import_markdown">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_import_markdown">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_import_markdown.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_import_markdown_batch" data-search="post /api/admin/v1/posts/import/markdown/batch admin session post /api/admin/v1/posts/import/markdown/batch">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/import/markdown/batch</span></summary>
@@ -2895,7 +2999,7 @@ file = @cover.png</code></pre>
 <span class="w">  </span><span class="p">],</span>
 <span class="w">  </span><span class="nt">&quot;failed&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_import_markdown_batch">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_import_markdown_batch">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_import_markdown_batch.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_import_markdown_preview" data-search="post /api/admin/v1/posts/import/markdown/preview admin session post /api/admin/v1/posts/import/markdown/preview">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/import/markdown/preview</span></summary>
@@ -2936,7 +3040,7 @@ file = @cover.png</code></pre>
 <span class="w">    </span><span class="nt">&quot;errors&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_import_markdown_preview">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_import_markdown_preview">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_import_markdown_preview.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_import_wordpress" data-search="post /api/admin/v1/posts/import/wordpress admin session post /api/admin/v1/posts/import/wordpress">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/import/wordpress</span></summary>
@@ -2992,7 +3096,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_import_wordpress">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_import_wordpress">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_import_wordpress.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="delete_api_admin_v1_posts_id" data-search="delete /api/admin/v1/posts/{id} admin session delete /api/admin/v1/posts/{id}">
       <summary><span class="method">DELETE</span><span>/api/admin/v1/posts/{id}</span></summary>
@@ -3001,7 +3105,7 @@ file = @export.xml</code></pre>
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
-      <small><a href="#delete_api_admin_v1_posts_id">Link to this endpoint</a></small>
+      <small><a href="#delete_api_admin_v1_posts_id">Link to this endpoint</a> · <a href="./endpoints/delete_api_admin_v1_posts_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_posts_id" data-search="get /api/admin/v1/posts/{id} admin session get /api/admin/v1/posts/{id}">
       <summary><span class="method">GET</span><span>/api/admin/v1/posts/{id}</span></summary>
@@ -3048,7 +3152,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_posts_id">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_posts_id">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_posts_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="patch_api_admin_v1_posts_id" data-search="patch /api/admin/v1/posts/{id} admin session patch /api/admin/v1/posts/{id}">
       <summary><span class="method">PATCH</span><span>/api/admin/v1/posts/{id}</span></summary>
@@ -3100,7 +3204,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#patch_api_admin_v1_posts_id">Link to this endpoint</a></small>
+      <small><a href="#patch_api_admin_v1_posts_id">Link to this endpoint</a> · <a href="./endpoints/patch_api_admin_v1_posts_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_posts_id_agent_activity" data-search="get /api/admin/v1/posts/{id}/agent-activity admin session get /api/admin/v1/posts/{id}/agent-activity">
       <summary><span class="method">GET</span><span>/api/admin/v1/posts/{id}/agent-activity</span></summary>
@@ -3133,7 +3237,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_posts_id_agent_activity">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_posts_id_agent_activity">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_posts_id_agent_activity.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_id_approve_review" data-search="post /api/admin/v1/posts/{id}/approve-review admin session post /api/admin/v1/posts/{id}/approve-review">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/approve-review</span></summary>
@@ -3180,7 +3284,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_id_approve_review">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_id_approve_review">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_approve_review.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_id_archive" data-search="post /api/admin/v1/posts/{id}/archive admin session post /api/admin/v1/posts/{id}/archive">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/archive</span></summary>
@@ -3227,7 +3331,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_id_archive">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_id_archive">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_archive.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_id_duplicate" data-search="post /api/admin/v1/posts/{id}/duplicate admin session post /api/admin/v1/posts/{id}/duplicate">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/duplicate</span></summary>
@@ -3286,7 +3390,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_id_duplicate">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_id_duplicate">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_duplicate.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_id_preview_token" data-search="post /api/admin/v1/posts/{id}/preview-token admin session post /api/admin/v1/posts/{id}/preview-token">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/preview-token</span></summary>
@@ -3299,7 +3403,7 @@ file = @export.xml</code></pre>
 <span class="w">  </span><span class="nt">&quot;expires_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:51:28Z&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;preview_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_id_preview_token">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_id_preview_token">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_preview_token.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_id_publish" data-search="post /api/admin/v1/posts/{id}/publish admin session post /api/admin/v1/posts/{id}/publish">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/publish</span></summary>
@@ -3346,7 +3450,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_id_publish">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_id_publish">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_publish.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_id_request_changes" data-search="post /api/admin/v1/posts/{id}/request-changes admin session post /api/admin/v1/posts/{id}/request-changes">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/request-changes</span></summary>
@@ -3398,7 +3502,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_id_request_changes">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_id_request_changes">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_request_changes.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_posts_id_review" data-search="get /api/admin/v1/posts/{id}/review admin session get /api/admin/v1/posts/{id}/review">
       <summary><span class="method">GET</span><span>/api/admin/v1/posts/{id}/review</span></summary>
@@ -3420,7 +3524,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;submitted_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:32.140531Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_posts_id_review">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_posts_id_review">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_posts_id_review.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_id_review_changes" data-search="post /api/admin/v1/posts/{id}/review/changes admin session post /api/admin/v1/posts/{id}/review/changes">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/review/changes</span></summary>
@@ -3448,7 +3552,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;submitted_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:32.140531Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_id_review_changes">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_id_review_changes">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_review_changes.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_id_review_publish" data-search="post /api/admin/v1/posts/{id}/review/publish admin session post /api/admin/v1/posts/{id}/review/publish">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/review/publish</span></summary>
@@ -3501,7 +3605,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_id_review_publish">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_id_review_publish">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_review_publish.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_id_review_submit" data-search="post /api/admin/v1/posts/{id}/review/submit admin session post /api/admin/v1/posts/{id}/review/submit">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/review/submit</span></summary>
@@ -3523,7 +3627,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;submitted_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:32.144011Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_id_review_submit">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_id_review_submit">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_review_submit.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_posts_id_revisions" data-search="get /api/admin/v1/posts/{id}/revisions admin session get /api/admin/v1/posts/{id}/revisions">
       <summary><span class="method">GET</span><span>/api/admin/v1/posts/{id}/revisions</span></summary>
@@ -3547,7 +3651,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_posts_id_revisions">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_posts_id_revisions">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_posts_id_revisions.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_posts_id_revisions_revisionId" data-search="get /api/admin/v1/posts/{id}/revisions/{revisionid} admin session get /api/admin/v1/posts/{id}/revisions/{revisionid}">
       <summary><span class="method">GET</span><span>/api/admin/v1/posts/{id}/revisions/{revisionId}</span></summary>
@@ -3565,7 +3669,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;custom_fields&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_posts_id_revisions_revisionId">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_posts_id_revisions_revisionId">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_posts_id_revisions_revisionId.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_id_schedule" data-search="post /api/admin/v1/posts/{id}/schedule admin session post /api/admin/v1/posts/{id}/schedule">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/schedule</span></summary>
@@ -3617,7 +3721,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_id_schedule">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_id_schedule">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_schedule.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_id_submit_review" data-search="post /api/admin/v1/posts/{id}/submit-review admin session post /api/admin/v1/posts/{id}/submit-review">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/submit-review</span></summary>
@@ -3664,7 +3768,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_id_submit_review">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_id_submit_review">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_submit_review.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_id_unpublish" data-search="post /api/admin/v1/posts/{id}/unpublish admin session post /api/admin/v1/posts/{id}/unpublish">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/unpublish</span></summary>
@@ -3711,7 +3815,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_id_unpublish">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_id_unpublish">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_unpublish.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_id_withdraw_review" data-search="post /api/admin/v1/posts/{id}/withdraw-review admin session post /api/admin/v1/posts/{id}/withdraw-review">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/withdraw-review</span></summary>
@@ -3758,7 +3862,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_id_withdraw_review">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_id_withdraw_review">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_withdraw_review.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="delete_api_admin_v1_posts_id_working_draft" data-search="delete /api/admin/v1/posts/{id}/working-draft admin session delete /api/admin/v1/posts/{id}/working-draft">
       <summary><span class="method">DELETE</span><span>/api/admin/v1/posts/{id}/working-draft</span></summary>
@@ -3768,7 +3872,7 @@ file = @export.xml</code></pre>
 <span class="nt">If-Match</span>: <span class="s">&quot;&lt;current-draft-etag&gt;&quot;</span></code></pre>
 <small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
-      <small><a href="#delete_api_admin_v1_posts_id_working_draft">Link to this endpoint</a></small>
+      <small><a href="#delete_api_admin_v1_posts_id_working_draft">Link to this endpoint</a> · <a href="./endpoints/delete_api_admin_v1_posts_id_working_draft.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_posts_id_working_draft" data-search="get /api/admin/v1/posts/{id}/working-draft admin session get /api/admin/v1/posts/{id}/working-draft">
       <summary><span class="method">GET</span><span>/api/admin/v1/posts/{id}/working-draft</span></summary>
@@ -3820,7 +3924,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:32.037499Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_posts_id_working_draft">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_posts_id_working_draft">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_posts_id_working_draft.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="patch_api_admin_v1_posts_id_working_draft" data-search="patch /api/admin/v1/posts/{id}/working-draft admin session patch /api/admin/v1/posts/{id}/working-draft">
       <summary><span class="method">PATCH</span><span>/api/admin/v1/posts/{id}/working-draft</span></summary>
@@ -3878,7 +3982,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:32.037499Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#patch_api_admin_v1_posts_id_working_draft">Link to this endpoint</a></small>
+      <small><a href="#patch_api_admin_v1_posts_id_working_draft">Link to this endpoint</a> · <a href="./endpoints/patch_api_admin_v1_posts_id_working_draft.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_id_working_draft_preview_token" data-search="post /api/admin/v1/posts/{id}/working-draft/preview-token admin session post /api/admin/v1/posts/{id}/working-draft/preview-token">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/working-draft/preview-token</span></summary>
@@ -3892,7 +3996,7 @@ file = @export.xml</code></pre>
 <span class="w">  </span><span class="nt">&quot;preview_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;preview_api_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/api/v1/preview/posts/campaign?token=EXAMPLE_TOKEN&quot;</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_id_working_draft_preview_token">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_id_working_draft_preview_token">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_working_draft_preview_token.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_id_working_draft_publish" data-search="post /api/admin/v1/posts/{id}/working-draft/publish admin session post /api/admin/v1/posts/{id}/working-draft/publish">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/working-draft/publish</span></summary>
@@ -3940,7 +4044,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_id_working_draft_publish">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_id_working_draft_publish">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_working_draft_publish.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_posts_id_working_draft_schedule" data-search="post /api/admin/v1/posts/{id}/working-draft/schedule admin session post /api/admin/v1/posts/{id}/working-draft/schedule">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/working-draft/schedule</span></summary>
@@ -3999,7 +4103,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:36.437754Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_posts_id_working_draft_schedule">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_posts_id_working_draft_schedule">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_working_draft_schedule.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_reviews" data-search="get /api/admin/v1/reviews admin session get /api/admin/v1/reviews">
       <summary><span class="method">GET</span><span>/api/admin/v1/reviews</span></summary>
@@ -4023,7 +4127,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_reviews">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_reviews">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_reviews.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_settings" data-search="get /api/admin/v1/settings admin session get /api/admin/v1/settings">
       <summary><span class="method">GET</span><span>/api/admin/v1/settings</span></summary>
@@ -4051,7 +4155,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;webhook_user_agent&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;PocketPress&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_settings">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_settings">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_settings.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="patch_api_admin_v1_settings" data-search="patch /api/admin/v1/settings owner session patch /api/admin/v1/settings">
       <summary><span class="method">PATCH</span><span>/api/admin/v1/settings</span></summary>
@@ -4084,7 +4188,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;webhook_user_agent&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;PocketPress&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#patch_api_admin_v1_settings">Link to this endpoint</a></small>
+      <small><a href="#patch_api_admin_v1_settings">Link to this endpoint</a> · <a href="./endpoints/patch_api_admin_v1_settings.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="put_api_admin_v1_settings_branding" data-search="put /api/admin/v1/settings/branding owner session put /api/admin/v1/settings/branding">
       <summary><span class="method">PUT</span><span>/api/admin/v1/settings/branding</span></summary>
@@ -4106,7 +4210,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#put_api_admin_v1_settings_branding">Link to this endpoint</a></small>
+      <small><a href="#put_api_admin_v1_settings_branding">Link to this endpoint</a> · <a href="./endpoints/put_api_admin_v1_settings_branding.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_setup" data-search="post /api/admin/v1/setup first-run setup post /api/admin/v1/setup">
       <summary><span class="method">POST</span><span>/api/admin/v1/setup</span></summary>
@@ -4140,7 +4244,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:24.917399Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_setup">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_setup">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_setup.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_setup_database_test" data-search="post /api/admin/v1/setup/database/test first-run setup post /api/admin/v1/setup/database/test">
       <summary><span class="method">POST</span><span>/api/admin/v1/setup/database/test</span></summary>
@@ -4153,7 +4257,7 @@ file = @export.xml</code></pre>
 <span class="p">}</span></code></pre>
 
       <h3>Response · 204 · application/json</h3><pre><code>No response body.</code></pre>
-      <small><a href="#post_api_admin_v1_setup_database_test">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_setup_database_test">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_setup_database_test.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_setup_status" data-search="get /api/admin/v1/setup/status first-run setup get /api/admin/v1/setup/status">
       <summary><span class="method">GET</span><span>/api/admin/v1/setup/status</span></summary>
@@ -4170,7 +4274,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_setup_status">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_setup_status">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_setup_status.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_tags" data-search="get /api/admin/v1/tags admin session get /api/admin/v1/tags">
       <summary><span class="method">GET</span><span>/api/admin/v1/tags</span></summary>
@@ -4189,7 +4293,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_tags">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_tags">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_tags.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_tags" data-search="post /api/admin/v1/tags admin session post /api/admin/v1/tags">
       <summary><span class="method">POST</span><span>/api/admin/v1/tags</span></summary>
@@ -4211,7 +4315,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:26.137104Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_tags">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_tags">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_tags.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="delete_api_admin_v1_tags_id" data-search="delete /api/admin/v1/tags/{id} admin session delete /api/admin/v1/tags/{id}">
       <summary><span class="method">DELETE</span><span>/api/admin/v1/tags/{id}</span></summary>
@@ -4220,7 +4324,7 @@ file = @export.xml</code></pre>
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
-      <small><a href="#delete_api_admin_v1_tags_id">Link to this endpoint</a></small>
+      <small><a href="#delete_api_admin_v1_tags_id">Link to this endpoint</a> · <a href="./endpoints/delete_api_admin_v1_tags_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="patch_api_admin_v1_tags_id" data-search="patch /api/admin/v1/tags/{id} admin session patch /api/admin/v1/tags/{id}">
       <summary><span class="method">PATCH</span><span>/api/admin/v1/tags/{id}</span></summary>
@@ -4242,7 +4346,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:26.137104Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#patch_api_admin_v1_tags_id">Link to this endpoint</a></small>
+      <small><a href="#patch_api_admin_v1_tags_id">Link to this endpoint</a> · <a href="./endpoints/patch_api_admin_v1_tags_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_templates" data-search="get /api/admin/v1/templates admin session get /api/admin/v1/templates">
       <summary><span class="method">GET</span><span>/api/admin/v1/templates</span></summary>
@@ -4287,7 +4391,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_templates">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_templates">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_templates.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_templates" data-search="post /api/admin/v1/templates admin session post /api/admin/v1/templates">
       <summary><span class="method">POST</span><span>/api/admin/v1/templates</span></summary>
@@ -4347,7 +4451,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:29Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_templates">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_templates">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_templates.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="delete_api_admin_v1_templates_id" data-search="delete /api/admin/v1/templates/{id} admin session delete /api/admin/v1/templates/{id}">
       <summary><span class="method">DELETE</span><span>/api/admin/v1/templates/{id}</span></summary>
@@ -4356,7 +4460,7 @@ file = @export.xml</code></pre>
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
-      <small><a href="#delete_api_admin_v1_templates_id">Link to this endpoint</a></small>
+      <small><a href="#delete_api_admin_v1_templates_id">Link to this endpoint</a> · <a href="./endpoints/delete_api_admin_v1_templates_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_templates_id" data-search="get /api/admin/v1/templates/{id} admin session get /api/admin/v1/templates/{id}">
       <summary><span class="method">GET</span><span>/api/admin/v1/templates/{id}</span></summary>
@@ -4399,7 +4503,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:29Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_templates_id">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_templates_id">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_templates_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="patch_api_admin_v1_templates_id" data-search="patch /api/admin/v1/templates/{id} admin session patch /api/admin/v1/templates/{id}">
       <summary><span class="method">PATCH</span><span>/api/admin/v1/templates/{id}</span></summary>
@@ -4447,7 +4551,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:29Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#patch_api_admin_v1_templates_id">Link to this endpoint</a></small>
+      <small><a href="#patch_api_admin_v1_templates_id">Link to this endpoint</a> · <a href="./endpoints/patch_api_admin_v1_templates_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_templates_id_create_post" data-search="post /api/admin/v1/templates/{id}/create-post admin session post /api/admin/v1/templates/{id}/create-post">
       <summary><span class="method">POST</span><span>/api/admin/v1/templates/{id}/create-post</span></summary>
@@ -4506,7 +4610,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_templates_id_create_post">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_templates_id_create_post">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_templates_id_create_post.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_users" data-search="get /api/admin/v1/users owner session get /api/admin/v1/users">
       <summary><span class="method">GET</span><span>/api/admin/v1/users</span></summary>
@@ -4532,7 +4636,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_users">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_users">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_users.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_users" data-search="post /api/admin/v1/users owner session post /api/admin/v1/users">
       <summary><span class="method">POST</span><span>/api/admin/v1/users</span></summary>
@@ -4564,7 +4668,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:24.942613Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_users">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_users">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_users.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="patch_api_admin_v1_users_id" data-search="patch /api/admin/v1/users/{id} owner session patch /api/admin/v1/users/{id}">
       <summary><span class="method">PATCH</span><span>/api/admin/v1/users/{id}</span></summary>
@@ -4593,7 +4697,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:26Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#patch_api_admin_v1_users_id">Link to this endpoint</a></small>
+      <small><a href="#patch_api_admin_v1_users_id">Link to this endpoint</a> · <a href="./endpoints/patch_api_admin_v1_users_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_webhooks" data-search="get /api/admin/v1/webhooks owner session get /api/admin/v1/webhooks">
       <summary><span class="method">GET</span><span>/api/admin/v1/webhooks</span></summary>
@@ -4622,7 +4726,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_webhooks">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_webhooks">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_webhooks.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_webhooks" data-search="post /api/admin/v1/webhooks owner session post /api/admin/v1/webhooks">
       <summary><span class="method">POST</span><span>/api/admin/v1/webhooks</span></summary>
@@ -4660,7 +4764,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:31.31784Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_webhooks">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_webhooks">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_webhooks.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="delete_api_admin_v1_webhooks_id" data-search="delete /api/admin/v1/webhooks/{id} owner session delete /api/admin/v1/webhooks/{id}">
       <summary><span class="method">DELETE</span><span>/api/admin/v1/webhooks/{id}</span></summary>
@@ -4669,7 +4773,7 @@ file = @export.xml</code></pre>
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
-      <small><a href="#delete_api_admin_v1_webhooks_id">Link to this endpoint</a></small>
+      <small><a href="#delete_api_admin_v1_webhooks_id">Link to this endpoint</a> · <a href="./endpoints/delete_api_admin_v1_webhooks_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="patch_api_admin_v1_webhooks_id" data-search="patch /api/admin/v1/webhooks/{id} owner session patch /api/admin/v1/webhooks/{id}">
       <summary><span class="method">PATCH</span><span>/api/admin/v1/webhooks/{id}</span></summary>
@@ -4704,7 +4808,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:31Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#patch_api_admin_v1_webhooks_id">Link to this endpoint</a></small>
+      <small><a href="#patch_api_admin_v1_webhooks_id">Link to this endpoint</a> · <a href="./endpoints/patch_api_admin_v1_webhooks_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_webhooks_id_deliveries" data-search="get /api/admin/v1/webhooks/{id}/deliveries owner session get /api/admin/v1/webhooks/{id}/deliveries">
       <summary><span class="method">GET</span><span>/api/admin/v1/webhooks/{id}/deliveries</span></summary>
@@ -4734,7 +4838,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;total_pages&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_admin_v1_webhooks_id_deliveries">Link to this endpoint</a></small>
+      <small><a href="#get_api_admin_v1_webhooks_id_deliveries">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_webhooks_id_deliveries.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_webhooks_id_rotate_secret" data-search="post /api/admin/v1/webhooks/{id}/rotate-secret owner session post /api/admin/v1/webhooks/{id}/rotate-secret">
       <summary><span class="method">POST</span><span>/api/admin/v1/webhooks/{id}/rotate-secret</span></summary>
@@ -4745,7 +4849,7 @@ file = @export.xml</code></pre>
       <h3>Response · 200 · application/json</h3><pre><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;secret&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;EXAMPLE_SECRET&quot;</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_webhooks_id_rotate_secret">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_webhooks_id_rotate_secret">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_webhooks_id_rotate_secret.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_admin_v1_webhooks_id_test" data-search="post /api/admin/v1/webhooks/{id}/test owner session post /api/admin/v1/webhooks/{id}/test">
       <summary><span class="method">POST</span><span>/api/admin/v1/webhooks/{id}/test</span></summary>
@@ -4756,7 +4860,7 @@ file = @export.xml</code></pre>
       <h3>Response · 202 · application/json</h3><pre><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;delivery_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;01a2639a-61f3-78f1-8785-3d7395c755e5&quot;</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_admin_v1_webhooks_id_test">Link to this endpoint</a></small>
+      <small><a href="#post_api_admin_v1_webhooks_id_test">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_webhooks_id_test.md">Markdown</a></small>
     </details></section>
 <section class="route-group" id="agent"><h2>Agent API</h2><details class="endpoint" id="get_api_agent_v1_capabilities" data-search="get /api/agent/v1/capabilities agent key get /api/agent/v1/capabilities">
       <summary><span class="method">GET</span><span>/api/agent/v1/capabilities</span></summary>
@@ -4773,7 +4877,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="s2">&quot;preview:read&quot;</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_agent_v1_capabilities">Link to this endpoint</a></small>
+      <small><a href="#get_api_agent_v1_capabilities">Link to this endpoint</a> · <a href="./endpoints/get_api_agent_v1_capabilities.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_agent_v1_categories" data-search="get /api/agent/v1/categories agent key · content:read get /api/agent/v1/categories">
       <summary><span class="method">GET</span><span>/api/agent/v1/categories</span></summary>
@@ -4784,7 +4888,7 @@ file = @export.xml</code></pre>
       <h3>Response · 200 · application/json</h3><pre><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;categories&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_agent_v1_categories">Link to this endpoint</a></small>
+      <small><a href="#get_api_agent_v1_categories">Link to this endpoint</a> · <a href="./endpoints/get_api_agent_v1_categories.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_agent_v1_content" data-search="get /api/agent/v1/content agent key · content:read get /api/agent/v1/content">
       <summary><span class="method">GET</span><span>/api/agent/v1/content</span></summary>
@@ -4889,7 +4993,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_agent_v1_content">Link to this endpoint</a></small>
+      <small><a href="#get_api_agent_v1_content">Link to this endpoint</a> · <a href="./endpoints/get_api_agent_v1_content.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_agent_v1_content" data-search="post /api/agent/v1/content agent key · draft:write post /api/agent/v1/content">
       <summary><span class="method">POST</span><span>/api/agent/v1/content</span></summary>
@@ -4951,7 +5055,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_agent_v1_content">Link to this endpoint</a></small>
+      <small><a href="#post_api_agent_v1_content">Link to this endpoint</a> · <a href="./endpoints/post_api_agent_v1_content.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_agent_v1_content_id" data-search="get /api/agent/v1/content/{id} agent key · content:read get /api/agent/v1/content/{id}">
       <summary><span class="method">GET</span><span>/api/agent/v1/content/{id}</span></summary>
@@ -4998,7 +5102,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_agent_v1_content_id">Link to this endpoint</a></small>
+      <small><a href="#get_api_agent_v1_content_id">Link to this endpoint</a> · <a href="./endpoints/get_api_agent_v1_content_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="patch_api_agent_v1_content_id" data-search="patch /api/agent/v1/content/{id} agent key · draft:write patch /api/agent/v1/content/{id}">
       <summary><span class="method">PATCH</span><span>/api/agent/v1/content/{id}</span></summary>
@@ -5057,7 +5161,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#patch_api_agent_v1_content_id">Link to this endpoint</a></small>
+      <small><a href="#patch_api_agent_v1_content_id">Link to this endpoint</a> · <a href="./endpoints/patch_api_agent_v1_content_id.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_agent_v1_content_id_preview" data-search="post /api/agent/v1/content/{id}/preview agent key · preview:read post /api/agent/v1/content/{id}/preview">
       <summary><span class="method">POST</span><span>/api/agent/v1/content/{id}/preview</span></summary>
@@ -5071,7 +5175,7 @@ file = @export.xml</code></pre>
 <span class="w">  </span><span class="nt">&quot;preview_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;preview_api_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/api/v1/preview/pages/agent-draft?token=EXAMPLE_TOKEN&quot;</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_agent_v1_content_id_preview">Link to this endpoint</a></small>
+      <small><a href="#post_api_agent_v1_content_id_preview">Link to this endpoint</a> · <a href="./endpoints/post_api_agent_v1_content_id_preview.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_agent_v1_content_id_publish" data-search="post /api/agent/v1/content/{id}/publish agent key · content:publish post /api/agent/v1/content/{id}/publish">
       <summary><span class="method">POST</span><span>/api/agent/v1/content/{id}/publish</span></summary>
@@ -5125,7 +5229,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_agent_v1_content_id_publish">Link to this endpoint</a></small>
+      <small><a href="#post_api_agent_v1_content_id_publish">Link to this endpoint</a> · <a href="./endpoints/post_api_agent_v1_content_id_publish.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_agent_v1_content_id_review" data-search="get /api/agent/v1/content/{id}/review agent key · content:read get /api/agent/v1/content/{id}/review">
       <summary><span class="method">GET</span><span>/api/agent/v1/content/{id}/review</span></summary>
@@ -5147,7 +5251,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;submitted_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:32.140531Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_agent_v1_content_id_review">Link to this endpoint</a></small>
+      <small><a href="#get_api_agent_v1_content_id_review">Link to this endpoint</a> · <a href="./endpoints/get_api_agent_v1_content_id_review.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_agent_v1_content_id_review_submit" data-search="post /api/agent/v1/content/{id}/review/submit agent key · draft:write post /api/agent/v1/content/{id}/review/submit">
       <summary><span class="method">POST</span><span>/api/agent/v1/content/{id}/review/submit</span></summary>
@@ -5169,7 +5273,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;submitted_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:32.140531Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_agent_v1_content_id_review_submit">Link to this endpoint</a></small>
+      <small><a href="#post_api_agent_v1_content_id_review_submit">Link to this endpoint</a> · <a href="./endpoints/post_api_agent_v1_content_id_review_submit.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_agent_v1_content_id_schedule" data-search="post /api/agent/v1/content/{id}/schedule agent key · content:publish post /api/agent/v1/content/{id}/schedule">
       <summary><span class="method">POST</span><span>/api/agent/v1/content/{id}/schedule</span></summary>
@@ -5221,7 +5325,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_agent_v1_content_id_schedule">Link to this endpoint</a></small>
+      <small><a href="#post_api_agent_v1_content_id_schedule">Link to this endpoint</a> · <a href="./endpoints/post_api_agent_v1_content_id_schedule.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_agent_v1_content_id_working_draft" data-search="get /api/agent/v1/content/{id}/working-draft agent key · content:read get /api/agent/v1/content/{id}/working-draft">
       <summary><span class="method">GET</span><span>/api/agent/v1/content/{id}/working-draft</span></summary>
@@ -5273,7 +5377,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:32.037499Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_agent_v1_content_id_working_draft">Link to this endpoint</a></small>
+      <small><a href="#get_api_agent_v1_content_id_working_draft">Link to this endpoint</a> · <a href="./endpoints/get_api_agent_v1_content_id_working_draft.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="patch_api_agent_v1_content_id_working_draft" data-search="patch /api/agent/v1/content/{id}/working-draft agent key · draft:write patch /api/agent/v1/content/{id}/working-draft">
       <summary><span class="method">PATCH</span><span>/api/agent/v1/content/{id}/working-draft</span></summary>
@@ -5331,7 +5435,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:36.515012Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#patch_api_agent_v1_content_id_working_draft">Link to this endpoint</a></small>
+      <small><a href="#patch_api_agent_v1_content_id_working_draft">Link to this endpoint</a> · <a href="./endpoints/patch_api_agent_v1_content_id_working_draft.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_agent_v1_content_id_working_draft_preview" data-search="post /api/agent/v1/content/{id}/working-draft/preview agent key · preview:read post /api/agent/v1/content/{id}/working-draft/preview">
       <summary><span class="method">POST</span><span>/api/agent/v1/content/{id}/working-draft/preview</span></summary>
@@ -5345,7 +5449,7 @@ file = @export.xml</code></pre>
 <span class="w">  </span><span class="nt">&quot;preview_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;preview_api_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/api/v1/preview/posts/public-title?token=EXAMPLE_TOKEN&quot;</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_agent_v1_content_id_working_draft_preview">Link to this endpoint</a></small>
+      <small><a href="#post_api_agent_v1_content_id_working_draft_preview">Link to this endpoint</a> · <a href="./endpoints/post_api_agent_v1_content_id_working_draft_preview.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_agent_v1_content_id_working_draft_publish" data-search="post /api/agent/v1/content/{id}/working-draft/publish agent key · content:publish post /api/agent/v1/content/{id}/working-draft/publish">
       <summary><span class="method">POST</span><span>/api/agent/v1/content/{id}/working-draft/publish</span></summary>
@@ -5393,7 +5497,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;canonical_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_agent_v1_content_id_working_draft_publish">Link to this endpoint</a></small>
+      <small><a href="#post_api_agent_v1_content_id_working_draft_publish">Link to this endpoint</a> · <a href="./endpoints/post_api_agent_v1_content_id_working_draft_publish.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_agent_v1_content_id_working_draft_schedule" data-search="post /api/agent/v1/content/{id}/working-draft/schedule agent key · content:publish post /api/agent/v1/content/{id}/working-draft/schedule">
       <summary><span class="method">POST</span><span>/api/agent/v1/content/{id}/working-draft/schedule</span></summary>
@@ -5452,7 +5556,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:36.437754Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_agent_v1_content_id_working_draft_schedule">Link to this endpoint</a></small>
+      <small><a href="#post_api_agent_v1_content_id_working_draft_schedule">Link to this endpoint</a> · <a href="./endpoints/post_api_agent_v1_content_id_working_draft_schedule.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_agent_v1_custom_field_groups" data-search="get /api/agent/v1/custom-field-groups agent key · content:read get /api/agent/v1/custom-field-groups">
       <summary><span class="method">GET</span><span>/api/agent/v1/custom-field-groups</span></summary>
@@ -5496,7 +5600,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_agent_v1_custom_field_groups">Link to this endpoint</a></small>
+      <small><a href="#get_api_agent_v1_custom_field_groups">Link to this endpoint</a> · <a href="./endpoints/get_api_agent_v1_custom_field_groups.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_agent_v1_media" data-search="get /api/agent/v1/media agent key · media:read get /api/agent/v1/media">
       <summary><span class="method">GET</span><span>/api/agent/v1/media</span></summary>
@@ -5547,7 +5651,7 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;total_pages&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_agent_v1_media">Link to this endpoint</a></small>
+      <small><a href="#get_api_agent_v1_media">Link to this endpoint</a> · <a href="./endpoints/get_api_agent_v1_media.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="post_api_agent_v1_media" data-search="post /api/agent/v1/media agent key · media:write post /api/agent/v1/media">
       <summary><span class="method">POST</span><span>/api/agent/v1/media</span></summary>
@@ -5571,7 +5675,7 @@ file = @cover.png</code></pre>
 <span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:25.948257Z&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#post_api_agent_v1_media">Link to this endpoint</a></small>
+      <small><a href="#post_api_agent_v1_media">Link to this endpoint</a> · <a href="./endpoints/post_api_agent_v1_media.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_agent_v1_tags" data-search="get /api/agent/v1/tags agent key · content:read get /api/agent/v1/tags">
       <summary><span class="method">GET</span><span>/api/agent/v1/tags</span></summary>
@@ -5590,7 +5694,7 @@ file = @cover.png</code></pre>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
-      <small><a href="#get_api_agent_v1_tags">Link to this endpoint</a></small>
+      <small><a href="#get_api_agent_v1_tags">Link to this endpoint</a> · <a href="./endpoints/get_api_agent_v1_tags.md">Markdown</a></small>
     </details></section>
     </article>
   </main>

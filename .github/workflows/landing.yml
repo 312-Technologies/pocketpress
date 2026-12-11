@@ -6,6 +6,7 @@ on:
     paths:
       - 'website/**'
       - 'docs/examples/dokploy.compose.yaml'
+      - 'docs/dokploy.md'
       - '.github/workflows/landing.yml'
   workflow_dispatch:
 
@@ -28,12 +29,18 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
+      - id: api
+        run: echo "revision=$(cat website/api-revision)" >> "$GITHUB_OUTPUT"
       - name: Check out the documented API revision
         uses: actions/checkout@v4
         with:
-          ref: 45750716b022c734870b318ca10ddb5eda49c12d
+          ref: ${{ steps.api.outputs.revision }}
           path: contract-source
-          sparse-checkout: api
+          sparse-checkout: |
+            api
+            docs
+            sdk
+            e2e
           persist-credentials: false
       - name: Verify the reference downloads match the API revision
         run: |
@@ -42,12 +49,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install pygments==2.20.0
+      - run: python -m pip install pygments==2.20.0 markdownify==1.2.2 beautifulsoup4==4.12.3 pyyaml==6.0.2
       - name: Build the standalone website
         run: |
           python3 website/build.py
           mkdir -p public/install public/docs
-          cp website/index.html public/
+          cp website/index.html website/llms.txt website/llms-full.txt public/
           cp website/install/index.html public/install/
           cp -R website/docs/. public/docs/
       - uses: actions/upload-pages-artifact@v5
