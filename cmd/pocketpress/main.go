@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	_ "time/tzdata" // Keep IANA zones available in minimal container images.
 
 	"github.com/spf13/cobra"
 

@@ -35,6 +35,7 @@
 	let databaseConnections = $state<Record<string, string>>({ postgresql: '', mysql: '' });
 	let databaseSetupToken = $state('');
 	const needsConnection = $derived(auth.setupDatabase.needs_connection?.includes(databaseDriver) ?? false);
+	const needsSetupCode = $derived(auth.setupDatabase.setup_token_required || needsConnection);
 	let selectedStorageDriver = $state('');
 	const storageDriver = $derived(selectedStorageDriver || auth.setupStorage.default_driver);
 	const s3Available = $derived(auth.setupStorage.drivers.includes('s3'));
@@ -45,16 +46,13 @@
 	let fieldErrors = $state<Record<string, string>>({});
 	const databasePayload = $derived({
 		database_driver: databaseDriver,
-		...(needsConnection ? {
-			database_connection: databaseConnections[databaseDriver],
-			database_setup_token: databaseSetupToken
-		} : {})
+		...(needsConnection ? { database_connection: databaseConnections[databaseDriver] } : {}),
+		...(needsSetupCode ? { database_setup_token: databaseSetupToken.trim() } : {})
 	});
 
 	function validate(): boolean {
 		const errors: Record<string, string> = {};
 		if (!siteName.trim()) errors.site_name = 'Site name is required.';
-		if (!siteUrl.trim()) errors.site_url = 'Site URL is required.';
 		if (!ownerName.trim()) errors.owner_name = 'Owner name is required.';
 		if (!ownerEmail.trim()) errors.owner_email = 'Owner email is required.';
 		if (!password) errors.password = 'Password is required.';
@@ -70,12 +68,10 @@
 
 		if (step < steps.length - 1) {
 			fieldErrors = {};
-			if (step === 0 && needsConnection) {
-				if (!databaseConnections[databaseDriver]?.trim()) fieldErrors.database_connection = 'Enter a database connection string.';
-				if (!databaseSetupToken) fieldErrors.database_setup_token = 'Enter the setup token.';
-				if (Object.keys(fieldErrors).length > 0) return;
-			}
 			if (step === 0) {
+				if (needsConnection && !databaseConnections[databaseDriver]?.trim()) fieldErrors.database_connection = 'Enter a database connection string.';
+				if (needsSetupCode && !databaseSetupToken.trim()) fieldErrors.database_setup_token = 'Enter the setup code.';
+				if (Object.keys(fieldErrors).length > 0) return;
 				submitting = true;
 				try {
 					await testSetupDatabase(databasePayload);
@@ -96,7 +92,7 @@
 		try {
 			await auth.setup({
 				site_name: siteName,
-				site_url: siteUrl,
+				site_url: siteUrl.trim() || window.location.origin,
 				owner_name: ownerName,
 				owner_email: ownerEmail,
 				password,
@@ -191,12 +187,16 @@
 							/>
 							{#if fieldErrors.database_connection}<p class="text-xs text-destructive">{fieldErrors.database_connection}</p>{/if}
 						</div>
+					{/if}
+					{#if needsSetupCode}
 						<div class="space-y-1.5">
-							<Label for="database-setup-token">Setup token</Label>
+							<Label for="database-setup-token">Setup code</Label>
 							<Input id="database-setup-token" type="password" autocomplete="off" bind:value={databaseSetupToken} aria-invalid={!!fieldErrors.database_setup_token} disabled={submitting} />
+							<p class="text-xs text-muted-foreground">Enter the code shown when PocketPress was installed.</p>
 							{#if fieldErrors.database_setup_token}<p class="text-xs text-destructive">{fieldErrors.database_setup_token}</p>{/if}
 						</div>
 					{/if}
+					<p class="text-xs text-muted-foreground"><a class="underline underline-offset-2" href="https://pocketpress.312.sh/#install" target="_blank" rel="noopener noreferrer">Generate tokens</a> for a new deployment. Already deployed? Use the setup code configured on your server.</p>
 				{:else if step === 1}
 					<p class="text-xs text-muted-foreground" role="status">{databaseOptions.find((option) => option.value === databaseDriver)?.label} connection verified.</p>
 					<div class="space-y-1.5">
@@ -236,8 +236,10 @@
 							type="url"
 							placeholder="https://example.com"
 							bind:value={siteUrl}
+							aria-describedby="site-url-help"
 							aria-invalid={!!fieldErrors.site_url}
 						/>
+						<p id="site-url-help" class="text-xs text-muted-foreground">Optional. Defaults to this PocketPress address. You can set your public blog URL later in Settings.</p>
 						{#if fieldErrors.site_url}
 							<p class="text-xs text-destructive">{fieldErrors.site_url}</p>
 						{/if}

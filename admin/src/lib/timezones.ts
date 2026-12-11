@@ -18,7 +18,7 @@ const COMMON_TIMEZONES = [
 	'Europe/Moscow',
 	'Africa/Cairo',
 	'Africa/Johannesburg',
-	'Asia/Istanbul',
+	'Europe/Istanbul',
 	'Asia/Dubai',
 	'Asia/Kolkata',
 	'Asia/Shanghai',
