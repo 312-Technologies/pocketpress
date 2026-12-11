@@ -28,6 +28,7 @@ type Template struct {
 // set, copies content and metadata from an existing post (name/description
 // still come from this input). Otherwise the scalar fields below are used.
 type TemplateCreateInput struct {
+	Kind           string
 	FieldGroup     *store.CustomFieldGroup
 	Name           string
 	Description    string
@@ -51,6 +52,7 @@ type TemplateCreateInput struct {
 // TemplateUpdateInput is a partial update for a template. Nil pointers leave
 // the field unchanged.
 type TemplateUpdateInput struct {
+	FieldGroup     *store.CustomFieldGroup
 	Name           *string
 	Description    *string
 	Title          *string
@@ -99,6 +101,13 @@ func (s *Service) GetTemplate(ctx context.Context, id string) (Template, error) 
 func (s *Service) CreateTemplate(ctx context.Context, in TemplateCreateInput) (Template, error) {
 	fields := fieldErrors{}
 
+	kind := in.Kind
+	if kind == "" {
+		kind = store.PostKindPost
+	}
+	if kind != store.PostKindPost && kind != store.PostKindPage {
+		fields.set("kind", "Choose post or page.")
+	}
 	name := strings.TrimSpace(in.Name)
 	switch {
 	case name == "":
@@ -135,6 +144,7 @@ func (s *Service) CreateTemplate(ctx context.Context, in TemplateCreateInput) (T
 			if err != nil {
 				return Template{}, err
 			}
+			kind = src.Kind
 			title = src.Title
 			excerpt = src.Excerpt
 			contentJSON = src.ContentJSON
@@ -191,6 +201,9 @@ func (s *Service) CreateTemplate(ctx context.Context, in TemplateCreateInput) (T
 		locale = resolvedLocale
 	}
 
+	if kind == store.PostKindPage {
+		validatePageOptions(fields, len(catIDs) > 0, len(tgIDs) > 0, featured)
+	}
 	if err := fields.orNil(); err != nil {
 		return Template{}, err
 	}
@@ -198,6 +211,7 @@ func (s *Service) CreateTemplate(ctx context.Context, in TemplateCreateInput) (T
 	var newID string
 	err := s.inTx(ctx, func(tx *sql.Tx) error {
 		row, err := store.CreatePostTemplate(ctx, tx, store.NewPostTemplate{
+			Kind:           kind,
 			Name:           name,
 			Description:    description,
 			Title:          title,
@@ -221,7 +235,7 @@ func (s *Service) CreateTemplate(ctx context.Context, in TemplateCreateInput) (T
 		if in.FieldGroup != nil {
 			g := *in.FieldGroup
 			g.ID = ""
-			g.Kind = "post"
+			g.Kind = row.Kind
 			g.TemplateID = row.ID
 			g.Name = row.Name
 			if _, err := saveFieldGroup(ctx, tx, g); err != nil {
@@ -353,6 +367,9 @@ func (s *Service) UpdateTemplate(ctx context.Context, id string, in TemplateUpda
 		return Template{}, err
 	}
 
+	if existing.Kind == store.PostKindPage {
+		validatePageOptions(fields, len(catIDs) > 0, len(tgIDs) > 0, featured)
+	}
 	locale := existing.Locale
 	if in.Locale != nil {
 		locale, err = s.resolveTemplateLocale(ctx, *in.Locale, fields)
@@ -383,6 +400,16 @@ func (s *Service) UpdateTemplate(ctx context.Context, id string, in TemplateUpda
 			Locale:         locale,
 		}); err != nil {
 			return err
+		}
+		if in.FieldGroup != nil {
+			group := store.CustomFieldGroup{Kind: existing.Kind, Name: name, TemplateID: id, Fields: in.FieldGroup.Fields, CategoryIDs: in.FieldGroup.CategoryIDs}
+			err := tx.QueryRowContext(ctx, "SELECT id FROM custom_field_groups WHERE template_id=?", id).Scan(&group.ID)
+			if err != nil && !errors.Is(err, sql.ErrNoRows) {
+				return err
+			}
+			if _, err := saveFieldGroup(ctx, tx, group); err != nil {
+				return err
+			}
 		}
 		if err := store.SetPostTemplateCategories(ctx, tx, id, catIDs); err != nil {
 			return err
@@ -433,6 +460,7 @@ func (s *Service) CreatePostFromTemplate(ctx context.Context, templateID, curren
 
 	templateMeta, _ := json.Marshal(map[string]string{"pocketpress_template_id": templateID})
 	return s.CreatePost(ctx, PostCreateInput{
+		Kind:           tmpl.Row.Kind,
 		Title:          title,
 		Metadata:       string(templateMeta),
 		Excerpt:        tmpl.Row.Excerpt,
@@ -520,6 +548,9 @@ func (s *Service) SetCategoryTemplate(ctx context.Context, categoryID, templateI
 		template, err := store.GetPostTemplateByID(ctx, tx, templateID)
 		if err != nil {
 			return err
+		}
+		if template.Kind != store.PostKindPost {
+			return &ValidationError{Fields: map[string]string{"template_id": "Choose a post template."}}
 		}
 		var n int
 		if err := tx.QueryRowContext(ctx, "SELECT COUNT(*) FROM custom_field_groups WHERE template_id=?", templateID).Scan(&n); err != nil {

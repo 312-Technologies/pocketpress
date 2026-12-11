@@ -70,3 +70,54 @@ func TestCategoryTemplateFieldsFollowDraftAndPublish(t *testing.T) {
 		t.Fatal("explicit template lost its required field")
 	}
 }
+
+func TestPageTemplateLifecycle(t *testing.T) {
+	ctx := context.Background()
+	env := newServiceEnv(t)
+	if _, err := store.CreateSettings(ctx, env.db, store.Settings{SiteName: "Test", SiteURL: "https://example.test", Locale: "en", Timezone: "UTC"}); err != nil {
+		t.Fatal(err)
+	}
+	s := env.svc
+	create := func(kind, name string) Template {
+		t.Helper()
+		tmpl, err := s.CreateTemplate(ctx, TemplateCreateInput{Kind: kind, Name: name, CurrentUserID: env.authorID})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return tmpl
+	}
+	if create("", "Legacy").Row.Kind != "post" {
+		t.Fatal("default template type")
+	}
+	tmpl := create("page", "About")
+	title := "Our story"
+	group := &store.CustomFieldGroup{Fields: []store.CustomField{{Key: "website", Label: "Website", Type: "url", Required: true}}}
+	updated, err := s.UpdateTemplate(ctx, tmpl.Row.ID, TemplateUpdateInput{Title: &title, FieldGroup: group})
+	if err != nil || updated.Row.Title != title {
+		t.Fatalf("edit template: %v", err)
+	}
+	category, err := s.CreateCategory(ctx, CategoryInput{Name: "News"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetCategoryTemplate(ctx, category.ID, tmpl.Row.ID); err == nil {
+		t.Fatal("page template accepted as category rule")
+	}
+	badTitle := "Should roll back"
+	group.CategoryIDs = []string{category.ID}
+	if _, err := s.UpdateTemplate(ctx, tmpl.Row.ID, TemplateUpdateInput{Title: &badTitle, FieldGroup: group}); err == nil {
+		t.Fatal("accepted page category")
+	}
+	page, err := s.CreatePostFromTemplate(ctx, tmpl.Row.ID, env.authorID)
+	if err != nil || page.Row.Kind != "page" || page.Row.Title != title || page.Row.Status != "draft" {
+		t.Fatalf("page draft: %+v %v", page.Row, err)
+	}
+	groups, err := store.ListCustomFieldGroups(ctx, env.db, "page")
+	if err != nil || len(groups) != 1 || groups[0].TemplateID != tmpl.Row.ID {
+		t.Fatalf("page fields: %+v %v", groups, err)
+	}
+	copy, err := s.CreateTemplate(ctx, TemplateCreateInput{Name: "Copy", FromPostID: page.Row.ID, CurrentUserID: env.authorID})
+	if err != nil || copy.Row.Kind != "page" {
+		t.Fatalf("from page: %+v %v", copy.Row, err)
+	}
+}

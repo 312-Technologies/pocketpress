@@ -11,6 +11,7 @@ import (
 
 // templateDTO is the admin JSON shape for a content duplication template.
 type templateDTO struct {
+	Kind           string       `json:"kind"`
 	ID             string       `json:"id"`
 	Name           string       `json:"name"`
 	Description    string       `json:"description"`
@@ -39,6 +40,7 @@ func toTemplateDTO(t content.Template) templateDTO {
 	}
 	return templateDTO{
 		ID:             t.Row.ID,
+		Kind:           t.Row.Kind,
 		Name:           t.Row.Name,
 		Description:    t.Row.Description,
 		Title:          t.Row.Title,
@@ -91,6 +93,7 @@ func (h *Handler) getTemplate(w http.ResponseWriter, r *http.Request) {
 // createTemplate (POST /templates) creates a template from fields or from_post.
 func (h *Handler) createTemplate(w http.ResponseWriter, r *http.Request) {
 	var req struct {
+		Kind           string                  `json:"kind"`
 		Name           string                  `json:"name"`
 		Description    string                  `json:"description"`
 		FromPost       string                  `json:"from_post"`
@@ -118,6 +121,7 @@ func (h *Handler) createTemplate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	t, err := h.content.CreateTemplate(r.Context(), content.TemplateCreateInput{
+		Kind:           req.Kind,
 		Name:           req.Name,
 		Description:    req.Description,
 		FromPostID:     req.FromPost,
@@ -147,26 +151,33 @@ func (h *Handler) createTemplate(w http.ResponseWriter, r *http.Request) {
 // updateTemplate (PATCH /templates/{id}) partially updates a template.
 func (h *Handler) updateTemplate(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		Name           *string   `json:"name"`
-		Description    *string   `json:"description"`
-		Title          *string   `json:"title"`
-		Excerpt        *string   `json:"excerpt"`
-		ContentJSON    *string   `json:"content_json"`
-		ContentHTML    *string   `json:"content_html"`
-		CoverImage     *string   `json:"cover_image"`
-		Categories     *[]string `json:"categories"`
-		Tags           *[]string `json:"tags"`
-		Featured       *bool     `json:"featured"`
-		SEOTitle       *string   `json:"seo_title"`
-		SEODescription *string   `json:"seo_description"`
-		CanonicalURL   *string   `json:"canonical_url"`
-		OGImage        *string   `json:"og_image"`
-		Locale         *string   `json:"locale"`
+		FieldGroup     *store.CustomFieldGroup `json:"field_group"`
+		Name           *string                 `json:"name"`
+		Description    *string                 `json:"description"`
+		Title          *string                 `json:"title"`
+		Excerpt        *string                 `json:"excerpt"`
+		ContentJSON    *string                 `json:"content_json"`
+		ContentHTML    *string                 `json:"content_html"`
+		CoverImage     *string                 `json:"cover_image"`
+		Categories     *[]string               `json:"categories"`
+		Tags           *[]string               `json:"tags"`
+		Featured       *bool                   `json:"featured"`
+		SEOTitle       *string                 `json:"seo_title"`
+		SEODescription *string                 `json:"seo_description"`
+		CanonicalURL   *string                 `json:"canonical_url"`
+		OGImage        *string                 `json:"og_image"`
+		Locale         *string                 `json:"locale"`
 	}
 	if !h.decodePost(w, r, &req) {
 		return
 	}
+	user, _ := middleware.UserFromContext(r.Context())
+	if req.FieldGroup != nil && user.Role != store.RoleOwner {
+		middleware.WriteError(w, http.StatusForbidden, "forbidden", "Only owners can configure template fields.")
+		return
+	}
 	t, err := h.content.UpdateTemplate(r.Context(), r.PathValue("id"), content.TemplateUpdateInput{
+		FieldGroup:     req.FieldGroup,
 		Name:           req.Name,
 		Description:    req.Description,
 		Title:          req.Title,

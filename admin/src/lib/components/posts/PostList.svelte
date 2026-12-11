@@ -259,7 +259,7 @@
 		loadingTemplates = true;
 		templateListError = '';
 		try {
-			({ templates } = await listTemplates());
+			({ templates } = await listTemplates(kind));
 		} catch (err) {
 			templateListError = describeError(err);
 		} finally {
@@ -274,7 +274,7 @@
 		templateNotice = '';
 		try {
 			const { post } = await createPostFromTemplate(template.id);
-			await goto(`/posts/${post.id}`);
+			await goto(`${basePath}/${post.id}`);
 		} catch (err) {
 			templateActionError = describeError(err);
 		} finally {
@@ -407,40 +407,40 @@
 <header class="mb-5 flex flex-wrap items-center justify-between gap-3 compact:mb-3">
 	<h1 class="pp-page-title">{collection}</h1>
 	<div class="flex flex-wrap items-center gap-2">
-		{#if !isPage}
-			<DropdownMenu.Root onOpenChange={(open) => { if (open) void loadTemplates(); }}>
-				<DropdownMenu.Trigger>
-					{#snippet child({ props })}
-						<Button {...props} variant="outline" size="sm" disabled={creatingFromTemplate}>
-							<Icon name="layout" />
-							{creatingFromTemplate ? 'Creating draft…' : 'New from template'}
-						</Button>
-					{/snippet}
-				</DropdownMenu.Trigger>
-				<DropdownMenu.Portal>
-					<DropdownMenu.Content align="end" sideOffset={6} class="z-50 max-h-64 min-w-52 overflow-auto rounded-md border border-border bg-popover p-1 shadow-md">
-						{#if loadingTemplates}
-							<p role="status" class="px-2.5 py-2 text-xs text-muted-foreground">Loading templates…</p>
-						{:else if templateListError}
-							<p role="alert" class="max-w-64 px-2.5 py-2 text-xs text-destructive">{templateListError}</p>
-							<DropdownMenu.Item onSelect={(event) => { event.preventDefault(); void loadTemplates(); }} class={popupItemClass}>Try again</DropdownMenu.Item>
-						{:else}
-							{#each templates as template (template.id)}
-								<DropdownMenu.Item onSelect={() => void useTemplate(template)} class={`${popupItemClass} outline-none data-[highlighted]:bg-accent`}>
-									{template.name}
-								</DropdownMenu.Item>
-							{:else}
-								<p class="px-2.5 py-2 text-xs text-muted-foreground">No templates yet.</p>
-							{/each}
-							<DropdownMenu.Item>
-								{#snippet child({ props })}
-									<a {...props} href="/templates" class={`${popupItemClass} outline-none data-[highlighted]:bg-accent`}>Manage templates</a>
-								{/snippet}
+		<DropdownMenu.Root onOpenChange={(open) => { if (open) void loadTemplates(); }}>
+			<DropdownMenu.Trigger>
+				{#snippet child({ props })}
+					<Button {...props} variant="outline" size="sm" disabled={creatingFromTemplate}>
+						<Icon name="layout" />
+						{creatingFromTemplate ? 'Creating draft…' : 'New from template'}
+					</Button>
+				{/snippet}
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Portal>
+				<DropdownMenu.Content align="end" sideOffset={6} class="z-50 max-h-64 min-w-52 overflow-auto rounded-md border border-border bg-popover p-1 shadow-md">
+					{#if loadingTemplates}
+						<p role="status" class="px-2.5 py-2 text-xs text-muted-foreground">Loading templates…</p>
+					{:else if templateListError}
+						<p role="alert" class="max-w-64 px-2.5 py-2 text-xs text-destructive">{templateListError}</p>
+						<DropdownMenu.Item onSelect={(event) => { event.preventDefault(); void loadTemplates(); }} class={popupItemClass}>Try again</DropdownMenu.Item>
+					{:else}
+						{#each templates as template (template.id)}
+							<DropdownMenu.Item onSelect={() => void useTemplate(template)} class={`${popupItemClass} outline-none data-[highlighted]:bg-accent`}>
+								{template.name}
 							</DropdownMenu.Item>
-						{/if}
-					</DropdownMenu.Content>
-				</DropdownMenu.Portal>
-			</DropdownMenu.Root>
+						{:else}
+							<p class="px-2.5 py-2 text-xs text-muted-foreground">No templates yet.</p>
+						{/each}
+						<DropdownMenu.Item>
+							{#snippet child({ props })}
+								<a {...props} href="/templates" class={`${popupItemClass} outline-none data-[highlighted]:bg-accent`}>Manage templates</a>
+							{/snippet}
+						</DropdownMenu.Item>
+					{/if}
+				</DropdownMenu.Content>
+			</DropdownMenu.Portal>
+		</DropdownMenu.Root>
+		{#if !isPage}
 			<DropdownMenu.Root>
 				<DropdownMenu.Trigger>
 					{#snippet child({ props })}
@@ -743,18 +743,16 @@
 									>
 										<Icon name="copy" class="size-3.5" />
 									</Button>
-									{#if !isPage}
-										<Button
-											variant="ghost"
-											size="icon"
-											title="Save as template"
-											aria-label="Save as template"
-											disabled={rowBusy[post.id]}
-											onclick={(event) => openSaveTemplate(post, event.currentTarget)}
-										>
-											<Icon name="layout" class="size-3.5" />
-										</Button>
-									{/if}
+									<Button
+										variant="ghost"
+										size="icon"
+										title="Save as template"
+										aria-label="Save as template"
+										disabled={rowBusy[post.id]}
+										onclick={(event) => openSaveTemplate(post, event.currentTarget)}
+									>
+										<Icon name="layout" class="size-3.5" />
+									</Button>
 									{#if confirmDeleteId === post.id}
 										<Button
 											variant="destructive"

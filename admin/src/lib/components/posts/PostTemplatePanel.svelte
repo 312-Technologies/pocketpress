@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { createPostFromTemplate, createTemplate, listTemplates, type PostTemplate, type TemplateCreatePayload } from '$lib/api';
+	import { createPostFromTemplate, createTemplate, listTemplates, type PostKind, type PostTemplate, type TemplateCreatePayload } from '$lib/api';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 
-	let { title, canStart, disabled, snapshot }: {
+	let { kind = 'post', title, canStart, disabled, snapshot }: {
+		kind?: PostKind;
 		title: string;
 		canStart: boolean;
 		disabled: boolean;
@@ -30,7 +31,7 @@
 		busy = true;
 		error = notice = templateId = '';
 		try {
-			templates = (await listTemplates()).templates;
+			templates = (await listTemplates(kind)).templates;
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Unable to load templates.';
 		} finally { busy = false; }
@@ -47,7 +48,7 @@
 				notice = `Saved “${result.template.name}” to Templates.`;
 			} else if (mode === 'use' && canStart && templateId) {
 				const { post } = await createPostFromTemplate(templateId);
-				await goto('/posts/' + post.id);
+				await goto((kind === 'page' ? '/pages/' : '/posts/') + post.id);
 			}
 			mode = null;
 		} catch (err) {
@@ -56,7 +57,7 @@
 	}
 </script>
 
-<section aria-label="Post template" class="space-y-2 rounded-lg border border-border bg-card px-3.5 py-3">
+<section aria-label={kind === 'page' ? 'Page template' : 'Post template'} class="space-y-2 rounded-lg border border-border bg-card px-3.5 py-3">
 	<div class="flex items-center justify-between gap-2">
 		<h2 class="text-[13px] font-semibold">Template</h2>
 		<a href="/templates" class="text-xs text-muted-foreground underline-offset-2 hover:underline">View templates</a>
@@ -81,7 +82,7 @@
 					</select>
 				</label>
 			{:else if !error}
-				<p class="text-xs text-muted-foreground">Write your first post, then save it as a template here.</p>
+				<p class="text-xs text-muted-foreground">No {kind} templates yet. <a class="underline" href="/templates">Create a template</a></p>
 			{/if}
 			<div class="flex gap-2">
 				{#if mode === 'save' || templateId}

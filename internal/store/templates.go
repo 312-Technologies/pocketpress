@@ -11,6 +11,7 @@ import (
 // PostTemplate is a row of the post_templates table (scalar columns only;
 // categories and tags are loaded separately).
 type PostTemplate struct {
+	Kind           string
 	ID             string
 	Name           string
 	Description    string
@@ -34,6 +35,7 @@ type PostTemplate struct {
 // NewPostTemplate holds the writable fields for CreatePostTemplate. ID and
 // timestamps are set by CreatePostTemplate itself.
 type NewPostTemplate struct {
+	Kind           string
 	Name           string
 	Description    string
 	Title          string
@@ -78,6 +80,7 @@ func CreatePostTemplate(ctx context.Context, db DBTX, in NewPostTemplate) (PostT
 	now := time.Now().UTC()
 	t := PostTemplate{
 		ID:             id,
+		Kind:           in.Kind,
 		Name:           in.Name,
 		Description:    in.Description,
 		Title:          in.Title,
@@ -96,17 +99,20 @@ func CreatePostTemplate(ctx context.Context, db DBTX, in NewPostTemplate) (PostT
 		CreatedAt:      now,
 		UpdatedAt:      now,
 	}
+	if t.Kind == "" {
+		t.Kind = PostKindPost
+	}
 	if t.Locale == "" {
 		t.Locale = "en"
 	}
 
 	_, err = db.ExecContext(ctx, `
 		INSERT INTO post_templates (
-			id, name, description, title, excerpt, content_json, content_html,
+			id, kind, name, description, title, excerpt, content_json, content_html,
 			content_text, cover_image, featured, seo_title, seo_description,
 			canonical_url, og_image, locale, created_by, created_at, updated_at
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		t.ID, t.Name, nullString(t.Description), t.Title, nullString(t.Excerpt),
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		t.ID, t.Kind, t.Name, nullString(t.Description), t.Title, nullString(t.Excerpt),
 		t.ContentJSON, t.ContentHTML, t.ContentText, nullString(t.CoverImage),
 		boolToInt(t.Featured), nullString(t.SEOTitle), nullString(t.SEODescription),
 		nullString(t.CanonicalURL), nullString(t.OGImage), t.Locale, t.CreatedBy,
@@ -121,7 +127,7 @@ func CreatePostTemplate(ctx context.Context, db DBTX, in NewPostTemplate) (PostT
 // GetPostTemplateByID looks up a template by ID. Returns ErrNotFound when missing.
 func GetPostTemplateByID(ctx context.Context, db DBTX, id string) (PostTemplate, error) {
 	row := db.QueryRowContext(ctx, `
-		SELECT id, name, description, title, excerpt, content_json, content_html,
+		SELECT id, kind, name, description, title, excerpt, content_json, content_html,
 			content_text, cover_image, featured, seo_title, seo_description,
 			canonical_url, og_image, locale, created_by, created_at, updated_at
 		FROM post_templates WHERE id = ?`, id)
@@ -131,7 +137,7 @@ func GetPostTemplateByID(ctx context.Context, db DBTX, id string) (PostTemplate,
 // ListPostTemplates returns every template ordered by name (case-insensitive).
 func ListPostTemplates(ctx context.Context, db DBTX) ([]PostTemplate, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT id, name, description, title, excerpt, content_json, content_html,
+		SELECT id, kind, name, description, title, excerpt, content_json, content_html,
 			content_text, cover_image, featured, seo_title, seo_description,
 			canonical_url, og_image, locale, created_by, created_at, updated_at
 		FROM post_templates ORDER BY name COLLATE NOCASE ASC`)
@@ -289,7 +295,7 @@ func scanPostTemplate(row rowScanner) (PostTemplate, error) {
 		createdAt, updatedAt                  string
 	)
 	err := row.Scan(
-		&t.ID, &t.Name, &description, &t.Title, &excerpt, &t.ContentJSON,
+		&t.ID, &t.Kind, &t.Name, &description, &t.Title, &excerpt, &t.ContentJSON,
 		&t.ContentHTML, &t.ContentText, &cover, &featured, &seoTitle, &seoDesc,
 		&canonical, &ogImage, &t.Locale, &t.CreatedBy, &createdAt, &updatedAt,
 	)

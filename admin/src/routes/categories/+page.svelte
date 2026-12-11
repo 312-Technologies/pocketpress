@@ -94,7 +94,7 @@
 	async function loadRule(id: string) {
 		ruleBusy = true; ruleError = ''; options = []; assigned = '';
 		try {
-			const [t,g] = await Promise.all([listTemplates(),listCustomFieldGroups('post')]);
+			const [t,g] = await Promise.all([listTemplates('post'),listCustomFieldGroups('post')]);
 			if (editingId === id) { options = t.templates; assigned = g.groups.find(group => group.category_ids?.includes(id))?.template_id ?? ''; }
 		} catch { if (editingId === id) ruleError = 'Unable to load category templates.'; }
 		finally { if (editingId === id) ruleBusy = false; }

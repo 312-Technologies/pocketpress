@@ -1,5 +1,5 @@
 import { slugify } from './slugify';
-import type { CustomFieldValue, PostFull, PostMediaRef, PostPayload, PostStatus } from './api';
+import type { CustomFieldValue, PostFull, PostMediaRef, PostPayload, PostTemplate, PostStatus } from './api';
 
 export interface PostFormSnapshot {
 	locale: string;
@@ -238,17 +238,31 @@ export class PostEditorState {
 		this.createdAt = post.created_at;
 		this.updatedAt = post.updated_at;
 		this.authorId = post.author.id;
+		this.noIndex = post.seo_noindex ?? false;
+		this.loadDefaults(post);
+		this.slugTouched = true;
+		this.isNew = false;
+		this.#baseline = this.snapshot();
+	}
+
+	private loadDefaults(post: PostFull | PostTemplate): void {
 		this.categoryIds = post.categories.map((category) => category.id);
 		this.tagIds = post.tags.map((tag) => tag.id);
 		this.featured = post.featured;
 		this.seoTitle = post.seo_title;
 		this.seoDescription = post.seo_description;
-		this.noIndex = post.seo_noindex ?? false;
 		this.canonicalUrl = post.canonical_url;
 		this.coverImage = post.cover_image;
 		this.ogImage = post.og_image;
-		this.slugTouched = true;
-		this.isNew = false;
+	}
+
+	loadFromTemplate(template: PostTemplate): void {
+		this.resetForNew();
+		this.title = template.title;
+		this.locale = template.locale;
+		this.excerpt = template.excerpt;
+		this.setContent(template.content_json, template.content_html);
+		this.loadDefaults(template);
 		this.#baseline = this.snapshot();
 	}
 

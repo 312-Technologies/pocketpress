@@ -1071,6 +1071,7 @@ export interface PostTranslationRef {
 
 /** Reusable content duplication template (v0.3). */
 export interface PostTemplate {
+	kind: PostKind;
 	id: string;
 	name: string;
 	description: string;
@@ -1093,6 +1094,7 @@ export interface PostTemplate {
 }
 
 export interface TemplateCreatePayload {
+	kind?: PostKind;
 	field_group?: Pick<CustomFieldGroup, 'fields' | 'category_ids'>;
 	name: string;
 	description?: string;
@@ -1114,6 +1116,7 @@ export interface TemplateCreatePayload {
 }
 
 export interface TemplateUpdatePayload {
+	field_group?: TemplateCreatePayload['field_group'];
 	name?: string;
 	description?: string;
 	title?: string;
@@ -1131,8 +1134,9 @@ export interface TemplateUpdatePayload {
 	locale?: string;
 }
 
-export function listTemplates(): Promise<{ templates: PostTemplate[] }> {
-	return adminFetch<{ templates: PostTemplate[] }>('/templates');
+export async function listTemplates(kind?: PostKind): Promise<{ templates: PostTemplate[] }> {
+	const { templates } = await adminFetch<{ templates: PostTemplate[] }>('/templates');
+	return { templates: kind ? templates.filter(t => (t.kind ?? 'post') === kind) : templates };
 }
 
 export function setCategoryTemplate(categoryId: string, templateId: string): Promise<void> {
@@ -1140,7 +1144,7 @@ export function setCategoryTemplate(categoryId: string, templateId: string): Pro
 }
 
 export function getTemplate(id: string): Promise<{ template: PostTemplate }> {
-	return adminFetch<{ template: PostTemplate }>(`/templates/${id}`);
+	return adminFetch<{ template: PostTemplate }>(`/templates/${encodeURIComponent(id)}`);
 }
 
 export function createTemplate(payload: TemplateCreatePayload): Promise<{ template: PostTemplate }> {
@@ -1154,14 +1158,14 @@ export function updateTemplate(
 	id: string,
 	payload: TemplateUpdatePayload
 ): Promise<{ template: PostTemplate }> {
-	return adminFetch<{ template: PostTemplate }>(`/templates/${id}`, {
+	return adminFetch<{ template: PostTemplate }>(`/templates/${encodeURIComponent(id)}`, {
 		method: 'PATCH',
 		body: JSON.stringify(payload)
 	});
 }
 
 export function deleteTemplate(id: string): Promise<void> {
-	return adminFetch<void>(`/templates/${id}`, { method: 'DELETE' });
+	return adminFetch<void>(`/templates/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }
 
 export function createPostFromTemplate(id: string): Promise<{ post: PostFull }> {

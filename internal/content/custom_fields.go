@@ -50,11 +50,15 @@ func saveFieldGroup(ctx context.Context, tx *sql.Tx, group store.CustomFieldGrou
 	}
 
 	if group.TemplateID != "" {
-		if _, err := store.GetPostTemplateByID(ctx, tx, group.TemplateID); err != nil {
+		template, err := store.GetPostTemplateByID(ctx, tx, group.TemplateID)
+		if err != nil {
 			return store.CustomFieldGroup{}, err
 		}
-		if group.Kind != "post" {
-			fields.set("kind", "Template fields apply to posts.")
+		if group.Kind != template.Kind {
+			fields.set("kind", "Field group and template types must match.")
+		}
+		if template.Kind == store.PostKindPage && len(group.CategoryIDs) > 0 {
+			fields.set("category_ids", "Pages cannot use category rules.")
 		}
 		if err := checkCategories(ctx, tx, group.CategoryIDs, fields); err != nil {
 			return store.CustomFieldGroup{}, err

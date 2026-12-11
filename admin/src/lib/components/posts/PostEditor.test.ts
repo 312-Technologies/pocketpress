@@ -171,6 +171,64 @@ describe('PostEditor — new post', () => {
 		auth.user = null;
 	});
 
+
+	it.each(['post', 'page'] as const)('designs a %s template without saving an entry or touching its draft', async (kind) => {
+		const key = draftKey(kind === 'page' ? 'new-page' : undefined);
+		localStorage.setItem(key, 'untouched');
+		const fetch = routedFetch(withReferenceRoutes({
+			['GET /api/admin/v1/custom-field-groups?kind=' + kind]: () => jsonResponse(200, true, { groups: [] }),
+			'GET /api/admin/v1/settings': () => jsonResponse(200, true, {
+				settings: { multilingual_enabled: true, locale: 'en', available_locales: ['en', 'tr'] }
+			}),
+			'POST /api/admin/v1/templates': () => jsonResponse(201, true, { template: { id: 't1', kind } })
+		}));
+		vi.stubGlobal('fetch', fetch);
+		render(PostEditor, { props: { template: 'new', kind } });
+		await fireEvent.input(await screen.findByLabelText('Template name'), { target: { value: 'Design' } });
+		await fireEvent.input(screen.getByLabelText('Title'), { target: { value: 'Starter' } });
+		await fireEvent.change(await screen.findByLabelText('Language'), { target: { value: 'tr' } });
+		expect(screen.queryByRole('button', { name: /Publish|Save draft|Schedule/ })).toBeNull();
+		expect(screen.queryByLabelText('Slug')).toBeNull();
+		if (kind === 'post') {
+			const auto = (await screen.findByText('Apply automatically')).parentElement!;
+			await fireEvent.click(within(auto).getByRole('checkbox', {name:'News'}));
+		} else {
+			expect(screen.queryByText('Apply automatically')).toBeNull();
+		}
+		await fireEvent.click(screen.getByRole('button', { name: 'Add field' }));
+		await fireEvent.input(screen.getByLabelText('Label'), { target: { value: 'Rating' } });
+		await fireEvent.input(screen.getByLabelText('Key'), { target: { value: 'rating' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Save template' }));
+		await waitFor(() => expect(gotoMock).toHaveBeenCalledWith('/templates', { replaceState: true }));
+		const writes = fetch.mock.calls.filter(([, init]) => init?.method === 'POST');
+		expect(writes).toHaveLength(1);
+		expect(JSON.parse(String(writes[0][1]?.body))).toMatchObject({
+			kind, title: 'Starter', name: 'Design', locale: 'tr', categories: [],
+			field_group: { fields: [{ key: 'rating' }], category_ids: kind === 'post' ? ['cat-1'] : [] }
+		});
+		expect(localStorage.getItem(key)).toBe('untouched');
+		localStorage.removeItem(key);
+	});
+
+	it('edits an existing page template with its body and field definitions', async () => {
+		const fetch = routedFetch(withReferenceRoutes({
+			'GET /api/admin/v1/custom-field-groups?kind=page': () => jsonResponse(200, true, {
+				groups: [{id: 'g1', template_id: 't1', fields: [{key:'rating',label:'Rating',type:'text',required:false}]}]
+			}),
+			'GET /api/admin/v1/templates/t1': () => jsonResponse(200,true, { template: {...EXISTING_POST, id:'t1', kind:'page', name:'Original', description:''} }),
+			'PATCH /api/admin/v1/templates/t1': () => jsonResponse(200,true, {template:{id:'t1'}})
+		}));
+		vi.stubGlobal('fetch',fetch);
+		render(PostEditor, { props: { template:'t1', kind:'page' } });
+		expect(await screen.findByLabelText('Template name')).toHaveValue('Original');
+		expect(screen.getByLabelText('Title')).toHaveValue('Existing Post');
+		expect(screen.getByLabelText('Key')).toHaveValue('rating');
+		await fireEvent.click(screen.getByRole('button',{name:'Save template'}));
+		await waitFor(() => expect(gotoMock).toHaveBeenCalled());
+		const patch = fetch.mock.calls.find(([,init]) => init?.method === 'PATCH');
+		expect(JSON.parse(String(patch?.[1]?.body)).content_json).toContain('Body text');
+	});
+
 	it.each(['post','page'] as const)('opens %s field settings for an owner and picks up new fields on return', async (kind) => {
 		let groupSaved = false;
 		let schemaLabel = 'Hero headline';

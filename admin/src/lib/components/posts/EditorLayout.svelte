@@ -4,8 +4,9 @@
 	import EditorPanel from './EditorPanel.svelte';
 	import { panelTitle, defaultPanelLayout, movePanel, restorePanelLayout, type PanelColumn, type PanelId } from './editor-layout';
 
-	let { userId, invalid, content, languageSelector, templatePanel, publish, publishActions, panel, editingLocked, kind = 'post' }: {
+	let { designing = false, userId, invalid, content, languageSelector, templatePanel, publish, publishActions, panel, editingLocked, kind = 'post' }: {
 		userId: string;
+		designing?: boolean;
 		kind?: PostKind;
 		invalid: Partial<Record<PanelId, boolean>>;
 		content: Snippet;
@@ -146,7 +147,7 @@
 					<div class="pointer-events-none absolute inset-x-0 -top-2 z-10 h-0.5 rounded-full bg-primary" aria-hidden="true"></div>
 				{/if}
 				<EditorPanel
-					{id} {column} {index} title={panelTitle(id, kind)} total={layout[column].length}
+					{id} {column} {index} title={designing && id === 'settings' ? 'Template settings' : panelTitle(id, kind)} total={layout[column].length}
 					collapsed={!!collapsed[id]} invalid={!!invalid[id]} {changed}
 					onToggle={() => { collapsed[id] = !collapsed[id]; }}
 					onMove={(nextColumn, nextIndex) => place(id, nextColumn, nextIndex)}
@@ -174,8 +175,8 @@
 		{@render languageSelector?.()}
 		<section aria-labelledby={publishHeadingId} class="rounded-lg border border-stone-200 bg-card">
 			<header class="flex min-h-11 items-center justify-between gap-2 rounded-t-lg border-b border-stone-100 bg-stone-50/60 px-3.5 py-1.5 compact:min-h-9 compact:px-2.5 compact:py-1">
-				<h2 id={publishHeadingId} class="text-[13px] font-semibold tracking-tight text-stone-900">Publish</h2>
-				{#if publishActions}
+				<h2 id={publishHeadingId} class="text-[13px] font-semibold tracking-tight text-stone-900">{designing ? 'Template' : 'Publish'}</h2>
+				{#if publishActions && !designing}
 					<div role="group" aria-label="Publish options" class="flex shrink-0 items-center gap-1.5">
 						{@render publishActions()}
 					</div>

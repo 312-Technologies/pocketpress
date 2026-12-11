@@ -67,9 +67,10 @@
 	import MediaPicker from '$lib/components/media/MediaPicker.svelte';
 	import LexicalEditor, { type InsertedImage } from './LexicalEditor.svelte';
 	import EditorLayout from './EditorLayout.svelte';
+	import FieldDefinitions from './FieldDefinitions.svelte';
 	import PostTemplatePanel from './PostTemplatePanel.svelte';
 	import CustomFields from './CustomFields.svelte';
-	import { getTemplate, listAgentActivity, listCustomFieldGroups, type AgentActivity, type CustomFieldGroup } from '$lib/api';
+	import { getTemplate, createTemplate, updateTemplate, type CustomFieldDefinition, listAgentActivity, listCustomFieldGroups, type AgentActivity, type CustomFieldGroup } from '$lib/api';
 	import { convertImportedHTML } from './lexical/import-html';
 	import PostStatusBadge from './PostStatusBadge.svelte';
 	import PostRevisionHistory from './PostRevisionHistory.svelte';
@@ -88,7 +89,9 @@
 		type DraftSnapshot
 	} from '$lib/post-draft';
 
-	let { postId, kind = 'post' }: { postId?: string; kind?: PostKind } = $props();
+	let { postId, kind = 'post', template = null }: { postId?: string; kind?: PostKind; template?: string | null } = $props();
+	const designing = $derived(template !== null);
+	const editingTemplate = $derived(designing && template !== 'new');
 	const isPage = $derived(kind === 'page');
 	const collection = $derived(isPage ? 'Pages' : 'Posts');
 	const contentLabel = $derived(isPage ? 'Page' : 'Post');
@@ -145,7 +148,7 @@
 	async function switchLanguage(code: string) {
 		if (code === currentLanguage || creatingTranslation || saving || statusBusy) return;
 		bodyEditor?.flushChanges();
-		if (!activePostId && !formState.dirty) {
+		if (designing || (!activePostId && !formState.dirty)) {
 			formState.locale = code;
 			return;
 		}
@@ -219,6 +222,7 @@
 		return () => { active = false; };
 	});
 	$effect(() => {
+		if (designing) return;
 		const currentKind = kind;
 		let request = 0;
 		customFieldGroups = [];
@@ -250,7 +254,7 @@
 	// untrack: this only needs postId's *initial* value, to avoid a one-frame
 	// flash of the blank new-post form before the load effect below flips it
 	// to 'pending'. It's intentionally not reactive to later postId changes.
-	let loadState = $state<LoadState>(untrack(() => (postId ? 'pending' : 'success')));
+	let loadState = $state<LoadState>(untrack(() => (postId || designing ? 'pending' : 'success')));
 	let loadError = $state('');
 
 	let categories = $state<Category[]>([]);
@@ -558,7 +562,7 @@
 			// Fold the editor's own canonical serialization into the baseline so
 			// the untouched document doesn't read as dirty on load.
 			formState.commitInitialContent(json, html);
-			maybeOfferRestore();
+			if (!designing) maybeOfferRestore();
 			editorReady = true;
 		} else {
 			// Remount after a restore: the restored values are already in place;
@@ -639,7 +643,7 @@
 	// above already registers every field as a dependency.
 	$effect(() => {
 		const dirty = formState.dirty;
-		if (!editorReady) return;
+		if (designing || !editorReady) return;
 		const form = untrack(() => currentForm());
 		const key = localDraftKey(activePostId);
 		clearTimeout(autosaveTimer);
@@ -672,7 +676,7 @@
 		}
 	}
 
-	function editorDocument(post: PostFull): PostFull {
+	function editorDocument<T extends { content_json: string; content_html: string }>(post: T): T {
 		if ((!post.content_json || post.content_json.trim() === '{}') && post.content_html.trim()) {
 			try {
 				return { ...post, ...convertImportedHTML(post.content_html) };
@@ -735,6 +739,7 @@
 	});
 
 	$effect(() => {
+		if (designing) return;
 		const currentPostId = postId;
 		groupID = null; siblings = []; translationError = '';
 		const defaultAuthorId = auth.user?.id ?? '';
@@ -802,7 +807,7 @@
 			: [...formState.categoryIds, id];
 		templateLoadError = '';
 		const next = templateGroup?.template_id;
-		if (next && next !== previous) void fillTemplateStart(next);
+		if (!designing && next && next !== previous) void fillTemplateStart(next);
 	}
 
 	function toggleTag(id: string) {
@@ -916,16 +921,95 @@
 		}
 	}
 
-	// Unsaved-changes guard (plan section 9): warn before an in-app
-	// navigation and before a full page unload while the form is dirty.
+	let templateName = $state('');
+	let description = $state('');
+	let fields = $state<CustomFieldDefinition[]>([]);
+	let autoCategories = $state<string[]>([]);
+	let originalGroup = $state<CustomFieldGroup>();
+	let initialSettings = $state('');
+	let templateSaved = $state(false);
+	const owner = $derived(auth.user?.role === 'owner');
+	function settingsSnapshot() {
+		return JSON.stringify([templateName, description, fields, autoCategories]);
+	}
+
+	onMount(async () => {
+		if (template === null) return;
+		try {
+			const [{ groups }, result] = await Promise.all([
+				owner ? listCustomFieldGroups(kind) : { groups: [] },
+				editingTemplate ? getTemplate(template) : null
+			]);
+			customFieldGroups = groups;
+			if (result) {
+				const t = result.template;
+				if (t.kind !== kind) throw new Error('Open this template from the Templates list.');
+				formState.loadFromTemplate(editorDocument(t));
+				templateName = t.name;
+				description = t.description;
+				const group = groups.find(g => g.template_id === t.id);
+				originalGroup = group;
+				fields = structuredClone(group?.fields ?? []);
+				autoCategories = [...originalGroup?.category_ids ?? []];
+			}
+			initialSettings = settingsSnapshot();
+			loadState = 'success';
+		} catch (err) {
+			loadError = err instanceof Error ? err.message : 'Unable to load the template.';
+			loadState = 'error';
+		}
+	});
+
+	function templateSnapshot() {
+		bodyEditor?.flushChanges();
+		return {
+			title: formState.title, excerpt: formState.excerpt, content_json: formState.contentJson || '{}',
+			content_html: formState.contentHtml, locale: currentLanguage,
+			categories: formState.categoryIds, tags: formState.tagIds, featured: formState.featured,
+			cover_image: formState.coverImage?.id ?? '', og_image: formState.ogImage?.id ?? '',
+			seo_title: formState.seoTitle, seo_description: formState.seoDescription, canonical_url: formState.canonicalUrl
+		};
+	}
+
+	async function saveTemplate() {
+		if (template === null || saving || !templateName.trim() || !editorReady) return;
+		saving = true;
+		saveError = '';
+		fieldErrors = {};
+		try {
+			const input = {
+				...templateSnapshot(), name: templateName.trim(), description,
+				...(owner && (originalGroup || fields.length || autoCategories.length)
+					? { field_group: { fields, category_ids: autoCategories } } : {})
+			};
+			if (editingTemplate) await updateTemplate(template, input);
+			else await createTemplate({ ...input, kind });
+			templateSaved = true;
+			await goto('/templates', { replaceState: true });
+		} catch (err) {
+			if (err instanceof ApiError) fieldErrors = err.details ?? {};
+			saveError = Object.values(fieldErrors).join(' ') || describeSaveError(err);
+		} finally {
+			saving = false;
+		}
+	}
+
+	function hasUnsavedChanges() {
+		if (designing) {
+			if (templateSaved || loadState !== 'success') return false;
+			bodyEditor?.flushChanges();
+			if (settingsSnapshot() !== initialSettings) return true;
+		}
+		return formState.dirty;
+	}
+
 	beforeNavigate((navigation) => {
-		if (!formState.dirty) return;
-		const confirmed = confirm('You have unsaved changes. Leave without saving?');
-		if (!confirmed) navigation.cancel();
+		if (!hasUnsavedChanges()) return;
+		if (!confirm('You have unsaved changes. Leave without saving?')) navigation.cancel();
 	});
 
 	function handleBeforeUnload(event: BeforeUnloadEvent) {
-		if (!formState.dirty) return;
+		if (!hasUnsavedChanges()) return;
 		event.preventDefault();
 		event.returnValue = '';
 	}
@@ -936,11 +1020,11 @@
 	});
 </script>
 
-{#if postId && loadState === 'pending'}
+{#if (postId || designing) && loadState === 'pending'}
 	<div class="flex min-h-[50vh] items-center justify-center">
-		<p class="text-[13px] text-stone-400">Loading {kind}…</p>
+		<p class="text-[13px] text-stone-400">Loading {designing ? 'template' : kind}…</p>
 	</div>
-{:else if postId && loadState === 'error'}
+{:else if (postId || designing) && loadState === 'error'}
 	<div class="flex min-h-[50vh] items-center justify-center">
 		<p class="text-[13px] text-destructive">{loadError}</p>
 	</div>
@@ -948,17 +1032,18 @@
 	<div class="mx-auto max-w-[1320px]">
 		<header class="mb-5 compact:mb-3">
 			<nav aria-label="Breadcrumb" class="mb-1 text-xs">
-				<a href={basePath} class="inline-flex items-center gap-1.5 rounded-sm py-0.5 text-stone-600 underline-offset-2 hover:text-stone-900 hover:underline">
+				<a href={designing ? '/templates' : basePath} class="inline-flex items-center gap-1.5 rounded-sm py-0.5 text-stone-600 underline-offset-2 hover:text-stone-900 hover:underline">
 					<svg class="size-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.5 8h-9m0 0 4-4m-4 4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
-					{collection}
+					{designing ? 'Templates' : collection}
 				</a>
 			</nav>
 			<h1 class="pp-page-title">
-				{formState.isNew ? `Add New ${contentLabel}` : `Edit ${contentLabel}`}
+				{designing ? (editingTemplate ? 'Edit ' : 'New ') + kind + ' template' : formState.isNew ? `Add New ${contentLabel}` : `Edit ${contentLabel}`}
 			</h1>
 		</header>
 
 		<EditorLayout
+			{designing}
 			{kind}
 			userId={auth.user?.id ?? 'local'}
 			editingLocked={statusBusy || saving}
@@ -1019,7 +1104,7 @@
 							id="post-title" lang={currentLanguage} dir={direction}
 							bind:this={titleInput}
 							class="block min-h-16 w-full rounded-t-lg border-0 bg-transparent px-4 py-3 text-[21px] leading-tight font-semibold tracking-[-0.035em] text-stone-900 caret-primary outline-none placeholder:text-stone-400 focus-visible:bg-stone-50/60 aria-invalid:bg-destructive/5 sm:min-h-[4.25rem] sm:px-5 sm:text-[24px] compact:min-h-12 compact:px-3.5 compact:py-2 compact:text-[20px] compact:sm:min-h-13 compact:sm:text-[21px]"
-							placeholder={source?.title || `${contentLabel} title`}
+							placeholder={designing ? 'Starting title (optional)' : source?.title || `${contentLabel} title`}
 							value={formState.title}
 							oninput={(event) => formState.setTitle(event.currentTarget.value)}
 							aria-invalid={!!fieldErrors.title}
@@ -1058,11 +1143,26 @@
 						</ul>
 					</details>
 				{/if}
+				{#if designing}
+					{#if owner}
+						<section class="space-y-3 rounded-lg border border-border bg-card p-4" id="template-fields">
+							<h2 class="text-sm font-semibold">Custom fields</h2>
+							<p class="text-xs text-muted-foreground">Define the fields authors fill in when they use this template.</p>
+							<FieldDefinitions bind:fields previous={originalGroup?.fields} groups={customFieldGroups} groupId={originalGroup?.id} {saving} />
+						</section>
+					{/if}
+				{:else}
 				<CustomFields {kind} inherited={source?.custom_fields} groups={activeFieldGroups} values={formState.customFields} errors={fieldErrors}
 					change={(key, value) => { formState.customFields[key] = value; }} />
+				{/if}
 			{/snippet}
 			{#snippet panel(id)}
 				{#if id === 'settings'}
+					{#if designing}
+						<label class="grid gap-1.5 text-[13px] font-medium">Description
+							<Textarea bind:value={description} maxlength={500} placeholder="When should this template be used?" />
+						</label>
+					{:else}
 					<div class="space-y-1.5">
 						<Label for="post-slug">Slug</Label>
 						<Input
@@ -1091,6 +1191,7 @@
 							<p class="text-xs text-destructive">{fieldErrors.author}</p>
 						{/if}
 					</div>
+					{/if}
 					{#if !isPage}
 						<label class="flex items-center gap-2 text-[13px] text-stone-700">
 							<Checkbox bind:checked={formState.featured} />
@@ -1099,6 +1200,7 @@
 					{/if}
 				{:else if id === 'categories'}
 					<div class="space-y-2">
+						{#if designing}<p class="text-xs text-muted-foreground">Preselect these categories on new drafts.</p>{/if}
 						{#if categories.length === 0}
 							<p class="text-xs text-stone-400">No categories yet.</p>
 						{/if}
@@ -1236,6 +1338,7 @@
 							{/if}
 						</div>
 					</div>
+					{#if !designing}
 					<div class="flex items-start gap-2.5 border-t border-stone-100 pt-3">
 						<Checkbox id="seo-noindex" bind:checked={formState.noIndex} aria-describedby="seo-noindex-help" />
 						<div class="space-y-1">
@@ -1245,6 +1348,7 @@
 							</p>
 						</div>
 					</div>
+					{/if}
 					<div class="space-y-2">
 						<span class="text-[13px] text-stone-500">OG image</span>
 						{#if formState.ogImage}
@@ -1294,6 +1398,7 @@
 						{/if}
 					</div>
 				{:else if id === 'excerpt'}
+				{#if !designing}
 				<div class="mb-4 space-y-1.5">
 					<Label for="post-metadata">Custom metadata</Label>
 					<Textarea id="post-metadata" placeholder={source ? JSON.stringify(source.metadata ?? {}, null, 2) : undefined}
@@ -1301,6 +1406,7 @@
 						oninput={e => { formState.metadataText = e.currentTarget.value; }} aria-invalid={!!fieldErrors.metadata} />
 					{#if fieldErrors.metadata}<p class="text-xs text-destructive">{fieldErrors.metadata}</p>{/if}
 				</div>
+					{/if}
 					<Label for="post-excerpt" class="sr-only">Excerpt</Label>
 					<Textarea
 						id="post-excerpt" placeholder={source?.excerpt}
@@ -1314,13 +1420,29 @@
 				{/if}
 			{/snippet}
 			{#snippet templatePanel()}
-				{#if kind === 'post'}
+				{#if designing}
+					{#if owner && !isPage && categories.length}
+						<section class="space-y-2 rounded-lg border border-border bg-card p-3.5 text-[13px]">
+							<h2 class="font-semibold">Apply automatically</h2>
+							<p class="text-xs text-muted-foreground">Use this template when an author selects a category below.</p>
+							{#each categories as category (category.id)}
+								{@const assigned = customFieldGroups.find(g => g.template_id && g.id !== originalGroup?.id && g.category_ids?.includes(category.id))}
+								<label class="flex items-center gap-2">
+									<Checkbox checked={autoCategories.includes(category.id)} disabled={saving || !!assigned}
+										onCheckedChange={checked => autoCategories = checked ? [...autoCategories, category.id] : autoCategories.filter(id => id !== category.id)} />
+									{category.name}
+									{#if assigned}<span class="truncate text-xs text-muted-foreground">· {assigned.name}</span>{/if}
+								</label>
+							{/each}
+						</section>
+					{/if}
+				{:else}
 					{#if templateGroup || categoryMatches.length}
 						<section class="space-y-2 rounded-lg border border-border bg-card p-3 text-sm" aria-label="Applied template">
 							{#if categoryMatches.length > 1 || explicitTemplate}
-								<label class="grid gap-1">Post template
+								<label class="grid gap-1">{contentLabel} template
 									<select class="rounded-md border bg-control p-1.5" value={explicitTemplate} onchange={e => chooseTemplate(e.currentTarget.value)}>
-										<option value="">{categoryMatches.length > 1 ? 'Choose a template' : 'Use category default'}</option>
+										<option value="">{categoryMatches.length > 1 ? 'Choose a template' : isPage ? 'No template' : 'Use category default'}</option>
 										{#each customFieldGroups.filter(g => g.template_id) as g (g.id)}<option value={g.template_id}>{g.name}</option>{/each}
 									</select>
 								</label>
@@ -1329,18 +1451,9 @@
 							{#if needsTemplate}<p class="text-xs text-muted-foreground">These categories use different templates. Choose one to publish.</p>{/if}
 						</section>
 					{/if}
-					<PostTemplatePanel title={formState.title} canStart={formState.isNew && !formState.dirty}
+					<PostTemplatePanel {kind} title={formState.title} canStart={formState.isNew && !formState.dirty}
 						disabled={saving || statusBusy || creatingTranslation}
-						snapshot={() => {
-							bodyEditor?.flushChanges();
-							return {
-								title: formState.title, excerpt: formState.excerpt, content_json: formState.contentJson || '{}',
-								content_html: formState.contentHtml, locale: currentLanguage,
-								categories: formState.categoryIds, tags: formState.tagIds, featured: formState.featured,
-								cover_image: formState.coverImage?.id, og_image: formState.ogImage?.id,
-								seo_title: formState.seoTitle, seo_description: formState.seoDescription, canonical_url: formState.canonicalUrl
-							};
-						}} />
+						snapshot={() => ({...templateSnapshot(), kind})} />
 				{/if}
 			{/snippet}
 			{#snippet publishActions()}
@@ -1401,6 +1514,20 @@
 				{/if}
 			{/snippet}
 			{#snippet publish()}
+				{#if designing}
+					<form class="space-y-3 p-3.5" onsubmit={event => { event.preventDefault(); void saveTemplate(); }}>
+						<label class="grid gap-1.5 text-[13px] font-medium">Template name
+							<Input bind:value={templateName} required maxlength={100} disabled={saving}
+								placeholder={isPage ? 'e.g. Team profile' : 'e.g. Product review'} />
+						</label>
+						<p class="text-xs leading-relaxed text-muted-foreground">Only the template will be saved. Create a draft from it whenever you’re ready.</p>
+						{#if saveError}<p class="text-xs text-destructive" role="alert">{saveError}</p>{/if}
+						<div class="flex flex-wrap gap-2">
+							<Button type="submit" variant="primary" size="sm" disabled={saving || !templateName.trim() || !editorReady}>{saving ? 'Saving…' : 'Save template'}</Button>
+							<Button href="/templates" variant="ghost" size="sm" disabled={saving}>Cancel</Button>
+						</div>
+					</form>
+				{:else}
 				<div class="space-y-2 px-3.5 py-3 text-[13px] compact:px-2.5 compact:py-2 compact:text-xs">
 					<div class="flex items-baseline justify-between gap-3">
 						<span class="text-stone-600">Status</span>
@@ -1579,6 +1706,7 @@
 							</div>
 						</div>
 					</div>
+				{/if}
 				{/if}
 			{/snippet}
 		</EditorLayout>
