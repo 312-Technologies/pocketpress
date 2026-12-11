@@ -7,6 +7,7 @@
   <meta name="description" content="Self-host your blog with PocketPress. Write and schedule posts in the editor, then publish them on your own site through the REST API or TypeScript SDK.">
   <title>PocketPress — Open-source blog infrastructure</title>
   <link rel="icon" href="/assets/pocketpress.svg">
+  <link rel="stylesheet" href="/assets/navigation.css">
   <style>
 @font-face {font-family:"DM Sans";src:url("/assets/dm-sans.woff2") format("woff2");font-weight:100 1000;font-style:normal;font-display:swap}
 :root {
@@ -284,7 +285,6 @@ pre,code,kbd,samp,button,input,select,textarea {font-family:var(--sans)}
 .origins a {color:#e4e4e4;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#777777}
 footer.frame {border-top:0}
 @media (prefers-reduced-motion:no-preference) {
-  html {scroll-behavior:smooth}
   .mast {transition:background-color .22s ease,margin-bottom .22s ease}
   .mast .bar {transition:height .22s ease}
   .mast :is(.brand,summary,.doc-link,.repo,.primary) {transition:scale .22s ease}
@@ -337,6 +337,8 @@ footer.frame {border-top:0}
 .audience-panel pre {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:.88rem}
 .sdk-sample,.example-card pre {margin-top:12px;padding:14px 18px}
 .example-card pre {background:#090909;border-left:2px solid #676767}
+.example-card .prompt-excerpt {padding:16px 18px;border:1px solid var(--rule);border-radius:5px;color:#ddd}
+.prompt-excerpt span {color:var(--muted)}
 .example-action {display:inline-flex;margin-top:18px}
 .prompt-status {margin-left:8px;font-size:.8rem}
 @media (max-width:799px) {.integrations {grid-template-columns:minmax(0,1fr)}}
@@ -764,7 +766,7 @@ const { data: posts } = await blog.posts.list();</code></pre>
       </div>
       <div id="panel-vibe" class="audience-panel example-card" role="tabpanel" aria-labelledby="tab-vibe" tabindex="0" inert>
         <h3>Give your AI editor a starting point.</h3>
-        <p>Connect your existing site to PocketPress with your AI editor.</p>
+        <pre class="prompt-excerpt" aria-label="Prompt excerpt"><code>Add a blog to my existing website using PocketPress. I want to write in PocketPress and have published posts appear on my site.</code><span aria-hidden="true"> …</span></pre>
         <template id="build-prompt">Add a blog to my existing website using PocketPress. I want to write in PocketPress and have published posts appear on my site.
 
 1. Get to know my site. Check which framework, routes, styles and components it already uses. Reuse them. If you cannot find my PocketPress URL, ask me for it. It is the address where I open PocketPress, for example https://press.example.com.

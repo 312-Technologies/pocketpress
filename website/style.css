@@ -274,7 +274,6 @@ pre,code,kbd,samp,button,input,select,textarea {font-family:var(--sans)}
 .origins a {color:#e4e4e4;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#777777}
 footer.frame {border-top:0}
 @media (prefers-reduced-motion:no-preference) {
-  html {scroll-behavior:smooth}
   .mast {transition:background-color .22s ease,margin-bottom .22s ease}
   .mast .bar {transition:height .22s ease}
   .mast :is(.brand,summary,.doc-link,.repo,.primary) {transition:scale .22s ease}
@@ -327,6 +326,8 @@ footer.frame {border-top:0}
 .audience-panel pre {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:.88rem}
 .sdk-sample,.example-card pre {margin-top:12px;padding:14px 18px}
 .example-card pre {background:#090909;border-left:2px solid #676767}
+.example-card .prompt-excerpt {padding:16px 18px;border:1px solid var(--rule);border-radius:5px;color:#ddd}
+.prompt-excerpt span {color:var(--muted)}
 .example-action {display:inline-flex;margin-top:18px}
 .prompt-status {margin-left:8px;font-size:.8rem}
 @media (max-width:799px) {.integrations {grid-template-columns:minmax(0,1fr)}}

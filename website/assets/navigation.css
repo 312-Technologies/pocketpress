@@ -1,0 +1,26 @@
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(root) {
+    animation-duration: 180ms;
+    animation-timing-function: ease-out;
+  }
+
+  /* Give older browsers a short entrance without intercepting link clicks. */
+  @supports not selector(:active-view-transition) {
+    main {
+      animation: page-enter 180ms ease-out;
+    }
+  }
+}
+
+@keyframes page-enter {
+  from { opacity: .7; }
+  to { opacity: 1; }
+}

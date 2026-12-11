@@ -74,6 +74,7 @@ def feature_page(path, title, description, hero, body, crumbs, shell, **social):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} | PocketPress</title><meta name="description" content="{escape(description, quote=True)}">
 <meta name="theme-color" content="#070707"><link rel="icon" href="/assets/pocketpress.svg">
+<link rel="stylesheet" href="/assets/navigation.css">
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/feature.css"><script defer src="/assets/site-shell.js"></script>
 <link rel="alternate" type="text/markdown" href="{path}index.md"></head><body class="feature-page">
 <a class="skip" href="#content">Skip to content</a>{header}

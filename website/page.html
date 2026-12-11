@@ -7,6 +7,7 @@
   <meta name="description" content="Self-host your blog with PocketPress. Write and schedule posts in the editor, then publish them on your own site through the REST API or TypeScript SDK.">
   <title>PocketPress — Open-source blog infrastructure</title>
   <link rel="icon" href="assets/pocketpress.svg">
+  <link rel="stylesheet" href="/assets/navigation.css">
   <link rel="stylesheet" href="style.css">
   <script defer src="/assets/site-shell.js"></script>
   <script defer src="tour.js"></script>
@@ -195,7 +196,7 @@ const { data: posts } = await blog.posts.list();</code></pre>
       </div>
       <div id="panel-vibe" class="audience-panel example-card" role="tabpanel" aria-labelledby="tab-vibe" tabindex="0" inert>
         <h3>Give your AI editor a starting point.</h3>
-        <p>Connect your existing site to PocketPress with your AI editor.</p>
+        <pre class="prompt-excerpt" aria-label="Prompt excerpt"><code><!-- blog prompt excerpt --></code><span aria-hidden="true"> …</span></pre>
         <template id="build-prompt"><!-- blog integration prompt --></template>
         <button type="button" class="example-action" id="copy-prompt">Copy prompt</button>
         <span class="prompt-status" role="status" id="prompt-feedback"></span>
