@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { languageFlag, languageName } from '$lib/language-name';
+	import { languageName } from '$lib/language-name';
+	import { languageFlag } from '$lib/language-flag';
 	import { goto } from '$app/navigation';
 	import { Dialog, DropdownMenu } from 'bits-ui';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -67,6 +68,26 @@
 	let searchInput = $state('');
 	let debouncedSearch = $state('');
 	let statusFilter = $state<'all' | PostStatus>('all');
+	let statusGroup: HTMLDivElement;
+	let underline = $state<{ left: number; width: number }>();
+
+	$effect(() => {
+		void statusFilter;
+		const active = statusGroup.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
+		if (!active) return;
+
+		const measure = () => {
+			underline = { left: active.offsetLeft, width: active.offsetWidth };
+		};
+
+		measure();
+		if (typeof ResizeObserver === 'undefined') return;
+		// A font or density change can also move the active tab's siblings.
+		const observer = new ResizeObserver(measure);
+		statusGroup.querySelectorAll('button').forEach(button => observer.observe(button));
+		return () => observer.disconnect();
+	});
+
 	let categoryFilter = $state('');
 	let localeFilter = $state('');
 	let languageSettings = $state<Settings | null>();
@@ -526,17 +547,23 @@
 {/if}
 
 <div class="mb-4 overflow-x-auto border-b border-stone-200 compact:mb-3">
-	<div role="group" aria-label={isPage ? "Page status" : "Post status"} class="flex w-max min-w-full items-center gap-4">
+	<div bind:this={statusGroup} role="group" aria-label={isPage ? "Page status" : "Post status"} class="relative flex w-max min-w-full items-center gap-4">
 		{#each STATUS_FILTERS as status (status.value)}
 			<button
 				type="button"
 				aria-pressed={statusFilter === status.value}
 				onclick={() => handleStatusChange(status.value)}
-				class="min-h-9 border-b-2 px-0.5 pt-1 pb-2 text-[13px] outline-none hover:text-stone-900 focus-visible:underline focus-visible:underline-offset-4 {statusFilter === status.value
-					? 'border-primary font-semibold text-primary'
-					: 'border-transparent text-stone-600'}"
+				class="min-h-9 px-0.5 pt-1 pb-2.5 text-[13px] font-medium text-stone-600 outline-none hover:text-stone-900 focus-visible:underline focus-visible:underline-offset-4 aria-pressed:text-primary motion-safe:transition-colors motion-safe:duration-200"
 			>{status.label}</button>
 		{/each}
+		{#if underline}
+			<span
+				aria-hidden="true"
+				class="pointer-events-none absolute bottom-0 left-0 h-0.5 rounded-full bg-primary motion-safe:transition-[transform,width] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
+				style:transform={`translateX(${underline.left}px)`}
+				style:width={`${underline.width}px`}
+			></span>
+		{/if}
 	</div>
 </div>
 
@@ -674,7 +701,14 @@
 								>
 								{#if languageSettings?.multilingual_enabled && post.locale}
 									{@const name = languageName(post.locale, languageSettings.locale_profiles?.[post.locale]?.label)}
-								<span role="img" aria-label={name} title={name} class="ml-1.5 inline-block align-middle text-base leading-none">{languageFlag(post.locale)}</span>
+									<img
+										src={languageFlag(post.locale)}
+										alt={name}
+										title={name}
+										width="16"
+										height="16"
+										class="ml-1.5 inline-block rounded-full align-middle"
+									/>
 								{/if}
 								{#if post.excerpt}
 									<p class="mt-0.5 truncate text-xs leading-4 text-stone-500">{post.excerpt}</p>

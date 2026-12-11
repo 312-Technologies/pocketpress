@@ -214,7 +214,9 @@ describe('Posts list', () => {
 		render(Page);
 		const language = await screen.findByRole('combobox',{name:'Language'});
 		expect(language).toHaveDisplayValue('Türkçe');
-		expect(await screen.findByRole('img', {name:'Türkçe'})).toHaveTextContent('🇹🇷');
+		const flag = await screen.findByRole('img', { name: 'Türkçe' });
+		expect(flag).toHaveAttribute('src', expect.stringContaining('/tr.svg'));
+		expect(flag).toHaveAttribute('title', 'Türkçe');
 		const initial = fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/admin/v1/posts?'));
 		expect(initial.length).toBeGreaterThan(0);
 		expect(initial.every(([url]) => new URL(String(url),'http://localhost').searchParams.get('locale') === 'tr')).toBe(true);

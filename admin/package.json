@@ -31,6 +31,7 @@
 		"@lexical/selection": "^0.40.0",
 		"@lexical/utils": "^0.40.0",
 		"bits-ui": "^2.18.1",
+		"circle-flags": "2.8.3",
 		"clsx": "^2.1.1",
 		"iconoir": "^7.12.2",
 		"lexical": "^0.40.0",
