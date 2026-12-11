@@ -198,7 +198,7 @@ SOFTWARE.
       <p>On this page</p>
       <a href="#quickstart">First request</a>
       <a href="#posts">Posts and pages</a>
-      <a href="#blocks">Lexical blocks</a>
+      <a href="#blocks">Content blocks</a>
       <a href="#access">Access and previews</a>
       <a href="#sdk">TypeScript SDK</a>
       <a href="#reference">Endpoint reference</a>
@@ -237,7 +237,8 @@ curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;<
         <p>Use <code>/api/v1/pages</code> for standalone pages. For a post archive, start at <code>page=1</code> and continue up to <code>meta.total_pages</code>. The default page size is 20 and the maximum is 100.</p>
         <p>Search posts with <code>?q=release</code>, filter by category or tag slug with <code>?category=journal</code> or <code>?tag=design</code>, and sort by newest first with <code>?sort=-published_at</code>.</p>
       </section>
-      <section id="blocks"><h2>Render Lexical blocks</h2>
+      <section id="blocks"><h2>Render content blocks</h2>
+        <p>PocketPress uses Lexical to power its post and page editor. A heading, a paragraph, or an image is a block you can render with your own frontend components.</p>
         <p>Add <code>?include=blocks</code> to a post or page detail request. The <code>data.blocks</code> array follows the editor’s top-to-bottom order. Walk <code>children</code> to read formatted text, links and nested lists.</p>
         <pre><code data-lang="bash">curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$POCKETPRESS_URL</span><span class="s2">/api/v1/posts/release-notes?include=blocks&quot;</span></code></pre>
         <p>For a heading followed by a paragraph, the <code>blocks</code> field looks like this:</p>
