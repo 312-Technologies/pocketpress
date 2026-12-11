@@ -368,6 +368,16 @@ footer.frame {border-top:0}
   .framework-picker button {font-size:.76rem}
   .preview-toolbar button {font-size:.67rem;padding-inline:3px}
 }
+
+.install-form {display:grid;gap:14px;padding:clamp(20px,3vw,36px);border:1px solid var(--rule);background:#0b1410;border-radius:12px}
+.install-form h3 {margin:0 0 6px;font-size:1.35rem;font-weight:550}
+.install-form input {width:100%;min-width:0;padding:10px 12px;color:inherit;background:#090e0b;border:1px solid #53675b;border-radius:6px;font:inherit}
+.install-form button {justify-self:start;cursor:pointer}
+.install-form [hidden] {display:none}
+#install-package {display:grid;gap:12px}
+#install-package p {margin:0}
+#install-package a {text-decoration:underline}
+#install-status:empty {display:none}
 </style>
 <!-- Bundled asset licenses
 Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
@@ -694,8 +704,44 @@ SOFTWARE.
       <a class="primary" href="https://github.com/312-Technologies/pocketpress#install-pocketpress"><span class="roll"><span>Installation guide</span><span aria-hidden="true">Installation guide</span></span></a>
     </div>
     <div class="setup-console">
-      <div class="terminal"><div class="screen-caption"><span class="traffic"></span> From a PocketPress checkout</div>
-      <pre><span>$ make build</span><span>$ ./pocketpress serve</span></pre></div>
+      <form class="install-form" id="dokploy-install">
+        <h3>Install on Dokploy</h3>
+        <label for="install-host">PocketPress domain</label>
+        <input id="install-host" type="text" placeholder="press.example.com" required autocapitalize="none" spellcheck="false" autocomplete="off">
+        <button class="primary" type="submit">Prepare installation</button>
+        <div id="install-package" hidden>
+          <p>Create an empty Compose service in Dokploy and paste the configuration under Advanced → Import. Point your domain at the Dokploy server, enable HTTPS on port 8090 under Domains, and deploy.</p>
+          <button type="button" class="primary" id="copy-import">Copy Dokploy configuration</button>
+          <p>Save the code below. After deployment, enter it on your <a id="open-install" target="_blank" rel="noopener noreferrer">setup page</a> to create the owner account.</p>
+          <label for="owner-code">Setup code</label>
+          <input id="owner-code" readonly autocomplete="off" spellcheck="false">
+          <button type="button" id="copy-owner-code">Copy setup code</button>
+          <p>This tab holds the code until you close or reload it. Keep the configuration private and import it only once for a new service.</p>
+        </div>
+        <span role="status" id="install-status" aria-live="polite"></span>
+      </form>
+      <template id="install-compose">services:
+  pocketpress:
+    build:
+      context: &quot;https://github.com/312-Technologies/pocketpress.git#v0.1.0-beta.6&quot;
+      args:
+        VERSION: &quot;0.1.0-beta.6&quot;
+    environment:
+      PP_ENV: production
+      PP_PUBLIC_URL: &quot;${PP_PUBLIC_URL:?Set the public HTTPS address of PocketPress}&quot;
+      PP_APP_SECRET: &quot;${PP_APP_SECRET:?Set a stable random application secret}&quot;
+      PP_ENCRYPTION_KEY: &quot;${PP_ENCRYPTION_KEY:?Set a separate stable encryption key}&quot;
+      PP_SETUP_TOKEN: &quot;${PP_SETUP_TOKEN:?Set a separate random first-run setup code}&quot;
+      PP_BACKUP_AUTO: &quot;true&quot;
+    expose:
+      - &quot;8090&quot;
+    volumes:
+      - pocketpress_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  pocketpress_data:
+</template>
     </div>
   </section>
   <aside class="origins frame beam-surface" aria-label="Project inspirations"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTA4IDExMDgiIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiPgogIDx0aXRsZT5Qb2NrZXRQcmVzczwvdGl0bGU+CiAgPHJlY3Qgd2lkdGg9IjExMDgiIGhlaWdodD0iMTEwOCIgcng9IjIzMiIgZmlsbD0iIzE2MTYxNiIvPgogIDxnIGZpbGw9IiNmZmY3ZWQiPgogICAgPHBhdGggZD0iTTI0NSAyMDAgNjg1IDExMiA2OTggMTc2IDMwNyAyNDYgMzU2IDQ5NiAzMTAgNDgyWiIvPgogICAgPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMzUzIDI1OCA4MjYgMTc5IDg1MSA0MDAgMzc2IDQ5M1ogTTQxNiAzMjAgNDIzIDM3NCA3ODcgMzA5IDc4MCAyNTdaIi8+CiAgICA8cGF0aCBkPSJNMjQ5IDQ4NiAzNTQgNTE5IDg3MSA0MjAgODY4IDc3MVE4NjggODIwIDgyNyA4MzlMNTg3IDk2NVE1NjEgOTc5IDUzMyA5NjZMMjkxIDg0MVEyNDggODIxIDI0OCA3NzJaIi8+CiAgPC9nPgo8L3N2Zz4K" width="46" height="46" alt=""><p>Inspired by the simplicity of <a href="https://pocketbase.io/">PocketBase</a> and the publishing experience of <a href="https://wordpress.org/">WordPress</a>.</p></aside>
@@ -1013,6 +1059,83 @@ document.addEventListener('keydown', event => {
     active.querySelector('summary').focus();
   }
 });
+
+(() => {
+  const form = document.getElementById('dokploy-install');
+  const hostInput = document.getElementById('install-host');
+  const output = document.getElementById('install-package');
+  const ownerCode = document.getElementById('owner-code');
+  const status = document.getElementById('install-status');
+  const generate = form.querySelector('[type=submit]');
+  let importData = '';
+
+  hostInput.addEventListener('input', () => hostInput.setCustomValidity(''));
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (generate.disabled) return;
+    const host = hostInput.value.trim().toLowerCase();
+    const label = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+    if (host.length > 253 || !host.includes('.') || !host.split('.').every(part => label.test(part))) {
+      hostInput.setCustomValidity('Enter a domain such as press.example.com.');
+      hostInput.reportValidity();
+      return;
+    }
+
+    generate.disabled = true;
+    hostInput.readOnly = true;
+    try {
+      let compose = document.getElementById('install-compose')?.content.textContent;
+      if (!compose) {
+        const response = await fetch('../docs/examples/dokploy.compose.yaml');
+        if (!response.ok) throw new Error('Compose template unavailable');
+        compose = await response.text();
+      }
+      const bytes = crypto.getRandomValues(new Uint8Array(32));
+      const token = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+      // Dokploy generates the durable application keys on the operator's server.
+      const config = [
+        '[variables]',
+        'app_secret = "${hash:64}"',
+        'encryption_key = "${hash:64}"',
+        '[config]',
+        'env = [',
+        `  "PP_PUBLIC_URL=https://${host}",`,
+        '  "PP_APP_SECRET=${app_secret}",',
+        '  "PP_ENCRYPTION_KEY=${encryption_key}",',
+        `  "PP_SETUP_TOKEN=${token}",`,
+        ']',
+        '[[config.domains]]',
+        'serviceName = "pocketpress"',
+        `host = "${host}"`,
+        'port = 8090',
+        'https = true',
+        'certificateType = "letsencrypt"'
+      ].join('\n');
+      importData = btoa(Array.from(new TextEncoder().encode(JSON.stringify({ compose, config })), b => String.fromCharCode(b)).join(''));
+      ownerCode.value = token;
+      document.getElementById('open-install').href = `https://${host}/setup`;
+      output.hidden = false;
+      generate.hidden = true;
+      status.textContent = 'Your installation is ready.';
+    } catch {
+      generate.disabled = false;
+      hostInput.readOnly = false;
+      status.textContent = 'Could not prepare this installation. Reload the page and try again.';
+    }
+  });
+
+  async function copy(value, message) {
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      status.textContent = message;
+    } catch {
+      window.prompt('Select and copy the value below.', value);
+    }
+  }
+  document.getElementById('copy-import').addEventListener('click', () => copy(importData, 'Dokploy configuration copied.'));
+  document.getElementById('copy-owner-code').addEventListener('click', () => copy(ownerCode.value, 'Setup code copied.'));
+})();
 </script>
 </body>
 </html>

@@ -9,6 +9,7 @@
   <link rel="icon" href="assets/pocketpress.svg">
   <link rel="stylesheet" href="style.css">
   <script defer src="tour.js"></script>
+  <script defer src="setup.js"></script>
 </head>
 <body id="top">
 <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -216,8 +217,23 @@
       <a class="primary" href="https://github.com/312-Technologies/pocketpress#install-pocketpress"><span class="roll"><span>Installation guide</span><span aria-hidden="true">Installation guide</span></span></a>
     </div>
     <div class="setup-console">
-      <div class="terminal"><div class="screen-caption"><span class="traffic"></span> From a PocketPress checkout</div>
-      <pre><span>$ make build</span><span>$ ./pocketpress serve</span></pre></div>
+      <form class="install-form" id="dokploy-install">
+        <h3>Install on Dokploy</h3>
+        <label for="install-host">PocketPress domain</label>
+        <input id="install-host" type="text" placeholder="press.example.com" required autocapitalize="none" spellcheck="false" autocomplete="off">
+        <button class="primary" type="submit">Prepare installation</button>
+        <div id="install-package" hidden>
+          <p>Create an empty Compose service in Dokploy and paste the configuration under Advanced → Import. Point your domain at the Dokploy server, enable HTTPS on port 8090 under Domains, and deploy.</p>
+          <button type="button" class="primary" id="copy-import">Copy Dokploy configuration</button>
+          <p>Save the code below. After deployment, enter it on your <a id="open-install" target="_blank" rel="noopener noreferrer">setup page</a> to create the owner account.</p>
+          <label for="owner-code">Setup code</label>
+          <input id="owner-code" readonly autocomplete="off" spellcheck="false">
+          <button type="button" id="copy-owner-code">Copy setup code</button>
+          <p>This tab holds the code until you close or reload it. Keep the configuration private and import it only once for a new service.</p>
+        </div>
+        <span role="status" id="install-status" aria-live="polite"></span>
+      </form>
+      <!-- embedded Dokploy Compose -->
     </div>
   </section>
   <aside class="origins frame beam-surface" aria-label="Project inspirations"><img src="assets/pocketpress.svg" width="46" height="46" alt=""><p>Inspired by the simplicity of <a href="https://pocketbase.io/">PocketBase</a> and the publishing experience of <a href="https://wordpress.org/">WordPress</a>.</p></aside>
