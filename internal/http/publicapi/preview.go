@@ -49,7 +49,7 @@ func (h *Handler) previewPost(w http.ResponseWriter, r *http.Request, pageOnly b
 			h.serverError(w, err)
 			return
 		}
-		data, err := h.expandSingleFormEmbed(r.Context(), toPostDTO(p))
+		data, err := h.expandSingleFormEmbed(r.Context(), detailDTO(r, p))
 		if err != nil {
 			h.serverError(w, err)
 			return
@@ -113,7 +113,7 @@ func (h *Handler) previewPost(w http.ResponseWriter, r *http.Request, pageOnly b
 	}
 
 	w.Header().Set("X-Content-Type-Options", "nosniff")
-	data, err := h.expandSingleFormEmbed(r.Context(), toPostDTO(p))
+	data, err := h.expandSingleFormEmbed(r.Context(), detailDTO(r, p))
 	if err != nil {
 		h.serverError(w, err)
 		return

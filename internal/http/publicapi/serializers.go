@@ -60,6 +60,7 @@ type seoDTO struct {
 // It deliberately never carries status, content_json, content_text,
 // scheduled_for or any other admin-only/internal field.
 type postDTO struct {
+	Blocks       *[]publicBlock   `json:"blocks,omitempty"`
 	Locale       string           `json:"locale"`
 	Translations []translationDTO `json:"translations"`
 	Metadata     json.RawMessage  `json:"metadata"`

@@ -67,6 +67,7 @@ export interface Translation {
 }
 
 export interface Post {
+  blocks?: LexicalBlock[];
   id: string;
   title: string;
   slug: string;
@@ -150,4 +151,31 @@ export interface PocketPressErrorBody {
   code: string;
   message: string;
   details: unknown;
+}
+
+
+/** Public rendering fields from a PocketPress Lexical node. */
+export interface LexicalBlock {
+  type: string;
+  children?: LexicalBlock[];
+  version?: number;
+  text?: string;
+  format?: number | string;
+  direction?: string;
+  indent?: number;
+  tag?: string;
+  listType?: string;
+  start?: number;
+  value?: number;
+  checked?: boolean;
+  url?: string;
+  title?: string;
+  src?: string;
+  altText?: string;
+  width?: number;
+  height?: number;
+  alignment?: string;
+  language?: string;
+  highlightType?: string;
+  slug?: string;
 }

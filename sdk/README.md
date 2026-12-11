@@ -97,3 +97,5 @@ npm test
 npm run lint
 npm run build
 ```
+
+Use `blog.posts.get(slug, { includeBlocks: true })` or `blog.pages.get(slug, { includeBlocks: true })` with `createPocketPressClient` to read ordered Lexical nodes in `blocks`. Walk each node’s `children` for inline content and nested lists.

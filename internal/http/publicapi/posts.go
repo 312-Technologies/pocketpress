@@ -103,7 +103,7 @@ func (h *Handler) getPost(w http.ResponseWriter, r *http.Request, kind string) {
 		return
 	}
 
-	data, err := h.expandSingleFormEmbed(r.Context(), toPostDTO(p))
+	data, err := h.expandSingleFormEmbed(r.Context(), detailDTO(r, p))
 	if err != nil {
 		h.serverError(w, err)
 		return

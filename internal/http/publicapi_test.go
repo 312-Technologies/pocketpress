@@ -1018,3 +1018,22 @@ func TestArchiveSummaryAndCollectionPagination(t *testing.T) {
 		}
 	}
 }
+
+func TestPublishedBlocksHTTP(t *testing.T) {
+	env := newTestEnv(t, false)
+	env.setup(t)
+	p := env.createPost(t, map[string]any{"slug": "blocks-demo", "title": "Blocks", "content_html": "<h2>News</h2><p>Body</p>"})
+	const path = "/api/v1/posts/blocks-demo?include=blocks"
+	hidden := env.do(t, http.MethodGet, path, nil)
+	readJSON(t, hidden)
+	if hidden.StatusCode != http.StatusNotFound {
+		t.Fatalf("draft status %d", hidden.StatusCode)
+	}
+	env.publishPost(t, p["id"].(string), time.Now().UTC().Add(-time.Minute))
+	res := env.do(t, http.MethodGet, path, nil)
+	_, payload := readJSON(t, res)
+	blocks, ok := dataObj(t, payload)["blocks"].([]any)
+	if res.StatusCode != http.StatusOK || !ok || len(blocks) != 2 {
+		t.Fatalf("wrong blocks: %v", blocks)
+	}
+}

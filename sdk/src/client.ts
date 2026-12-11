@@ -246,14 +246,14 @@ class PostsResource {
    */
   async get(
     slug: string,
-    options: { etag?: string } = {},
+    options: { etag?: string; includeBlocks?: boolean } = {},
   ): Promise<GetPostResult> {
     const headers: Record<string, string> = {};
     if (options.etag) {
       headers["If-None-Match"] = options.etag;
     }
     const res = await this.client.rawRequest(
-      `/api/v1/posts/${encodePathSegment(slug)}`,
+      `/api/v1/posts/${encodePathSegment(slug)}${options.includeBlocks ? "?include=blocks" : ""}`,
       { headers },
     );
 
@@ -286,8 +286,8 @@ class PostsResource {
    * `GET /api/v1/preview/posts/{slug}?token=...` — preview any status with a
    * signed token. Not gated by `public_api_enabled`.
    */
-  async preview(slug: string, token: string): Promise<Post> {
-    const qs = buildQuery({ token });
+  async preview(slug: string, token: string, options: { includeBlocks?: boolean } = {}): Promise<Post> {
+    const qs = buildQuery({ token, include: options.includeBlocks ? "blocks" : undefined });
     const json = await this.client.requestJson<DataResponse<Post>>(
       `/api/v1/preview/posts/${encodePathSegment(slug)}${qs}`,
     );

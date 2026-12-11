@@ -1,3 +1,4 @@
+import type { LexicalBlock } from "./types.js";
 import { PocketPressError } from "./errors.js";
 
 export { PocketPress } from "./client.js";
@@ -6,7 +7,7 @@ export { PocketPressError } from "./errors.js";
 export { verifyWebhookSignature } from "./webhook.js";
 export type { VerifyWebhookOptions } from "./webhook.js";
 export type {
-  DataResponse, GetPostResult, HealthResponse, ImageTransformOptions, Meta,
+  DataResponse, LexicalBlock, GetPostResult, HealthResponse, ImageTransformOptions, Meta,
   PocketPressErrorBody, PostListParams, PostListResponse, Seo, Translation,
 } from "./types.js";
 
@@ -45,6 +46,7 @@ export interface PostSEO {
 export type PublicCustomField = string | number | boolean | CoverImage | PublicCustomField[] | { [key: string]: PublicCustomField } | null;
 
 export interface Post {
+  blocks?: LexicalBlock[];
   id: string;
   title: string;
   slug: string;
@@ -149,6 +151,10 @@ export interface RequestOptions {
   signal?: AbortSignal;
 }
 
+export interface DetailOptions extends RequestOptions {
+  includeBlocks?: boolean;
+}
+
 export interface FormSubmissionOptions extends RequestOptions {
   /** Optional honeypot input. Leave empty for real submissions. */
   website?: string;
@@ -197,8 +203,8 @@ export function createPocketPressClient({ baseUrl, fetch }: PocketPressClientOpt
     return { payload, status: response.status };
   }
 
-  async function getOne<T>(path: string, options?: RequestOptions): Promise<T> {
-    const { payload, status } = await get(path, options);
+  async function getOne<T>(path: string, options?: DetailOptions): Promise<T> {
+    const { payload, status } = await get(path, options, options?.includeBlocks ? new URLSearchParams({ include: "blocks" }) : undefined);
     if (!isObject(payload.data)) throw invalidResponse(status);
     return payload.data as T;
   }
@@ -277,14 +283,14 @@ export function createPocketPressClient({ baseUrl, fetch }: PocketPressClientOpt
         listPosts<PostSummary>("posts", options, requestOptions, "summary"),
       list: (options: PostListOptions = {}, requestOptions?: RequestOptions) =>
         listPosts('posts', options, requestOptions),
-      get: async (slug: string, options?: RequestOptions) => getOne<Post>(`posts/${slugSegment(slug)}`, options),
+      get: async (slug: string, options?: DetailOptions) => getOne<Post>(`posts/${slugSegment(slug)}`, options),
     },
     pages: {
       listSummaries: (options: PageListOptions = {}, requestOptions?: RequestOptions) =>
         listPosts<PostSummary>("pages", options, requestOptions, "summary"),
       list: (options: PageListOptions = {}, requestOptions?: RequestOptions): Promise<PageList> =>
         listPosts('pages', options, requestOptions),
-      get: async (slug: string, options?: RequestOptions) => getOne<Page>(`pages/${slugSegment(slug)}`, options),
+      get: async (slug: string, options?: DetailOptions) => getOne<Page>(`pages/${slugSegment(slug)}`, options),
     },
     categories: {
       list: (options?: RequestOptions) => getTerms<Category>('categories', options),
