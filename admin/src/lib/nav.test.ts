@@ -4,6 +4,7 @@ import { activeKeyFromPath, NAV_ITEMS, type NavKey } from './nav';
 describe('activeKeyFromPath', () => {
 	const cases: [string, NavKey | null][] = [
 		['/', 'dashboard'],
+		['/analytics', 'analytics'],
 		['/posts', 'all-posts'],
 		['/posts/new', 'add-post'],
 		['/posts/new/', 'add-post'],

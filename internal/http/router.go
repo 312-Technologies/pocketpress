@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/pocketpress/pocketpress/internal/analytics"
 	"github.com/pocketpress/pocketpress/internal/apikey"
 	"github.com/pocketpress/pocketpress/internal/auth"
 	"github.com/pocketpress/pocketpress/internal/captcha"
@@ -170,6 +171,7 @@ func Build(cfg Config) *Server {
 	admin.SetBackupDirectory(cfg.DataDir, cfg.Version)
 	admin.SetInvitationDelivery(cfg.PublicURL, cfg.InvitationMailer)
 	admin.Register(mux)
+	analytics.Register(mux, cfg.DB, cfg.AppSecret, trustedProxies, middleware.RequireUser(authService))
 
 	// The public API is registered before the /api/ 404 catch-all below so
 	// its explicit /api/v1/* routes take precedence over it.

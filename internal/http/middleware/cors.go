@@ -46,7 +46,8 @@ func CORS(allowedOrigins AllowedOriginsFunc) func(http.Handler) http.Handler {
 	crossOrigin := http.NewCrossOriginProtection()
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if !isPublicCORSPath(r.URL.Path) {
+			// Analytics has its own write-only origin policy, independent of content reads.
+			if r.URL.Path == "/api/v1/analytics/collect" || !isPublicCORSPath(r.URL.Path) {
 				next.ServeHTTP(w, r)
 				return
 			}

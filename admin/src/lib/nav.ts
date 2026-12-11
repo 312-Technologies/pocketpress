@@ -1,5 +1,6 @@
 export type NavKey =
 	| 'dashboard'
+	| 'analytics'
 	| 'posts'
 	| 'calendar' | 'templates' | 'profile' | 'api-keys'
 	| 'all-posts'
@@ -24,13 +25,14 @@ export type NavKey =
 type NavLink = { key: NavKey; href: string; label: string };
 
 export interface NavItem extends NavLink {
-	key: 'calendar' | 'templates' | 'profile' | 'dashboard' | 'posts' | 'pages' | 'reviews' | 'media' | 'forms' | 'users' | 'settings';
+	key: 'analytics' | 'calendar' | 'templates' | 'profile' | 'dashboard' | 'posts' | 'pages' | 'reviews' | 'media' | 'forms' | 'users' | 'settings';
 	ownerOnly?: boolean;
 	children?: NavLink[];
 }
 
 export const NAV_ITEMS: NavItem[] = [
 	{ key: 'dashboard', href: '/', label: 'Dashboard' },
+	{ key: 'analytics', href: '/analytics', label: 'Analytics' },
 	{
 		key: 'posts', href: '/posts', label: 'Posts',
 		children: [

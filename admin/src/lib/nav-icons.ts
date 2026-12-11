@@ -1,5 +1,6 @@
 import type { IconSvgElement } from '@hugeicons/svelte';
 import {
+	Analytics01Icon,
 	CalendarIcon,
 	ClipboardCheckIcon,
 	Copy01Icon,
@@ -73,6 +74,10 @@ export const NAV_ICONS: Record<NavItem['key'], NavIcon> = {
 				transformOrigin: motion.target === 0 || motion.target === 2 ? 'center top' : 'center bottom'
 			}))
 		}))
+	},
+	analytics: {
+		icon: Analytics01Icon,
+		motion: [transforms('icon', ['scaleY(1)', 'scaleY(.65)', 'scaleY(1.1)', 'scaleY(1)'], 490)]
 	},
 	posts: {
 		icon: PencilEdit02Icon,

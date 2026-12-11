@@ -16,6 +16,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/pocketpress/pocketpress/internal/analytics"
 	"github.com/pocketpress/pocketpress/internal/auth"
 	"github.com/pocketpress/pocketpress/internal/backup"
 	"github.com/pocketpress/pocketpress/internal/content"
@@ -132,6 +133,9 @@ func (r *databaseRuntime) install(st *store.Store) {
 			r.logger.Error("failed to close store", "error", err)
 		}
 	})
+	r.workers = append(r.workers, runBackground(r.ctx, func(ctx context.Context) {
+		analytics.Prune(ctx, st.DB(), r.logger)
+	}))
 	if comps.Content != nil {
 		r.workers = append(r.workers, runBackground(r.ctx, func(ctx context.Context) {
 			content.NewScheduler(comps.Content, schedulerInterval, r.logger).Run(ctx)

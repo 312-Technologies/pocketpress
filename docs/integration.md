@@ -2,6 +2,8 @@
 
 PocketPress exposes all published content via a stable `/api/v1` REST API. This guide shows how to fetch and display PocketPress posts from your frontend.
 
+See [PocketPress Analytics](analytics.md) to measure visits on static or dynamic frontends.
+
 ## Fetching posts
 
 The [`@pocketpress/sdk`](../sdk/README.md) package wraps the public API and
