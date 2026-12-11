@@ -5,7 +5,7 @@
 	import SettingsRow from '$lib/components/settings/SettingsRow.svelte';
 	import { Textarea } from '$lib/components/ui/textarea/index.js';
 	import { auth } from '$lib/auth.svelte';
-	import { ApiError, getSettings, updateSettings, type Settings, type SettingsPayload } from '$lib/api';
+	import { ApiError, getSettings, updateSettings, type Settings, type LocaleProfile, type SettingsPayload } from '$lib/api';
 	import { buildTimezoneOptions } from '$lib/timezones';
 	import AdminBrandingSettings from './general/AdminBrandingSettings.svelte';
 	import Checkbox from '$lib/components/ui/checkbox/checkbox.svelte';
@@ -32,6 +32,12 @@
 	let adminTitle = $state('');
 	let locale = $state('');
 	let availableLocales = $state('');
+	let multilingual = $state(false);
+	let profiles = $state<Record<string, LocaleProfile>>({});
+	const languageCodes = $derived([...new Set([locale, ...parseCorsOrigins(availableLocales)].map(tag => tag.trim().toLowerCase()).filter(Boolean))]);
+	function updateProfile(code: string, patch: Partial<LocaleProfile>) {
+		profiles[code] = { ...profiles[code], ...patch };
+	}
 	let requireReview = $state(false);
 	let timezone = $state('');
 	let previewUrlTemplate = $state('');
@@ -47,6 +53,8 @@
 
 	function applySettings(settings: Settings) {
 		baseline = settings;
+		multilingual = settings.multilingual_enabled ?? false;
+		profiles = structuredClone(settings.locale_profiles ?? {});
 		siteName = settings.site_name;
 		siteUrl = settings.site_url;
 		adminTitle = settings.admin_title;
@@ -97,8 +105,11 @@
 			if (siteUrl !== baseline.site_url) payload.site_url = siteUrl;
 			if (adminTitle !== baseline.admin_title) payload.admin_title = adminTitle;
 			if (locale !== baseline.locale) payload.locale = locale;
-			const parsedLocales = parseCorsOrigins(availableLocales);
-			if (!sameOrigins(parsedLocales, baseline.available_locales ?? [])) payload.available_locales = parsedLocales;
+			if (multilingual !== !!baseline.multilingual_enabled) payload.multilingual_enabled = multilingual;
+			const activeProfiles = Object.fromEntries(Object.entries(profiles).filter(([code]) => languageCodes.includes(code)));
+			if (JSON.stringify(activeProfiles) !== JSON.stringify(baseline.locale_profiles ?? {})) payload.locale_profiles = activeProfiles;
+			const parsedLocales = languageCodes;
+			if (!sameOrigins(parsedLocales, baseline.available_locales ?? [baseline.locale])) payload.available_locales = parsedLocales;
 			if (requireReview !== (baseline.require_review_before_publish ?? false)) payload.require_review_before_publish = requireReview;
 			if (timezone !== baseline.timezone) payload.timezone = timezone;
 			return payload;
@@ -265,10 +276,38 @@
 							<Input id="settings-locale" placeholder="en" bind:value={locale} aria-invalid={!!fieldErrors.locale} />
 							{#if fieldErrors.locale}<p class="text-xs text-destructive">{fieldErrors.locale}</p>{/if}
 						</SettingsRow>
-						<SettingsRow label="Available locales" control="settings-available-locales">
+						<SettingsRow label="Multilingual publishing" control="multilingual-enabled" hintId="multilingual-help"
+							hint="Enable translations and a language selector for posts and pages. Turning this off keeps existing translations.">
+							<Checkbox id="multilingual-enabled" bind:checked={multilingual} />
+						</SettingsRow>
+						{#if multilingual}
+						<SettingsRow label="Available locales" hintId="language-codes-help" hint="One language code per line, for example en, tr or pt-br." control="settings-available-locales">
 							<Textarea id="settings-available-locales" bind:value={availableLocales} aria-invalid={!!fieldErrors.available_locales} />
 							{#if fieldErrors.available_locales}<p class="text-xs text-destructive">{fieldErrors.available_locales}</p>{/if}
 						</SettingsRow>
+						{#each languageCodes as code (code)}
+							<details class="rounded-md border border-stone-200 p-3">
+								<summary class="cursor-pointer text-sm font-medium">{profiles[code]?.label || code} · Language settings</summary>
+								<div class="mt-3 grid gap-3 sm:grid-cols-2">
+									<label class="grid gap-1 text-sm">Language name
+										<Input maxlength={80} value={profiles[code]?.label ?? ''} placeholder={code} oninput={e => updateProfile(code,{label:e.currentTarget.value})}/>
+									</label>
+									<label class="grid gap-1 text-sm">Localized site title
+										<Input maxlength={200} value={profiles[code]?.site_title ?? ''} placeholder={siteName} oninput={e => updateProfile(code,{site_title:e.currentTarget.value})}/>
+									</label>
+									<label class="grid gap-1 text-sm">Site description
+										<Textarea maxlength={500} value={profiles[code]?.description ?? ''} oninput={e => updateProfile(code,{description:e.currentTarget.value})}/>
+									</label>
+									<label class="grid gap-1 text-sm">Writing direction
+										<select class="rounded-md border bg-background px-2 py-1" value={profiles[code]?.direction || 'auto'} onchange={e => updateProfile(code,{direction:e.currentTarget.value as LocaleProfile['direction']})}>
+											<option value="auto">Automatic</option><option value="ltr">Left to right</option><option value="rtl">Right to left</option>
+										</select>
+									</label>
+								</div>
+							</details>
+						{/each}
+						{#if fieldErrors.locale_profiles}<p class="text-xs text-destructive">{fieldErrors.locale_profiles}</p>{/if}
+						{/if}
 						<SettingsRow label="Require review before publish" control="settings-require-review">
 							<Checkbox id="settings-require-review" bind:checked={requireReview} />
 						</SettingsRow>

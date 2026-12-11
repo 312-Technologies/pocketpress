@@ -60,6 +60,39 @@ servers:
 - url: /
   description: Same-origin (relative to the PocketPress instance's own base URL).
 paths:
+  /api/v1/locales:
+    get:
+      operationId: getPublishingLanguages
+      summary: Get the default language and localized site settings
+      description: Returns just the default language when multilingual publishing is off.
+      x-examples:
+      - examples.json#/get_api_v1_locales
+      responses:
+        '200':
+          description: Effective languages for frontend navigation and metadata.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [multilingual_enabled, default_locale, languages]
+                    properties:
+                      multilingual_enabled: {type: boolean}
+                      default_locale: {type: string}
+                      languages:
+                        type: array
+                        items:
+                          type: object
+                          required: [code, label, site_title, direction]
+                          properties:
+                            code: {type: string}
+                            label: {type: string}
+                            site_title: {type: string}
+                            description: {type: string}
+                            direction: {enum: [auto, ltr, rtl]}
   /api/files/{id}/{filename}:
     get:
       operationId: getMediaFile

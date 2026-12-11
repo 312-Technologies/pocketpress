@@ -15,6 +15,7 @@ var migrationOrder = []string{
 	"0012_editorial_reviews", "0013_slug_redirects", "0014_user_invitations", "0015_media_folders", "0016_forms",
 	"0017_form_captcha_redemptions", "0018_custom_field_groups_both", "0019_post_noindex",
 	"0020_setup_storage",
+	"0022_multilingual_settings",
 }
 
 // TestUpAppliesInitMigrationAndIsIdempotent confirms Up applies every

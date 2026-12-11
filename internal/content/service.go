@@ -488,11 +488,7 @@ func (s *Service) CreatePost(ctx context.Context, in PostCreateInput) (Post, err
 	var newID string
 	err = s.inTx(ctx, func(tx *sql.Tx) error {
 		if in.TranslateOf != "" && group == "" {
-			var err error
-			group, err = store.NewID()
-			if err != nil {
-				return err
-			}
+			group = in.TranslateOf
 			if err := store.SetPostTranslationGroup(ctx, tx, in.TranslateOf, group); err != nil {
 				return err
 			}
@@ -955,6 +951,10 @@ func (s *Service) resolveCreateLocale(ctx context.Context, rawLocale, translateO
 		locale = normalized
 	}
 
+	if !settings.MultilingualEnabled && (locale != defaultLocale || strings.TrimSpace(translateOf) != "") {
+		fields.set("locale", "Enable multilingual publishing in General settings first.")
+		return locale, "", nil
+	}
 	if !LocaleInList(locale, available) {
 		fields.set("locale", "Locale is not in the site's available locales.")
 		return "", "", nil
@@ -1000,6 +1000,16 @@ func resolveUpdateLocale(ctx context.Context, db store.DBTX, existing store.Post
 		locale = "en"
 	}
 	group = existing.TranslationGroup
+	if (rawLocale != nil && !strings.EqualFold(strings.TrimSpace(*rawLocale), locale)) || (translateOf != nil && strings.TrimSpace(*translateOf) != "") {
+		settings, err := store.GetSettings(ctx, db)
+		if err != nil {
+			return "", "", err
+		}
+		if !settings.MultilingualEnabled {
+			fields.set("locale", "Enable multilingual publishing in General settings first.")
+			return locale, group, nil
+		}
+	}
 
 	if rawLocale != nil {
 		normalized, ok := NormalizeLocale(*rawLocale)

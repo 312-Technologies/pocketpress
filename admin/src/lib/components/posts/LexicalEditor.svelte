@@ -24,6 +24,8 @@
 		invalid?: boolean;
 		/** Accessible name for the content region. */
 		ariaLabel?: string;
+		language?: string;
+		direction?: 'auto' | 'ltr' | 'rtl';
 		compactField?: boolean;
 	}
 </script>
@@ -150,7 +152,7 @@
 		onChange,
 		onInsertImage,
 		invalid = false,
-		ariaLabel = 'Content',
+		ariaLabel = 'Content', language, direction,
 		compactField = false
 	}: LexicalEditorProps = $props();
 
@@ -1247,7 +1249,7 @@
 			role="textbox"
 			tabindex="0"
 			aria-multiline="true"
-			aria-label={ariaLabel}
+			aria-label={ariaLabel} lang={language} dir={direction}
 			aria-invalid={invalid}
 			spellcheck="true"
 		></div>

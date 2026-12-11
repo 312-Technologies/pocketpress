@@ -595,3 +595,9 @@ continues to supply the content API; the product frontend renders the pages.
 Format references: [RSS 2.0](https://www.rssboard.org/rss-specification),
 [Atom (RFC 4287)](https://www.rfc-editor.org/rfc/rfc4287), and the
 [Sitemap protocol](https://www.sitemaps.org/protocol.html).
+
+## Multilingual publishing
+
+Owners can turn on **Multilingual publishing** under **Settings → General**. It starts off. Add language codes and set a display name, site title, description and writing direction for each language. Open a saved post or page and use **Add translation** to start a linked draft. Each translation has its own title, body, slug, SEO fields and publication status.
+
+Read `GET /api/v1/locales` for the default language and effective language profiles. Filter posts or pages with `?locale=tr` and use the published siblings in a detail response to build a language switcher. Turning multilingual publishing off hides translation controls and returns only the default language in the language list. Existing content retains its language, links and publication status.

@@ -120,6 +120,31 @@ describe('General settings page', () => {
 		expect(screen.queryByRole('checkbox', { name: 'Public API enabled' })).not.toBeInTheDocument();
 	});
 
+	it('keeps translation settings hidden until the owner opts in', async () => {
+		auth.user = OWNER;
+		const fetchMock = routedFetch({
+			'GET /api/admin/v1/settings': () => jsonResponse(200, true, { settings: SETTINGS }),
+			'PATCH /api/admin/v1/settings': () => jsonResponse(200, true, {
+				settings: { ...SETTINGS, multilingual_enabled: true, available_locales: ['en', 'tr'] }
+			})
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		render(Page);
+		const toggle = await screen.findByRole('checkbox', { name: 'Multilingual publishing' });
+		expect(toggle).not.toBeChecked();
+		expect(screen.queryByLabelText('Available locales')).not.toBeInTheDocument();
+		await fireEvent.click(toggle);
+		await fireEvent.input(screen.getByLabelText('Available locales'), { target: { value: 'en\ntr' } });
+		expect(screen.getByText('tr · Language settings')).toBeInTheDocument();
+		await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+		await waitFor(() => {
+			const call = fetchMock.mock.calls.find(([, init]) => init?.method === 'PATCH');
+			expect(JSON.parse(String(call?.[1]?.body))).toEqual({
+				multilingual_enabled: true, available_locales: ['en', 'tr']
+			});
+		});
+	});
+
 	it('shows the public content endpoints and preview template in API settings', async () => {
 		auth.user = OWNER;
 		vi.stubGlobal('fetch', routedFetch({

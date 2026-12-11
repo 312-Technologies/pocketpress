@@ -652,7 +652,15 @@ export function previewWorkingDraft(id: string): Promise<PreviewTokenResult> {
 // Settings (Phase 6, OWNER only — plan section 9 /settings/general).
 // ---------------------------------------------------------------------------
 
+export interface LocaleProfile {
+	label?: string;
+	site_title?: string;
+	description?: string;
+	direction?: 'auto' | 'ltr' | 'rtl';
+}
 export interface Settings {
+	multilingual_enabled?: boolean;
+	locale_profiles?: Record<string, LocaleProfile>;
 	available_locales?: string[];
 	require_review_before_publish?: boolean;
 	site_name: string;

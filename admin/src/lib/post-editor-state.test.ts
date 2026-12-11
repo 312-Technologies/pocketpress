@@ -161,7 +161,6 @@ describe('PostEditorState — payload building', () => {
 			categories: ['cat-1'],
 			tags: ['tag-1'],
 			featured: true,
-			locale: 'en',
 			seo_title: '',
 			seo_description: '',
 			seo_noindex: false,

@@ -17,20 +17,22 @@ import (
 // preview_url_template are null (not "") when unset; cors_origins is always
 // an array.
 type settingsDTO struct {
-	AvailableLocales           []string `json:"available_locales"`
-	RequireReviewBeforePublish bool     `json:"require_review_before_publish"`
-	SiteName                   string   `json:"site_name"`
-	SiteURL                    string   `json:"site_url"`
-	AdminTitle                 string   `json:"admin_title"`
-	Locale                     string   `json:"locale"`
-	Timezone                   string   `json:"timezone"`
-	DefaultAuthor              *string  `json:"default_author"`
-	CORSOrigins                []string `json:"cors_origins"`
-	PublicAPIEnabled           bool     `json:"public_api_enabled"`
-	PreviewURLTemplate         *string  `json:"preview_url_template"`
-	PostURLTemplate            *string  `json:"post_url_template"`
-	PageURLTemplate            *string  `json:"page_url_template"`
-	WebhookUserAgent           string   `json:"webhook_user_agent"`
+	MultilingualEnabled        bool                           `json:"multilingual_enabled"`
+	LocaleProfiles             map[string]store.LocaleProfile `json:"locale_profiles"`
+	AvailableLocales           []string                       `json:"available_locales"`
+	RequireReviewBeforePublish bool                           `json:"require_review_before_publish"`
+	SiteName                   string                         `json:"site_name"`
+	SiteURL                    string                         `json:"site_url"`
+	AdminTitle                 string                         `json:"admin_title"`
+	Locale                     string                         `json:"locale"`
+	Timezone                   string                         `json:"timezone"`
+	DefaultAuthor              *string                        `json:"default_author"`
+	CORSOrigins                []string                       `json:"cors_origins"`
+	PublicAPIEnabled           bool                           `json:"public_api_enabled"`
+	PreviewURLTemplate         *string                        `json:"preview_url_template"`
+	PostURLTemplate            *string                        `json:"post_url_template"`
+	PageURLTemplate            *string                        `json:"page_url_template"`
+	WebhookUserAgent           string                         `json:"webhook_user_agent"`
 }
 
 func toSettingsDTO(s store.Settings) settingsDTO {
@@ -38,7 +40,7 @@ func toSettingsDTO(s store.Settings) settingsDTO {
 	if origins == nil {
 		origins = []string{}
 	}
-	return settingsDTO{
+	return settingsDTO{MultilingualEnabled: s.MultilingualEnabled, LocaleProfiles: s.LocaleProfiles,
 		AvailableLocales: s.AvailableLocales, RequireReviewBeforePublish: s.RequireReviewBeforePublish,
 		SiteName:           s.SiteName,
 		SiteURL:            s.SiteURL,
@@ -156,6 +158,43 @@ func (h *Handler) updateSettings(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	if v, ok := raw["multilingual_enabled"]; ok {
+		var enabled *bool
+		if err := json.Unmarshal(v, &enabled); err != nil || enabled == nil {
+			fields["multilingual_enabled"] = "Expected true or false."
+		} else {
+			s.MultilingualEnabled = *enabled
+		}
+	}
+	if v, ok := raw["locale_profiles"]; ok {
+		var profiles map[string]store.LocaleProfile
+		if err := json.Unmarshal(v, &profiles); err != nil || profiles == nil {
+			fields["locale_profiles"] = "Expected language settings keyed by locale."
+		} else {
+			for code, profile := range profiles {
+				if !content.LocaleInList(code, s.AvailableLocales) {
+					fields["locale_profiles"] = "Configure only available languages."
+					break
+				}
+				if profile.Direction != "" && profile.Direction != "auto" && profile.Direction != "ltr" && profile.Direction != "rtl" {
+					fields["locale_profiles"] = "Choose auto, ltr or rtl for writing direction."
+					break
+				}
+				if len([]rune(profile.Label)) > 80 || len([]rune(profile.SiteTitle)) > 200 || len([]rune(profile.Description)) > 500 {
+					fields["locale_profiles"] = "Use up to 80 characters for language names, 200 for titles and 500 for descriptions."
+					break
+				}
+			}
+			s.LocaleProfiles = profiles
+		}
+	}
+	if _, ok := raw["available_locales"]; ok {
+		for code := range s.LocaleProfiles {
+			if !content.LocaleInList(code, s.AvailableLocales) {
+				delete(s.LocaleProfiles, code)
+			}
+		}
+	}
 	if v, ok := raw["timezone"]; ok {
 		if tz, bad := decodeString(v); bad {
 			fields["timezone"] = "Timezone must be a string."

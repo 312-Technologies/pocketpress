@@ -8,9 +8,18 @@ import (
 	"fmt"
 )
 
+type LocaleProfile struct {
+	Label       string `json:"label,omitempty"`
+	SiteTitle   string `json:"site_title,omitempty"`
+	Description string `json:"description,omitempty"`
+	Direction   string `json:"direction,omitempty"`
+}
+
 // Settings is the single row of the settings table (singleton: id is
 // always 1).
 type Settings struct {
+	MultilingualEnabled        bool
+	LocaleProfiles             map[string]LocaleProfile
 	AvailableLocales           []string
 	RequireReviewBeforePublish bool
 	SiteName                   string
@@ -43,13 +52,18 @@ func CreateSettings(ctx context.Context, db DBTX, s Settings) (Settings, error) 
 		return Settings{}, err
 	}
 
+	profiles, err := json.Marshal(s.LocaleProfiles)
+	if err != nil {
+		return Settings{}, err
+	}
 	_, err = db.ExecContext(ctx, `
 		INSERT INTO settings (
+			multilingual_enabled, locale_profiles,
 			id, site_name, site_url, admin_title, locale, timezone,
 			default_author, cors_origins, public_api_enabled,
 			preview_url_template, webhook_user_agent, post_url_template, page_url_template, setup_storage_driver, available_locales, require_review_before_publish
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		settingsID, s.SiteName, s.SiteURL, s.AdminTitle, s.Locale, s.Timezone,
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		boolToInt(s.MultilingualEnabled), string(profiles), settingsID, s.SiteName, s.SiteURL, s.AdminTitle, s.Locale, s.Timezone,
 		nullString(s.DefaultAuthor), corsOrigins, boolToInt(s.PublicAPIEnabled),
 		nullString(s.PreviewURLTemplate), s.WebhookUserAgent, nullString(s.PostURLTemplate), nullString(s.PageURLTemplate), nullString(s.SetupStorageDriver), settingsLocales(s), boolToInt(s.RequireReviewBeforePublish),
 	)
@@ -64,7 +78,7 @@ func CreateSettings(ctx context.Context, db DBTX, s Settings) (Settings, error) 
 // setup has not created it yet.
 func GetSettings(ctx context.Context, db DBTX) (Settings, error) {
 	row := db.QueryRowContext(ctx, `
-		SELECT site_name, site_url, admin_title, locale, timezone,
+		SELECT multilingual_enabled, COALESCE(locale_profiles, '{}'), site_name, site_url, admin_title, locale, timezone,
 			default_author, cors_origins, public_api_enabled,
 			preview_url_template, webhook_user_agent, post_url_template, page_url_template, setup_storage_driver, available_locales, require_review_before_publish
 		FROM settings
@@ -85,7 +99,8 @@ func GetSettings(ctx context.Context, db DBTX) (Settings, error) {
 		requireReview      int
 	)
 
-	err := row.Scan(&s.SiteName, &s.SiteURL, &s.AdminTitle, &s.Locale, &s.Timezone,
+	var localeProfiles string
+	err := row.Scan(&s.MultilingualEnabled, &localeProfiles, &s.SiteName, &s.SiteURL, &s.AdminTitle, &s.Locale, &s.Timezone,
 		&defaultAuthor, &corsOrigins, &publicAPIEnabled, &previewURLTemplate, &s.WebhookUserAgent, &postURLTemplate, &pageURLTemplate, &setupStorageDriver, &availableLocales, &requireReview,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -95,6 +110,12 @@ func GetSettings(ctx context.Context, db DBTX) (Settings, error) {
 		return Settings{}, fmt.Errorf("scan settings: %w", err)
 	}
 
+	if err := json.Unmarshal([]byte(localeProfiles), &s.LocaleProfiles); err != nil {
+		return Settings{}, err
+	}
+	if s.LocaleProfiles == nil {
+		s.LocaleProfiles = map[string]LocaleProfile{}
+	}
 	s.DefaultAuthor = stringOrEmpty(defaultAuthor)
 	s.PublicAPIEnabled = publicAPIEnabled != 0
 	s.PreviewURLTemplate = stringOrEmpty(previewURLTemplate)
@@ -121,13 +142,17 @@ func UpdateSettings(ctx context.Context, db *sql.DB, s Settings) error {
 		return err
 	}
 
+	profiles, err := json.Marshal(s.LocaleProfiles)
+	if err != nil {
+		return err
+	}
 	res, err := db.ExecContext(ctx, `
-		UPDATE settings SET
+		UPDATE settings SET multilingual_enabled = ?, locale_profiles = ?,
 			site_name = ?, site_url = ?, admin_title = ?, locale = ?, timezone = ?,
 			default_author = ?, cors_origins = ?, public_api_enabled = ?,
 			preview_url_template = ?, webhook_user_agent = ?, post_url_template = ?, page_url_template = ?, available_locales = ?, require_review_before_publish = ?
 		WHERE id = ?`,
-		s.SiteName, s.SiteURL, s.AdminTitle, s.Locale, s.Timezone,
+		boolToInt(s.MultilingualEnabled), string(profiles), s.SiteName, s.SiteURL, s.AdminTitle, s.Locale, s.Timezone,
 		nullString(s.DefaultAuthor), corsOrigins, boolToInt(s.PublicAPIEnabled),
 		nullString(s.PreviewURLTemplate), s.WebhookUserAgent, nullString(s.PostURLTemplate), nullString(s.PageURLTemplate), settingsLocales(s), boolToInt(s.RequireReviewBeforePublish), settingsID,
 	)

@@ -70,7 +70,7 @@ function snapshotsEqual(a: PostFormSnapshot, b: PostFormSnapshot): boolean {
  * rendering anything — see post-editor-state.test.ts.
  */
 export class PostEditorState {
-	locale = $state('en');
+	locale = $state('');
 	reviewStatus = $state<PostFull['review_status']>('none');
 	translateOf = $state('');
 	metadataText = $state('{}');
@@ -185,7 +185,7 @@ export class PostEditorState {
 	/** Resets to a blank new-post form, defaulting the author when given. */
 	resetForNew(defaultAuthorId = ''): void {
 		this.reviewStatus = 'none';
-		this.locale = 'en'; this.translateOf = ''; this.metadataText = '{}';
+		this.locale = ''; this.translateOf = ''; this.metadataText = '{}';
 		this.title = '';
 		this.slug = '';
 		this.excerpt = '';
@@ -305,7 +305,7 @@ export class PostEditorState {
 
 		return {
 			title: this.title,
-			...(this.isNew || this.locale !== this.#baseline.locale ? { locale: this.locale } : {}),
+			...(this.locale && (this.isNew || this.locale !== this.#baseline.locale) ? { locale: this.locale } : {}),
 			...(this.translateOf ? { translate_of: this.translateOf } : {}),
 			...(this.isNew || this.metadataText !== this.#baseline.metadataText ? { metadata: metadata as Record<string, unknown> } : {}),
 			slug: this.slug,

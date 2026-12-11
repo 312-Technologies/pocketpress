@@ -470,7 +470,7 @@ func TestSettingsGetAndValidation(t *testing.T) {
 	}
 	s := m["settings"].(map[string]any)
 	for _, k := range []string{
-		"site_name", "site_url", "admin_title", "locale", "available_locales", "timezone",
+		"site_name", "site_url", "admin_title", "locale", "available_locales", "multilingual_enabled", "locale_profiles", "timezone",
 		"default_author", "cors_origins", "public_api_enabled",
 		"preview_url_template", "webhook_user_agent", "post_url_template",
 	} {

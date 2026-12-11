@@ -17,7 +17,8 @@ func TestLocalizationLocaleFilterAndTranslations(t *testing.T) {
 
 	// Enable Turkish on the site.
 	resp := env.do(t, http.MethodPatch, "/api/admin/v1/settings", map[string]any{
-		"available_locales": []string{"en", "tr"},
+		"multilingual_enabled": true,
+		"available_locales":    []string{"en", "tr"},
 	})
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("PATCH /settings status = %d, want 200", resp.StatusCode)
@@ -96,5 +97,52 @@ func TestLocalizationMalformedLocaleFilter(t *testing.T) {
 	data, _ := m["data"].([]any)
 	if len(data) != 0 {
 		t.Fatalf("malformed locale filter returned %d posts, want 0", len(data))
+	}
+}
+
+func TestMultilingualOptIn(t *testing.T) {
+	env := newTestEnv(t, false)
+	env.setup(t)
+	patch := func(value map[string]any) {
+		t.Helper()
+		response := env.do(t, http.MethodPatch, "/api/admin/v1/settings", value)
+		_, body := readJSON(t, response)
+		if response.StatusCode != 200 {
+			t.Fatalf("patch: %d %v", response.StatusCode, body)
+		}
+	}
+	languages := func(enabled bool, count int) []any {
+		t.Helper()
+		resp := env.do(t, http.MethodGet, "/api/v1/locales", nil)
+		_, body := readJSON(t, resp)
+		data := dataObj(t, body)
+		list := data["languages"].([]any)
+		if data["multilingual_enabled"] != enabled || len(list) != count {
+			t.Fatalf("languages: %v", data)
+		}
+		return list
+	}
+	languages(false, 1)
+	patch(map[string]any{"available_locales": []string{"en", "tr"}})
+	resp := env.do(t, http.MethodPost, "/api/admin/v1/posts", map[string]any{"title": "Test", "locale": "tr"})
+	resp.Body.Close()
+	if resp.StatusCode != 400 {
+		t.Fatalf("disabled create: %d", resp.StatusCode)
+	}
+	patch(map[string]any{"multilingual_enabled": true, "locale_profiles": map[string]any{"tr": map[string]any{"label": "Türkçe", "site_title": "Günlük", "direction": "ltr"}}})
+	languages(true, 2)
+	p := env.createPost(t, map[string]any{"title": "Original"})
+	tr := env.createPost(t, map[string]any{"title": "Başlık", "locale": "tr", "translate_of": p["id"]})
+	patch(map[string]any{"multilingual_enabled": false})
+	languages(false, 1)
+	resp = env.do(t, http.MethodGet, "/api/admin/v1/posts/"+tr["id"].(string), nil)
+	_, body := readJSON(t, resp)
+	post := body["post"].(map[string]any)
+	if post["locale"] != "tr" || post["status"] != "draft" {
+		t.Fatalf("existing translation: %v", post)
+	}
+	patch(map[string]any{"multilingual_enabled": true})
+	if languages(true, 2)[1].(map[string]any)["label"] != "Türkçe" {
+		t.Fatal("language profile lost")
 	}
 }

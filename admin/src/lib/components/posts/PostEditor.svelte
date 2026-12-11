@@ -16,7 +16,7 @@
 	 * Archive) — saving never publishes. Scheduling a new post first saves it
 	 * as a draft, then uses the same schedule endpoint as existing posts.
 	 */
-	import { tick, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { parseDate, type CalendarDate } from '@internationalized/date';
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -36,6 +36,9 @@
 		deletePost,
 		duplicatePost,
 		getPost,
+		getSettings,
+		type Settings,
+		type PostTranslationRef,
 		listAuthors,
 		listCategories,
 		listTags,
@@ -94,6 +97,34 @@
 	}
 
 	const formState = new PostEditorState();
+	let languages = $state<Settings | null>(null);
+	let siblings = $state<PostTranslationRef[]>([]);
+	let targetLanguage = $state('');
+	let translationTitle = $state('');
+	let translationError = $state('');
+	let creatingTranslation = $state(false);
+	const currentLanguage = $derived(formState.locale || languages?.locale || 'en');
+	const languageOptions = $derived(languages?.available_locales ?? []);
+	const missingLanguages = $derived(languageOptions.filter(code => code !== currentLanguage && !siblings.some(s => s.locale === code)));
+	const direction = $derived(languages?.locale_profiles?.[currentLanguage]?.direction || 'auto');
+	function languageName(code: string) {
+		const label = languages?.locale_profiles?.[code]?.label;
+		if (label) return label;
+		try {return new Intl.DisplayNames([code], {type:'language'}).of(code) || code;} catch {return code;}
+	}
+	onMount(async () => {try { languages = (await getSettings()).settings; } catch { /* Server defaults still apply when saving. */ }});
+	async function createTranslation() {
+		if (!activePostId || formState.dirty || creatingTranslation || !translationTitle.trim() || !missingLanguages.includes(targetLanguage)) return;
+		creatingTranslation = true;
+		translationError = '';
+		try {
+			const {post} = await createPost({kind, title:translationTitle.trim(), locale:targetLanguage, translate_of:activePostId,
+				content_json:formState.contentJson, content_html:formState.contentHtml, excerpt:formState.excerpt});
+			await goto(basePath + '/' + post.id);
+		} catch (err) {
+			translationError = err instanceof ApiError ? Object.values(err.details ?? {})[0] || err.message : 'Unable to create translation.';
+		} finally { creatingTranslation = false; }
+	}
 	let customFieldGroups = $state<CustomFieldGroup[]>([]);
 	let checklistFields = $state<'loading' | 'ready' | 'unavailable'>('loading');
 	const checklist = $derived(prepublishIssues(formState, customFieldGroups));
@@ -606,6 +637,7 @@
 			const { post } = await getPost(id);
 			if (postId !== id) return;
 			if ((post.kind ?? 'post') !== kind) throw new Error(`${contentLabel} not found.`);
+			siblings = post.translations ?? [];
 			const draft = post.status === 'published' ? await getWorkingDraft(id) : null;
 			if (postId !== id) return;
 			publishedPost = post.status === 'published' ? post : null;
@@ -629,6 +661,7 @@
 
 	$effect(() => {
 		const currentPostId = postId;
+		siblings = []; targetLanguage = ''; translationTitle = ''; translationError = '';
 		const defaultAuthorId = auth.user?.id ?? '';
 		schedulePanelOpen = false;
 		scheduleFieldError = '';
@@ -841,6 +874,38 @@
 			}}
 		>
 			{#snippet content()}
+				{#if languages?.multilingual_enabled}
+					<section aria-label="Translations" class="space-y-3 rounded-lg border border-stone-200 bg-card p-3">
+						<div class="flex flex-wrap items-center gap-3 text-sm">
+							<label for="post-locale" class="font-medium">Language</label>
+							<select id="post-locale" class="rounded-md border bg-background px-2 py-1" value={currentLanguage}
+								onchange={e => {formState.locale = e.currentTarget.value;}}>
+								{#each [...new Set([currentLanguage, ...languageOptions])] as code}
+									<option value={code} disabled={siblings.some(s => s.locale === code)}>{languageName(code)}</option>
+								{/each}
+							</select>
+							{#each siblings as sibling (sibling.id)}
+								<a class="underline underline-offset-2" href={basePath + '/' + sibling.id}>{languageName(sibling.locale)} · {sibling.status}</a>
+							{/each}
+						</div>
+						{#if activePostId && missingLanguages.length}
+							<label class="inline-flex items-center gap-2 text-sm">Add translation
+								<select class="rounded-md border bg-background px-2 py-1" bind:value={targetLanguage}>
+									<option value="">Choose language</option>
+									{#each missingLanguages as code}<option value={code}>{languageName(code)}</option>{/each}
+								</select>
+							</label>
+							{#if targetLanguage}
+								<div class="flex flex-wrap items-center gap-2">
+									<Input aria-label="Translated title" placeholder="Translated title" bind:value={translationTitle} />
+									<Button size="sm" variant="outline" type="button" disabled={creatingTranslation || formState.dirty || !translationTitle.trim()} onclick={createTranslation}>Create translation draft</Button>
+								</div>
+								<p class="text-xs text-muted-foreground">{formState.dirty ? 'Save your changes first.' : 'The draft starts with a copy of the body and excerpt. Publish each language separately.'}</p>
+							{/if}
+						{/if}
+						{#if translationError || fieldErrors.locale}<p role="alert" class="text-sm text-destructive">{translationError || fieldErrors.locale}</p>{/if}
+					</section>
+				{/if}
 				{#if restoreCandidate}
 					<div
 						class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-teal-200 bg-teal-50 px-4 py-3"
@@ -865,7 +930,7 @@
 					<div class="rounded-t-lg border-b border-stone-100">
 						<Label for="post-title" class="sr-only">Title</Label>
 						<input
-							id="post-title"
+							id="post-title" lang={currentLanguage} dir={direction}
 							bind:this={titleInput}
 							class="block min-h-16 w-full rounded-t-lg border-0 bg-transparent px-4 py-3 text-[21px] leading-tight font-semibold tracking-[-0.035em] text-stone-900 caret-primary outline-none placeholder:text-stone-400 focus-visible:bg-stone-50/60 aria-invalid:bg-destructive/5 sm:min-h-[4.25rem] sm:px-5 sm:text-[24px] compact:min-h-12 compact:px-3.5 compact:py-2 compact:text-[20px] compact:sm:min-h-13 compact:sm:text-[21px]"
 							placeholder={`${contentLabel} title`}
@@ -882,6 +947,7 @@
 						{#key `${postId ?? 'new'}-${editorReloadToken}`}
 							<LexicalEditor
 								bind:this={bodyEditor}
+								language={currentLanguage} {direction}
 								initialJson={formState.contentJson}
 								onReady={handleEditorReady}
 								onChange={handleEditorChange}
@@ -1140,18 +1206,6 @@
 						{/if}
 					</div>
 				{:else if id === 'excerpt'}
-				<div class="mb-4 grid gap-3 sm:grid-cols-2">
-					<div class="space-y-1.5">
-						<Label for="post-locale">Locale</Label>
-						<Input id="post-locale" bind:value={formState.locale} aria-invalid={!!fieldErrors.locale} />
-						{#if fieldErrors.locale}<p class="text-xs text-destructive">{fieldErrors.locale}</p>{/if}
-					</div>
-					<div class="space-y-1.5">
-						<Label for="post-translate-of">Translation of (post ID)</Label>
-						<Input id="post-translate-of" bind:value={formState.translateOf} aria-invalid={!!fieldErrors.translate_of} />
-						{#if fieldErrors.translate_of}<p class="text-xs text-destructive">{fieldErrors.translate_of}</p>{/if}
-					</div>
-				</div>
 				<div class="mb-4 space-y-1.5">
 					<Label for="post-metadata">Custom metadata</Label>
 					<Textarea id="post-metadata" bind:value={formState.metadataText} aria-invalid={!!fieldErrors.metadata} />

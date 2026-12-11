@@ -1105,7 +1105,9 @@
           "preview_url_template": null,
           "post_url_template": null,
           "page_url_template": null,
-          "webhook_user_agent": "PocketPress"
+          "webhook_user_agent": "PocketPress",
+          "multilingual_enabled": false,
+          "locale_profiles": {}
         }
       }
     },
@@ -3071,7 +3073,9 @@
           "preview_url_template": null,
           "post_url_template": null,
           "page_url_template": null,
-          "webhook_user_agent": "PocketPress"
+          "webhook_user_agent": "PocketPress",
+          "multilingual_enabled": false,
+          "locale_profiles": {}
         }
       }
     },
@@ -6381,5 +6385,31 @@
       }
     },
     "summary": "PUT /api/admin/v1/settings/branding"
+  },
+  "get_api_v1_locales": {
+    "method": "GET",
+    "path": "/api/v1/locales",
+    "access": "Public when enabled, or API key · content:read",
+    "query": {},
+    "headers": {},
+    "status": 200,
+    "responseType": "application/json",
+    "response": {
+      "value": {
+        "data": {
+          "multilingual_enabled": false,
+          "default_locale": "en",
+          "languages": [
+            {
+              "code": "en",
+              "label": "en",
+              "direction": "auto",
+              "site_title": "My Blog"
+            }
+          ]
+        }
+      }
+    },
+    "summary": "Get publishing languages and localized site settings"
   }
 }

@@ -81,6 +81,7 @@ func (h *Handler) Register(mux middleware.RouteRegistrar) {
 			h.getPost(w, r, collection.kind)
 		}))
 	}
+	mux.Handle("GET /api/v1/locales", h.gate(h.locales))
 	mux.Handle("GET /api/v1/authors", h.gate(h.listAuthors))
 	mux.Handle("GET /api/v1/authors/{slug}", h.gate(h.getAuthor))
 	mux.Handle("GET /api/v1/authors/{slug}/posts", h.gate(h.authorPosts))
