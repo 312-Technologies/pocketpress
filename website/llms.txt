@@ -7,7 +7,7 @@
 ## Guides and API reference
 
 - [Content API quickstart](https://pocketpress.312.sh/docs/index.md)
-- [Installation tokens](https://pocketpress.312.sh/docs/install.md)
+- [Installation and tokens](https://pocketpress.312.sh/docs/install.md)
 - [AI editor integration prompt](https://pocketpress.312.sh/docs/blog-prompt.md)
 - [PocketPress](https://pocketpress.312.sh/docs/guides/README.md)
 - [`@pocketpress/sdk`](https://pocketpress.312.sh/docs/guides/sdk/README.md)

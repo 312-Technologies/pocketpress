@@ -69,11 +69,12 @@ def build(feature_entries):
     docs.select_one(".reference-cta")["href"] = "/docs/reference/index.md"
     guide = markdown(docs.article, SITE + "/docs/")
     install = BeautifulSoup((ROOT / "install.html").read_text(), "html.parser")
-    install_md = ["# Installation tokens", f"[Open the token generator]({SITE}/install/)"]
+    install_md = ["# Install PocketPress", f"[Open the token generator]({SITE}/install/)"]
     install_md.extend(markdown(p, SITE + "/install/") for p in install.select("#token-generator p:not([hidden])"))
     install_md.insert(3, "Choose **Generate tokens**. Save PP_SETUP_TOKEN, PP_APP_SECRET and PP_ENCRYPTION_KEY with **Copy all as .env** or **Download .txt**.")
+    install_md.extend(markdown(section, SITE + "/install/") for section in install.select(".install-guide section"))
     entries = [("docs/index.md", "Content API quickstart", guide),
-               ("docs/install.md", "Installation tokens", "\n\n".join(install_md)),
+               ("docs/install.md", "Installation and tokens", "\n\n".join(install_md)),
                ("docs/blog-prompt.md", "AI editor integration prompt", (ROOT / "docs/blog-prompt.md").read_text()),
                *release_guides(revision), *feature_entries]
     catalog = json.loads((ROOT / "docs/reference/examples.json").read_text())

@@ -50,7 +50,7 @@ if __name__ == "__main__":
     docs = ("Docs", "/docs/")
     pages = [
         ("page.html", "style.css", "tour.js", "/", []),
-        ("install.html", "install.css", "setup.js", "/install/", [home, ("Installation tokens", "/install/")]),
+        ("install.html", "install.css", "setup.js", "/install/", [home, ("Install PocketPress", "/install/")]),
         ("docs.html", "docs.css", None, "/docs/", [home, docs]),
         ("reference.html", "docs.css", "reference.js", "/docs/reference/", [home, docs, ("API Reference", "/docs/reference/")]),
     ]

@@ -1,16 +1,39 @@
 @font-face {font-family:"DM Sans";src:url("assets/dm-sans.woff2") format("woff2");font-weight:100 1000;font-display:swap}
 :root {color-scheme:dark;font:16px/1.5 "DM Sans",sans-serif;background:#090909;color:#f4f4f4;--line:#3e3e3e;--muted:#b2b2b2}
 * {box-sizing:border-box}
-body {margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 14%,#212121 0,transparent 58%)}
+body {margin:0;min-height:100vh;background:radial-gradient(ellipse 75% 540px at 68% 0%,#202020 0,transparent 75%),#080808}
 header {display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1120px;padding:22px clamp(20px,5vw,60px);margin:auto}
 a {color:inherit;text-decoration:none}
 a:hover {text-decoration:underline}
 .brand {display:inline-flex;align-items:center;gap:7px;letter-spacing:-.04em;font-size:1.15rem}
 header>a:last-child {font-size:.875rem;color:var(--muted)}
-main {width:min(590px,calc(100% - 32px));margin:clamp(35px,8vh,92px) auto;padding-bottom:48px}
-.install-form {display:grid;gap:18px;border:1px solid var(--line);border-radius:14px;background:#131313;padding:clamp(22px,5vw,42px)}
+main {max-width:1120px;margin:0 auto;padding:clamp(32px,5vw,72px) clamp(20px,4vw,48px) 72px}
+.install-intro {max-width:640px;margin-bottom:clamp(36px,5vw,64px)}
+.install-intro p {font-size:1.04rem;max-width:48ch;margin-top:16px}
+.install-intro nav {display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;font-size:.88rem}
+.install-layout {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:clamp(24px,5vw,68px)}
+.install-guide section,.install-form {scroll-margin-top:24px}
+.install-guide section + section {margin-top:42px}
+h2 {margin:0;font-size:clamp(1.35rem,2vw,1.65rem);font-weight:500;letter-spacing:-.04em}
+.host-guide {border-bottom:1px solid var(--line)}
+.host-guide:first-of-type {border-top:1px solid var(--line);margin-top:18px}
+.host-guide summary {display:flex;align-items:center;justify-content:space-between;padding:15px 0;list-style:none;cursor:pointer}
+.host-guide summary::-webkit-details-marker {display:none}
+.host-guide summary::after {content:"+";color:var(--muted)}
+.host-guide[open] summary::after {content:"−"}
+.host-guide > div {padding-bottom:18px}
+.install-guide :is(p,li) {color:var(--muted);font-size:.94rem;line-height:1.65}
+.install-guide strong,.install-guide code {color:#e6e6e6}
+.install-guide a,.next-guide {color:#eee;text-decoration:underline;text-underline-offset:.2em}
+.install-guide ol {padding-left:1.35em}
+.install-guide li + li {margin-top:8px}
+.next-guide {display:inline-block;margin-top:16px}
+code {font-family:inherit}
+pre {padding:14px 16px;border:1px solid #ffffff20;background:#141414;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:.85rem}
+@media (max-width:760px) {.install-layout {grid-template-columns:minmax(0,1fr)} .install-tools {grid-row:1}}
+.install-form {display:grid;gap:18px;border:1px solid var(--line);border-radius:10px;background:#101010;padding:clamp(20px,3vw,30px)}
 h1,p {margin:0}
-h1 {font-size:clamp(1.8rem,5vw,2.4rem);font-weight:500;line-height:1.12;letter-spacing:-.05em}
+h1 {font-size:clamp(2.4rem,4.4vw,3.55rem);font-weight:400;line-height:1.12;letter-spacing:-.05em}
 p,small {color:var(--muted)}
 button,input {font:inherit;color:inherit}
 button {justify-self:start;cursor:pointer;background:#202020;border:1px solid var(--line);border-radius:6px;padding:7px 12px}
@@ -28,7 +51,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible {
 .dokploy-options form {padding-top:16px}
 input {width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#0b0b0b}
 #install-secure a {text-decoration:underline}
-.bulgur {margin-top:14px;padding:18px clamp(18px,4vw,27px);justify-content:space-between;border:1px solid #3b392b;border-radius:10px;background:#171711}
-.bulgur strong,.bulgur-link {color:#edd574}
-.bulgur-link {font-size:.88rem;white-space:nowrap}
+.bulgur {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 16px;margin-top:14px;padding:20px clamp(20px,3vw,30px);border:1px solid #83713e66;border-radius:10px;background:linear-gradient(115deg,#211f15,#10100e)}
+.sponsor-label {grid-column:1/-1;color:#c5c1b2;font-size:.75rem}
+.sponsor-brand {display:inline-flex;align-items:center;gap:6px}
+.sponsor-brand img {display:block}
+.sponsor-copy {grid-column:1/-1;color:#c7c4b8;font-size:.89rem}
+.bulgur-link {grid-column:2;grid-row:2;align-self:center;color:#edd574;font-size:.85rem;white-space:nowrap}
 .bulgur:hover {text-decoration:none;border-color:#857c53}
