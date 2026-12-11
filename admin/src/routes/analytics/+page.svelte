@@ -36,7 +36,10 @@
 		catch (e) { error = e instanceof Error ? e.message : 'Unable to load Analytics.'; }
 		finally { loading = false; }
 	}
-	onMount(() => { void loadConfig(); });
+	onMount(() => {
+		if (owner && new URLSearchParams(window.location.search).get('tab') === 'settings') tab = 'Settings';
+		void loadConfig();
+	});
 
 	$effect(() => {
 		if (!config?.settings.enabled || config.last_view) return;

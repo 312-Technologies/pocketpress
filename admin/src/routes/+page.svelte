@@ -2,6 +2,7 @@
 	import { fetchHealth, listPosts, type HealthStatus, type PostSummary } from '$lib/api';
 	import Icon from '$lib/components/ui/icon/Icon.svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
+	import AnalyticsSummary from './analytics/AnalyticsSummary.svelte';
 	import PostStatusBadge from '$lib/components/posts/PostStatusBadge.svelte';
 
 	type Status = 'pending' | 'success' | 'error';
@@ -84,6 +85,8 @@
 			</div>
 		{/each}
 	</dl>
+
+	<AnalyticsSummary />
 
 	<section aria-labelledby="recently-edited" class="space-y-3">
 		<div class="flex items-center justify-between gap-3">

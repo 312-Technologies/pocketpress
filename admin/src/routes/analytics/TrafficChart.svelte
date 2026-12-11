@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { display, value, metrics, type Metric, type Point } from './metrics';
-	let { points, metric, hourly }: { points: Point[]; metric: Metric; hourly: boolean } = $props();
+	let { points, metric, hourly, compact = false }: { points: Point[]; metric: Metric; hourly: boolean; compact?: boolean } = $props();
 	const gradient = $props.id();
 	let hover = $state<number | null>(null);
 	let width = $state(600);
@@ -20,9 +20,9 @@
 	}
 </script>
 
-<div class="px-5 pt-8 pb-4 sm:px-7">
-	<div bind:clientWidth={width} class="relative mr-2 ml-10 h-48 text-[11px] text-muted-foreground tabular-nums sm:h-56">
-		{#each [4,3,2,1,0] as level}
+<div class={compact ? 'px-4 pt-5 pb-3' : 'px-5 pt-8 pb-4 sm:px-7'}>
+	<div bind:clientWidth={width} class="relative mr-2 ml-10 text-[11px] text-muted-foreground tabular-nums {compact ? 'h-24 sm:h-28' : 'h-48 sm:h-56'}">
+		{#each (compact ? [4,2,0] : [4,3,2,1,0]) as level}
 			<div class="pointer-events-none absolute w-full border-t border-dashed border-border" style:bottom={level * 25 + '%'}>
 				<span class="absolute right-full -translate-y-1/2 pr-3">{(level * ceiling / 4).toLocaleString('en', { notation: 'compact' })}{metric === 'bounce' ? '%' : ''}</span>
 			</div>
@@ -57,5 +57,5 @@
 			</div>
 		{/if}
 	</div>
-	<div class="mt-9 text-right text-[11px] text-muted-foreground">UTC · Compared with the previous period</div>
+	<div class="text-right text-[11px] text-muted-foreground {compact ? 'mt-8' : 'mt-9'}">{compact ? 'UTC · Compared with previous 7 days' : 'UTC · Compared with the previous period'}</div>
 </div>

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { auth } from '$lib/auth.svelte';
@@ -53,6 +53,7 @@ function dashboardFetch(
 		archivedTotal?: number;
 		recent?: ReturnType<typeof summary>[];
 		health?: { ok: boolean };
+		analytics?: 'enabled' | 'off' | 'waiting' | 'error';
 	} = {}
 ) {
 	const { draftTotal = 0, scheduledTotal = 0, publishedTotal = 0, archivedTotal = 0, recent = [], health = { ok: true } } = opts;
@@ -60,6 +61,19 @@ function dashboardFetch(
 		const url = typeof input === 'string' ? input : input.toString();
 		if (url === '/healthz') {
 			return { ok: health.ok, status: health.ok ? 200 : 503, json: async () => ({ status: 'ok', version: '0.1.0' }) };
+		}
+		if (url.endsWith('/analytics/settings')) {
+			if (opts.analytics === 'error') throw new Error('Unavailable');
+			const enabled = opts.analytics === 'enabled' || opts.analytics === 'waiting';
+			const config = { settings: { enabled, origin: 'https://example.com' }, last_view: opts.analytics === 'enabled' ? 1000 : 0 };
+			return { ok: true, status: 200, text: async () => JSON.stringify(config) };
+		}
+		if (url.endsWith('/analytics/overview?range=7d')) {
+			const current = { visitors: 21, views: 42, sessions: 24, bounces: 6 };
+			const points = Array.from({ length: 7 }, (_, i) => ({ ...current, at: i * 86400000 }));
+			const panels = { content: [{ label: 'Getting started', views: 19 }] };
+			const body = { current, previous: { ...current, views: 21 }, online: 2, points, panels };
+			return { ok: true, status: 200, text: async () => JSON.stringify(body) };
 		}
 		if (url.includes('/posts')) {
 			let posts: ReturnType<typeof summary>[] = [];
@@ -91,6 +105,49 @@ describe('Dashboard page', () => {
 	afterEach(() => {
 		vi.unstubAllGlobals();
 		auth.user = null;
+	});
+
+	it('offers the owner a direct setup link without collecting views or requesting a report', async () => {
+		const requests = dashboardFetch();
+		vi.stubGlobal('fetch', requests);
+		render(Page);
+		expect(await screen.findByText('Tracking off')).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'Set up Analytics' })).toHaveAttribute('href', '/analytics?tab=settings');
+		expect(requests.mock.calls.filter(([url]) => String(url).includes('/analytics/'))).toHaveLength(1);
+	});
+
+	it('shows weekly metrics and switches the chart without navigating', async () => {
+		// Svelte uses ResizeObserver for the chart's clientWidth binding in browsers.
+		vi.stubGlobal('ResizeObserver', class {
+			observe() {}
+			unobserve() {}
+			disconnect() {}
+		});
+		vi.stubGlobal('fetch', dashboardFetch({ analytics: 'enabled' }));
+		render(Page);
+		expect(await screen.findByText('2 online')).toBeInTheDocument();
+		expect(screen.getByText('Getting started')).toBeInTheDocument();
+		expect(screen.getByText('25.0%')).toBeInTheDocument();
+		expect(screen.getByText('+100.0%')).toBeInTheDocument();
+		expect(screen.getByRole('slider', { name: 'Visitors by day' })).toBeInTheDocument();
+		await fireEvent.click(screen.getByRole('button', { name: /Page views/ }));
+		expect(screen.getByRole('slider', { name: 'Page views by day' })).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'View analytics' })).toHaveAttribute('href', '/analytics');
+	});
+
+	it('keeps setup owner-only when waiting for the first visit', async () => {
+		auth.user = { ...OWNER, role: 'editor' };
+		vi.stubGlobal('fetch', dashboardFetch({ analytics: 'waiting' }));
+		render(Page);
+		expect(await screen.findByText('Waiting for your first page view.')).toBeInTheDocument();
+		expect(screen.queryByRole('link', { name: 'View setup' })).not.toBeInTheDocument();
+	});
+
+	it('keeps recent posts usable if the analytics request fails', async () => {
+		vi.stubGlobal('fetch', dashboardFetch({ analytics: 'error', recent: [summary()] }));
+		render(Page);
+		expect(await screen.findByText('Unable to load traffic.')).toBeInTheDocument();
+		expect(await screen.findByRole('link', { name: 'A recent post' })).toBeInTheDocument();
 	});
 
 	it('shows draft, scheduled, published, and archived counts from the posts API', async () => {
