@@ -13,7 +13,8 @@
 :root {color-scheme:dark;font:16px/1.5 "DM Sans",sans-serif;background:#090909;color:#f4f4f4;--line:#3e3e3e;--muted:#b2b2b2}
 * {box-sizing:border-box}
 body {margin:0;min-height:100vh;background:radial-gradient(ellipse 75% 540px at 68% 0%,#202020 0,transparent 75%),#080808}
-header {display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1120px;padding:22px clamp(20px,5vw,60px);margin:auto}
+header {display:flex;align-items:center;justify-content:space-between;gap:20px;--gutter:clamp(20px,5vw,110px);width:min(1320px,calc(100% - 2 * var(--gutter)));min-height:72px;margin-inline:auto}
+@media (max-width:329px) {header {--gutter:12px}}
 a {color:inherit;text-decoration:none}
 a:hover {text-decoration:underline}
 .brand {display:inline-flex;align-items:center;gap:7px;letter-spacing:-.04em;font-size:1.15rem}
@@ -54,22 +55,23 @@ button.primary {background:#e5e5e5;color:#1c1c1c;border-color:transparent;font-w
 button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible {outline:2px solid #d9d9d9;outline-offset:3px}
 [hidden],#install-status:empty {display:none!important}
 #install-package,.dokploy-options form {display:grid;gap:14px}
-.token-row,.export-actions,.bulgur {display:flex;align-items:center;gap:10px}
+.token-row,.export-actions {display:flex;align-items:center;gap:10px}
 .token-row {justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px}
-.token-row small,.bulgur small {display:block;font-size:.8rem}
+.token-row small {display:block;font-size:.8rem}
 .export-actions {flex-wrap:wrap}
 #install-package p,#install-status {font-size:.87rem}
 .dokploy-options summary {cursor:pointer}
 .dokploy-options form {padding-top:16px}
 input {width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#0b0b0b}
 #install-secure a {text-decoration:underline}
-.bulgur {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 16px;margin-top:14px;padding:20px clamp(20px,3vw,30px);border:1px solid #83713e66;border-radius:10px;background:linear-gradient(115deg,#211f15,#10100e)}
-.sponsor-label {grid-column:1/-1;color:#b8b4a7;font-size:.65rem;line-height:1.35;letter-spacing:.025em}
-.sponsor-brand {display:inline-flex;align-items:center;gap:6px}
+.sponsor {margin-top:10px}
+.bulgur {display:inline-grid;max-width:100%;grid-template-columns:auto 1fr;align-items:center;gap:4px 8px;padding:9px 14px;border:1px solid #83713e52;border-radius:7px;background:linear-gradient(115deg,#1b1a13,#10100e)}
+.sponsor-label {color:#b8b4a7;font-size:.65rem;line-height:1.35;letter-spacing:.025em}
+.sponsor-brand {display:inline-flex;align-items:center;gap:4px}
 .sponsor-brand img {display:block}
-.sponsor-copy {grid-column:1/-1;color:#c7c4b8;font-size:.89rem}
-.bulgur-link {grid-column:2;grid-row:2;align-self:center;color:#edd574;font-size:.85rem;white-space:nowrap}
+.sponsor-copy {grid-column:1/-1;color:#d4d0c3;font-size:.8rem;line-height:1.45}
 .bulgur:hover {text-decoration:none;border-color:#857c53}
+.bulgur:is(:hover,:focus-visible) .sponsor-copy {text-decoration:underline;text-underline-offset:.2em}
 </style>
 <link rel="canonical" href="https://pocketpress.312.sh/install/">
 <meta property="og:type" content="website">
@@ -261,9 +263,8 @@ volumes:
         <aside class="sponsor" aria-label="Installation page sponsor">
           <a class="bulgur" href="https://bulgur.dev/" target="_blank" rel="sponsored noopener noreferrer">
             <span class="sponsor-label">Sponsored by</span>
-            <span class="sponsor-brand"><img src="/assets/bulgur-tane.svg" width="32" height="32" alt=""><img src="/assets/bulgur-wordmark.svg" width="70" height="24" alt="Bulgur"></span>
-            <span class="sponsor-copy">Keep your deployment secrets in a vault.</span>
-            <span class="bulgur-link">bulgur.dev ↗</span>
+            <span class="sponsor-brand"><img src="/assets/bulgur-tane.svg" width="23" height="23" alt=""><img src="/assets/bulgur-wordmark.svg" width="52" height="18" alt="Bulgur"></span>
+            <span class="sponsor-copy">Keep your deployment secrets in your bulgur vault.</span>
           </a>
         </aside>
       </div>
