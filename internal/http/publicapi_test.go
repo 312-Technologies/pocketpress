@@ -538,6 +538,22 @@ func TestPublicPostDetailETagAndConditionalGet(t *testing.T) {
 		t.Fatalf("304 response body = %q, want empty", body)
 	}
 
+	for _, condition := range []string{"*", "W/" + etag, `"old", W/` + etag} {
+		req, err := http.NewRequest(http.MethodGet, env.srv.URL+"/api/v1/posts/etag-post", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("If-None-Match", condition)
+		result, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		result.Body.Close()
+		if result.StatusCode != http.StatusNotModified {
+			t.Fatalf("If-None-Match %q: %d", condition, result.StatusCode)
+		}
+	}
+
 	// Modify the post (bumps updated_at) via the admin API; the ETag must
 	// change, and the old If-None-Match value must no longer match (200).
 	resp = env.do(t, http.MethodPatch, "/api/admin/v1/posts/"+p["id"].(string), map[string]any{"title": "ETag Post Edited"})
@@ -956,4 +972,49 @@ func TestPublicAPICORSEnvOriginAllowed(t *testing.T) {
 		t.Fatalf("Access-Control-Allow-Origin = %q, want the statically-configured origin", got)
 	}
 	_, _ = readJSON(t, resp)
+}
+
+func TestArchiveSummaryAndCollectionPagination(t *testing.T) {
+	env := newTestEnv(t, false)
+	env.setup(t)
+	env.createTag(t, "Alpha")
+	env.createTag(t, "Beta")
+	for _, path := range []string{"tags", "categories", "authors"} {
+		get := func(query string) map[string]any {
+			t.Helper()
+			resp := env.do(t, http.MethodGet, "/api/v1/"+path+query, nil)
+			_, body := readJSON(t, resp)
+			if resp.StatusCode != 200 {
+				t.Fatalf("%s: %v", path, body)
+			}
+			return body
+		}
+		if _, ok := get("")["meta"]; ok {
+			t.Fatalf("%s legacy shape changed", path)
+		}
+		page := get("?page=1&per_page=1")
+		if metaObj(t, page)["per_page"] != float64(1) || len(dataArr(t, page)) > 1 {
+			t.Fatalf("%s pagination: %v", path, page)
+		}
+		if got := dataArr(t, get("?page=9223372036854775807&per_page=100")); len(got) != 0 {
+			t.Fatalf("%s returned %d rows", path, len(got))
+		}
+	}
+	p := env.createPost(t, map[string]any{"title": "Orbit", "slug": "orbit"})
+	env.publishPost(t, p["id"].(string), time.Now().UTC().Add(-time.Minute))
+	for _, param := range []string{"q", "search"} {
+		resp := env.do(t, http.MethodGet, "/api/v1/posts?view=summary&"+param+"=orbit", nil)
+		if resp.Header.Get("Cache-Control") != "no-store" {
+			t.Fatal("search may be cached")
+		}
+		_, body := readJSON(t, resp)
+		rows := dataArr(t, body)
+		if len(rows) != 1 {
+			t.Fatalf("expected one summary: %v", body)
+		}
+		row := rows[0].(map[string]any)
+		if len(row) != 6 || row["slug"] != "orbit" {
+			t.Fatalf("unexpected summary: %v", row)
+		}
+	}
 }

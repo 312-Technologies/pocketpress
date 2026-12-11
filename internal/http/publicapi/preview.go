@@ -24,6 +24,7 @@ import (
 //   - token bound to a different post -> 401 invalid_preview_token
 func (h *Handler) previewPost(w http.ResponseWriter, r *http.Request, pageOnly bool) {
 	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Cache-Control", "no-store")
 	token := r.URL.Query().Get("token")
 	if token == "" {
 		_, presented, err := h.authenticateAPIKey(r.Context(), r, apikey.ScopePreviewRead)

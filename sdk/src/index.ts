@@ -128,7 +128,10 @@ export interface PostList {
 
 export type PostSort = 'published_at' | '-published_at' | 'title' | '-title';
 
+export type PostSummary = Pick<Post, "id" | "slug" | "title" | "excerpt" | "published_at" | "cover_image">;
+
 export interface PostListOptions {
+  locale?: string;
   page?: number;
   perPage?: number;
   category?: string;
@@ -139,7 +142,7 @@ export interface PostListOptions {
   sort?: PostSort;
 }
 
-export type PageListOptions = Pick<PostListOptions, 'page' | 'perPage' | 'author' | 'search' | 'sort'>;
+export type PageListOptions = Pick<PostListOptions, 'page' | 'perPage' | 'author' | 'search' | 'sort' | 'locale'>;
 export interface PageList { data: Page[]; meta: Pagination }
 
 export interface RequestOptions {
@@ -206,9 +209,11 @@ export function createPocketPressClient({ baseUrl, fetch }: PocketPressClientOpt
     return payload.data as T[];
   }
 
-  async function listPosts(path: string, options: PostListOptions, requestOptions?: RequestOptions): Promise<PostList> {
+  async function listPosts<T = Post>(path: string, options: PostListOptions, requestOptions?: RequestOptions, view?: "summary"): Promise<{ data: T[]; meta: Pagination }> {
     const query = new URLSearchParams();
     const filters = {
+      view,
+      locale: options.locale,
       page: options.page,
       per_page: options.perPage,
       category: options.category,
@@ -224,7 +229,7 @@ export function createPocketPressClient({ baseUrl, fetch }: PocketPressClientOpt
 
     const { payload, status } = await get(path, requestOptions, query);
     if (!Array.isArray(payload.data) || !isPagination(payload.meta)) throw invalidResponse(status);
-    return { data: payload.data as Post[], meta: payload.meta };
+    return { data: payload.data as T[], meta: payload.meta };
   }
 
   async function getForm(slug: string, options?: RequestOptions): Promise<PublishedForm> {
@@ -268,11 +273,15 @@ export function createPocketPressClient({ baseUrl, fetch }: PocketPressClientOpt
     forms: { get: getForm, submit: submitForm },
     redirects: { resolve: resolveRedirect },
     posts: {
+      listSummaries: (options: PostListOptions = {}, requestOptions?: RequestOptions) =>
+        listPosts<PostSummary>("posts", options, requestOptions, "summary"),
       list: (options: PostListOptions = {}, requestOptions?: RequestOptions) =>
         listPosts('posts', options, requestOptions),
       get: async (slug: string, options?: RequestOptions) => getOne<Post>(`posts/${slugSegment(slug)}`, options),
     },
     pages: {
+      listSummaries: (options: PageListOptions = {}, requestOptions?: RequestOptions) =>
+        listPosts<PostSummary>("pages", options, requestOptions, "summary"),
       list: (options: PageListOptions = {}, requestOptions?: RequestOptions): Promise<PageList> =>
         listPosts('pages', options, requestOptions),
       get: async (slug: string, options?: RequestOptions) => getOne<Page>(`pages/${slugSegment(slug)}`, options),

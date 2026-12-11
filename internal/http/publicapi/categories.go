@@ -10,7 +10,17 @@ import (
 
 // listCategories handles GET /api/v1/categories.
 func (h *Handler) listCategories(w http.ResponseWriter, r *http.Request) {
-	cats, err := h.content.ListCategories(r.Context())
+	var cats []store.Category
+	var err error
+	var total int
+	q := r.URL.Query()
+	paginated := q.Has("page") || q.Has("per_page")
+	page, size := parsePage(q), parsePerPage(q)
+	if paginated {
+		cats, total, err = store.ListCategoryPage(r.Context(), h.db, page, size)
+	} else {
+		cats, err = h.content.ListCategories(r.Context())
+	}
 	if err != nil {
 		h.serverError(w, err)
 		return
@@ -18,6 +28,10 @@ func (h *Handler) listCategories(w http.ResponseWriter, r *http.Request) {
 	dtos := make([]categoryDTO, 0, len(cats))
 	for _, c := range cats {
 		dtos = append(dtos, toCategoryDTO(c))
+	}
+	if paginated {
+		h.writeListData(w, r, http.StatusOK, listCacheControl, dtos, newMeta(page, size, total))
+		return
 	}
 	h.writeData(w, r, http.StatusOK, listCacheControl, dtos)
 }
@@ -73,6 +87,7 @@ func (h *Handler) categoryPosts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	query := content.PublicPostListQuery{
+		Summary:    q.Get("view") == "summary",
 		Page:       parsePage(q),
 		PerPage:    parsePerPage(q),
 		CategoryID: cat.ID,

@@ -256,3 +256,20 @@ func toAuthorDTO(a content.Author) authorDTO {
 		Avatar:   stringOrNil(a.AvatarURL),
 	}
 }
+
+type postSummaryDTO struct {
+	ID          string         `json:"id"`
+	Slug        string         `json:"slug"`
+	Title       string         `json:"title"`
+	Excerpt     string         `json:"excerpt"`
+	PublishedAt *time.Time     `json:"published_at"`
+	CoverImage  *coverImageDTO `json:"cover_image"`
+}
+
+func newMeta(page, size, total int) metaDTO {
+	pages := 0
+	if total > 0 {
+		pages = 1 + (total-1)/size
+	}
+	return metaDTO{Page: page, PerPage: size, TotalItems: total, TotalPages: pages}
+}

@@ -402,6 +402,25 @@ func PostSlugExists(ctx context.Context, db DBTX, slug, excludeID string) (bool,
 // FTS5 index (title, excerpt, content_text) and ordered primarily by
 // BM25 relevance (title weighted highest), then by the requested sort.
 func ListPosts(ctx context.Context, db DBTX, filter PostFilter, sort PostSortField, sortDesc bool, limit, offset int) ([]Post, error) {
+	return listPostRows(ctx, db, filter, sort, sortDesc, limit, offset, postColumns, scanPost)
+}
+
+// ListPostSummaries skips editor content and metadata for archive cards.
+func ListPostSummaries(ctx context.Context, db DBTX, filter PostFilter, sort PostSortField, sortDesc bool, limit, offset int) ([]Post, error) {
+	return listPostRows(ctx, db, filter, sort, sortDesc, limit, offset, "id,title,slug,excerpt,published_at,cover_image", func(row rowScanner) (Post, error) {
+		var p Post
+		var excerpt, cover, published sql.NullString
+		if err := row.Scan(&p.ID, &p.Title, &p.Slug, &excerpt, &published, &cover); err != nil {
+			return p, err
+		}
+		p.Excerpt, p.CoverImage = excerpt.String, cover.String
+		var err error
+		p.PublishedAt, err = parseTimePtr(published)
+		return p, err
+	})
+}
+
+func listPostRows(ctx context.Context, db DBTX, filter PostFilter, sort PostSortField, sortDesc bool, limit, offset int, columns string, scan func(rowScanner) (Post, error)) ([]Post, error) {
 	_, where, args, _ := postQueryParts(filter)
 	direction := "ASC"
 	if sortDesc {
@@ -415,7 +434,7 @@ func ListPosts(ctx context.Context, db DBTX, filter PostFilter, sort PostSortFie
 		args = append(args, expression)
 	}
 	query := `
-		SELECT ` + postColumns + `
+		SELECT ` + columns + `
 		FROM posts` + where +
 		` ORDER BY ` + orderBy +
 		` LIMIT ? OFFSET ?`
@@ -429,7 +448,7 @@ func ListPosts(ctx context.Context, db DBTX, filter PostFilter, sort PostSortFie
 
 	posts := make([]Post, 0)
 	for rows.Next() {
-		p, err := scanPost(rows)
+		p, err := scan(rows)
 		if err != nil {
 			return nil, err
 		}

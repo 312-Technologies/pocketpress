@@ -64,7 +64,7 @@ func (h *Handler) SetAPIKeys(service *apikey.Service) { h.keys = service }
 
 // Register wires every public API route onto mux, each behind the
 // public_api_enabled gate (see gate below).
-func (h *Handler) Register(mux *http.ServeMux) {
+func (h *Handler) Register(mux middleware.RouteRegistrar) {
 	mux.Handle("GET /api/v1/forms/{slug}", h.gate(h.publicForm))
 	mux.Handle("POST /api/v1/forms/{slug}/submissions", h.gate(h.submitForm))
 	for _, collection := range []struct{ path, kind, redirects string }{
@@ -122,6 +122,11 @@ func (h *Handler) gate(next http.HandlerFunc) http.Handler {
 		if err != nil {
 			h.serverError(w, err)
 			return
+		}
+		// Credentials and preview-bearing responses must never enter a shared cache.
+		if r.Header.Get("Authorization") != "" {
+			w.Header().Set("Cache-Control", privateCacheControl)
+			r = r.WithContext(withPrivateAuth(r.Context()))
 		}
 		if enabled {
 			// Optional API key: if a ppkey_ Bearer is presented, validate it
@@ -213,6 +218,10 @@ func (h *Handler) writeListData(w http.ResponseWriter, r *http.Request, status i
 // X-Content-Type-Options: nosniff header every public API response
 // carries.
 func (h *Handler) writeError(w http.ResponseWriter, status int, code, message string) {
+	w.Header().Set("Cache-Control", "no-store")
+	if status == http.StatusUnauthorized {
+		w.Header().Set("WWW-Authenticate", `Bearer realm="PocketPress"`)
+	}
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	middleware.WriteError(w, status, code, message)
 }

@@ -10,7 +10,17 @@ import (
 
 // listTags handles GET /api/v1/tags.
 func (h *Handler) listTags(w http.ResponseWriter, r *http.Request) {
-	tags, err := h.content.ListTags(r.Context())
+	var tags []store.Tag
+	var err error
+	var total int
+	q := r.URL.Query()
+	paginated := q.Has("page") || q.Has("per_page")
+	page, size := parsePage(q), parsePerPage(q)
+	if paginated {
+		tags, total, err = store.ListTagPage(r.Context(), h.db, page, size)
+	} else {
+		tags, err = h.content.ListTags(r.Context())
+	}
 	if err != nil {
 		h.serverError(w, err)
 		return
@@ -18,6 +28,10 @@ func (h *Handler) listTags(w http.ResponseWriter, r *http.Request) {
 	dtos := make([]tagDTO, 0, len(tags))
 	for _, t := range tags {
 		dtos = append(dtos, toTagDTO(t))
+	}
+	if paginated {
+		h.writeListData(w, r, http.StatusOK, listCacheControl, dtos, newMeta(page, size, total))
+		return
 	}
 	h.writeData(w, r, http.StatusOK, listCacheControl, dtos)
 }
@@ -73,6 +87,7 @@ func (h *Handler) tagPosts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	query := content.PublicPostListQuery{
+		Summary:    q.Get("view") == "summary",
 		Page:       parsePage(q),
 		PerPage:    parsePerPage(q),
 		CategoryID: catID,

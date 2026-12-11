@@ -8,7 +8,7 @@ import (
 	"github.com/pocketpress/pocketpress/internal/media"
 )
 
-func (h *Handler) registerMediaFolders(mux *http.ServeMux, user func(http.HandlerFunc) http.Handler) {
+func (h *Handler) registerMediaFolders(mux middleware.RouteRegistrar, user func(http.HandlerFunc) http.Handler) {
 	mux.Handle("GET /api/admin/v1/media-folders", user(h.listMediaFolders))
 	mux.Handle("POST /api/admin/v1/media-folders", user(h.createMediaFolder))
 	mux.Handle("PATCH /api/admin/v1/media-folders/{id}", user(h.updateMediaFolder))
