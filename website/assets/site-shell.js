@@ -103,10 +103,40 @@
   const hoverPointer = window.matchMedia('(any-hover: hover)');
   let hoverOpened;
   let closeTimer;
+  function setMenuOpen(menu, open) {
+    const panel = menu.querySelector('.mega-panel');
+    if ((menu.open && !panel.inert) === open) return;
+    const running = panel.getAnimations?.().find(animation => animation.id === 'mega-menu');
+    panel.inert = !open;
+    if (!motion.matches || !panel.animate) {
+      running?.cancel();
+      menu.open = open;
+      return;
+    }
+    menu.open = true;
+    if (running) {
+      running.reverse();
+      return;
+    }
+
+    const duration = 180;
+    const animation = panel.animate([
+      { opacity: 0, transform: 'translateY(-5px)' },
+      { opacity: 1, transform: 'translateY(0)' }
+    ], { id: 'mega-menu', duration, easing: 'ease-out', fill: 'both' });
+    if (!open) {
+      animation.currentTime = duration;
+      animation.playbackRate = -1;
+    }
+    animation.onfinish = () => {
+      menu.open = !panel.inert;
+      animation.cancel();
+    };
+  }
   function closeMenus(except) {
     clearTimeout(closeTimer);
     for (const menu of menus) {
-      if (menu !== except) menu.open = false;
+      if (menu !== except) setMenuOpen(menu, false);
     }
     if (hoverOpened !== except) hoverOpened = null;
   }
@@ -115,8 +145,8 @@
     menu.addEventListener('pointerenter', event => {
       if (event.pointerType === 'touch' || !hoverPointer.matches) return;
       closeMenus(menu);
-      if (!menu.open) {
-        menu.open = true;
+      if (!menu.open || menu.querySelector('.mega-panel').inert) {
+        setMenuOpen(menu, true);
         hoverOpened = menu;
       }
     });
@@ -124,14 +154,17 @@
       if (event.pointerType === 'touch' || !hoverPointer.matches) return;
       closeTimer = setTimeout(() => {
         if (!menu.querySelector('.mega-panel :focus')) {
-          menu.open = false;
+          setMenuOpen(menu, false);
           if (hoverOpened === menu) hoverOpened = null;
         }
       }, 180);
     });
     summary.addEventListener('click', event => {
       closeMenus(menu);
-      if (event.detail > 0 && hoverOpened === menu) event.preventDefault();
+      event.preventDefault();
+      if (!(event.detail > 0 && hoverOpened === menu)) {
+        setMenuOpen(menu, !menu.open || menu.querySelector('.mega-panel').inert);
+      }
       hoverOpened = null;
     });
   }
@@ -141,9 +174,9 @@
   document.addEventListener('focusin', event => closeMenus(event.target.closest('.nav-menu')));
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
-    const active = menus.find(menu => menu.open);
+    const active = menus.find(menu => menu.open && !menu.querySelector('.mega-panel').inert);
     if (active) {
-      active.open = false;
+      setMenuOpen(active, false);
       active.querySelector('summary').focus();
     }
   });
