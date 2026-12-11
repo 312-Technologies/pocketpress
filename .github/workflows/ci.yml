@@ -52,6 +52,12 @@ jobs:
             exit 1
           fi
 
+      - name: Check API examples against their schemas
+        run: |
+          python3 -m venv "$RUNNER_TEMP/contract"
+          "$RUNNER_TEMP/contract/bin/pip" install PyYAML==6.0.2 jsonschema==4.23.0
+          "$RUNNER_TEMP/contract/bin/python" api/check_examples.py
+
       - name: go vet
         run: go vet ./...
 

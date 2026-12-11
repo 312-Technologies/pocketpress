@@ -48,6 +48,14 @@ func TestPublicAuthorsEndpoints(t *testing.T) {
 	now := time.Now().UTC().Add(-time.Minute)
 	env.setPostState(t, postID, "published", &now)
 
+	for _, key := range []string{"q", "search"} {
+		resp := env.do(t, http.MethodGet, "/api/v1/authors/yunus/posts?"+key+"=missingword", nil)
+		_, result := readJSON(t, resp)
+		if len(dataArr(t, result)) != 0 || resp.Header.Get("Cache-Control") != "no-store" {
+			t.Fatalf("author search %s: %v", key, result)
+		}
+	}
+
 	// List authors.
 	resp = env.do(t, http.MethodGet, "/api/v1/authors", nil)
 	raw, m := readJSON(t, resp)
