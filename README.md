@@ -33,6 +33,8 @@ PocketPress is a tiny, self-hosted blog backend for product developers. It gives
 - Automatic SQLite backups with retention and manual archives for the database and local files
 - OpenAPI specification
 
+For a new deployment on any host, [generate installation tokens](https://pocketpress.312.sh/#install) in your browser and copy the values into your environment settings. Keep the same secrets on redeploy.
+
 ## Quick start
 
 ### Install on a server
@@ -41,7 +43,7 @@ Point a domain at a fresh Debian or Ubuntu server and open ports 80 and 443.
 Run this on the server with your domain:
 
 ```bash
-curl -fsSLo pocketpress-install.sh https://github.com/312-Technologies/pocketpress/releases/download/v0.1.0-beta.7/install.sh && sudo sh pocketpress-install.sh cms.example.com
+curl -fsSLo pocketpress-install.sh https://github.com/312-Technologies/pocketpress/releases/download/v0.1.0-beta.8/install.sh && sudo sh pocketpress-install.sh cms.example.com
 ```
 
 The installer starts PocketPress as a system service and configures HTTPS.

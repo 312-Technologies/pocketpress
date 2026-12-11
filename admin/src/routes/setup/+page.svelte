@@ -196,6 +196,7 @@
 							{#if fieldErrors.database_setup_token}<p class="text-xs text-destructive">{fieldErrors.database_setup_token}</p>{/if}
 						</div>
 					{/if}
+					<p class="text-xs text-muted-foreground"><a class="underline underline-offset-2" href="https://pocketpress.312.sh/#install" target="_blank" rel="noopener noreferrer">Generate tokens</a> for a new deployment. Already deployed? Use the setup code configured on your server.</p>
 				{:else if step === 1}
 					<p class="text-xs text-muted-foreground" role="status">{databaseOptions.find((option) => option.value === databaseDriver)?.label} connection verified.</p>
 					<div class="space-y-1.5">
