@@ -51,3 +51,12 @@ dd {border-bottom:1px solid var(--line);padding:4px 0 14px}
 .endpoint h3 {margin:20px 0 0;font-size:1rem}
 .endpoint pre {margin-top:8px;max-height:28rem}
 .endpoint small {display:block;margin-top:8px}
+
+/* Shared token palette for server-rendered examples in the guide and reference. */
+pre code :is(.k,.kd,.kr,.kn,.kc,.kt,.ow) {color:#d9b4ff}
+pre code :is(.s,.s1,.s2,.sb,.sc,.sd,.sh,.sx,.sr) {color:#b4dfbd}
+pre code :is(.nt,.na,.nv,.vi,.vg,.vc,.ss,.si) {color:#9ed3fa}
+pre code :is(.m,.mi,.mf,.mh,.mo,.il,.mb) {color:#ffc19b}
+pre code :is(.nb,.nf,.fm,.nx,.nc) {color:#e9d39d}
+pre code :is(.c,.c1,.cm,.cp) {color:#acb0b6}
+pre code :is(.p,.o) {color:#c3c6ce}

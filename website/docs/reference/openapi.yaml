@@ -419,6 +419,7 @@ paths:
       tags:
       - Posts
       parameters:
+      - $ref: '#/components/parameters/IncludeBlocks'
       - $ref: '#/components/parameters/Slug'
       - name: If-None-Match
         in: header
@@ -550,6 +551,7 @@ paths:
       tags:
       - Pages
       parameters:
+      - $ref: '#/components/parameters/IncludeBlocks'
       - $ref: '#/components/parameters/Slug'
       - name: If-None-Match
         in: header
@@ -680,6 +682,7 @@ paths:
       tags:
       - Posts
       parameters:
+      - $ref: '#/components/parameters/IncludeBlocks'
       - $ref: '#/components/parameters/Slug'
       - name: token
         in: query
@@ -748,6 +751,7 @@ paths:
       tags:
       - Pages
       parameters:
+      - $ref: '#/components/parameters/IncludeBlocks'
       - $ref: '#/components/parameters/Slug'
       - name: token
         in: query
@@ -5829,6 +5833,11 @@ components:
         - public, max-age=60
         - private, no-store
   parameters:
+    IncludeBlocks:
+      name: include
+      in: query
+      description: Include ordered Lexical rendering nodes in data.blocks.
+      schema: {type: string, enum: [blocks]}
     AdminResourceID:
       name: id
       in: path
@@ -6757,6 +6766,35 @@ components:
           default: false
           description: Present when search indexing is disabled. A frontend can render the robots noindex directive
             for this entry.
+    LexicalBlock:
+      type: object
+      required: [type]
+      properties:
+        type: {type: string}
+        format: {type: [integer, string]}
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/LexicalBlock'
+        text: {type: string}
+        direction: {type: string}
+        tag: {type: string}
+        listType: {type: string}
+        url: {type: string}
+        title: {type: string}
+        src: {type: string}
+        altText: {type: string}
+        alignment: {type: string}
+        language: {type: string}
+        highlightType: {type: string}
+        slug: {type: string}
+        version: {type: integer}
+        indent: {type: integer}
+        start: {type: integer}
+        value: {type: integer}
+        width: {type: integer}
+        height: {type: integer}
+        checked: {type: boolean}
     Post:
       type: object
       description: 'Never carries admin-only/internal fields: no status, content_json, content_text, scheduled_for,
@@ -6784,6 +6822,11 @@ components:
           type: string
         excerpt:
           type: string
+        blocks:
+          type: array
+          description: Ordered top-level editor nodes when include=blocks is requested. Nested inline and list nodes are in children. Legacy HTML is converted when possible.
+          items:
+            $ref: '#/components/schemas/LexicalBlock'
         content_html:
           type: string
           description: Server-sanitized HTML.

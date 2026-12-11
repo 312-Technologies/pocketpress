@@ -1,11 +1,12 @@
 """Build the PocketPress website pages as self-contained HTML files."""
 from base64 import b64encode
-from html import escape
+from html import escape, unescape
 from pathlib import Path
 import json
 import re
 
 from reference import render
+from syntax import code_markup
 
 root = Path(__file__).resolve().parent
 
@@ -22,6 +23,12 @@ def build_page(source, stylesheet, script, destination):
     if source == "reference.html":
         catalog = json.loads((root / "docs/reference/examples.json").read_text())
         page = render(page, catalog)
+    if source == "docs.html":
+        page = re.sub(
+            r'<pre><code data-lang="([a-z]+)">(.*?)</code></pre>',
+            lambda m: f'<pre><code data-lang="{m[1]}">{code_markup(unescape(m[2]), m[1])}</code></pre>',
+            page, flags=re.DOTALL,
+        )
     css = (root / stylesheet).read_text()
     page = page.replace(f'<link rel="stylesheet" href="{stylesheet}">', f"<style>\n{css}</style>")
     if script:

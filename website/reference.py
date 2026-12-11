@@ -3,9 +3,15 @@ from html import escape
 import json
 from urllib.parse import urlencode
 
+from syntax import code_markup
 
-def example(value):
+
+def example(value, media="application/json"):
     text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=2)
+    if media == "application/json":
+        return code_markup(text, "json")
+    if "xml" in media or media == "text/html":
+        return code_markup(text, "xml")
     return escape(text)
 
 
@@ -14,8 +20,8 @@ def endpoint(key, entry):
     route = method + " " + path
     if entry["query"]:
         route += "?" + urlencode(entry["query"])
-    headers = [f"{k}: {v}" for k, v in entry["headers"].items()]
-    request = escape("\n".join([route, *headers]))
+    headers = [f'<span class="nt">{escape(k)}</span>: <span class="s">{escape(v)}</span>' for k,v in entry["headers"].items()]
+    request = "\n".join([f'<span class="k">{escape(method)}</span> <span class="s">{escape(route[len(method)+1:])}</span>', *headers])
     if "request" in entry:
         body = entry["request"]["value"]
         if entry["headers"].get("Content-Type") == "multipart/form-data":
@@ -25,7 +31,7 @@ def endpoint(key, entry):
     status = str(entry["status"])
     if entry["responseType"]:
         status += " · " + escape(entry["responseType"])
-    response = example(entry["response"]["value"]) if "response" in entry else "No response body."
+    response = example(entry["response"]["value"], entry["responseType"]) if "response" in entry else "No response body."
     brief = entry["summary"]
     description = f"<p>{escape(brief)}</p>" if brief != method + " " + path else ""
     terms = escape(f"{route} {access} {brief}".lower(), quote=True)

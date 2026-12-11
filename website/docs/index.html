@@ -61,6 +61,15 @@ dd {border-bottom:1px solid var(--line);padding:4px 0 14px}
 .endpoint h3 {margin:20px 0 0;font-size:1rem}
 .endpoint pre {margin-top:8px;max-height:28rem}
 .endpoint small {display:block;margin-top:8px}
+
+/* Shared token palette for server-rendered examples in the guide and reference. */
+pre code :is(.k,.kd,.kr,.kn,.kc,.kt,.ow) {color:#d9b4ff}
+pre code :is(.s,.s1,.s2,.sb,.sc,.sd,.sh,.sx,.sr) {color:#b4dfbd}
+pre code :is(.nt,.na,.nv,.vi,.vg,.vc,.ss,.si) {color:#9ed3fa}
+pre code :is(.m,.mi,.mf,.mh,.mo,.il,.mb) {color:#ffc19b}
+pre code :is(.nb,.nf,.fm,.nx,.nc) {color:#e9d39d}
+pre code :is(.c,.c1,.cm,.cp) {color:#acb0b6}
+pre code :is(.p,.o) {color:#c3c6ce}
 </style>
 <!-- Bundled asset licenses
 Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
@@ -189,65 +198,81 @@ SOFTWARE.
       <p>On this page</p>
       <a href="#quickstart">First request</a>
       <a href="#posts">Posts and pages</a>
+      <a href="#blocks">Lexical blocks</a>
       <a href="#access">Access and previews</a>
       <a href="#sdk">TypeScript SDK</a>
       <a href="#reference">Endpoint reference</a>
     </nav></aside>
     <article id="content">
-      <div class="intro"><small>Developer documentation · v0.1.0-beta.8</small>
+      <div class="intro"><small>Developer documentation · v0.1.0-beta.10</small>
         <h1>Content API</h1>
         <p>Write in PocketPress and render the result on your own site. Your frontend can read published content from any PocketPress instance over HTTP.</p>
       </div>
       <section id="quickstart"><h2>Make your first request</h2>
         <p>Finish setup, enable the public API under <strong>Settings → General</strong>, and publish a post. Replace the local address below with your PocketPress URL if you host it elsewhere.</p>
-        <pre><code>export POCKETPRESS_URL=http://localhost:8090
-curl -fsS "$POCKETPRESS_URL/api/v1/posts?per_page=5"</code></pre>
+        <pre><code data-lang="bash"><span class="nb">export</span><span class="w"> </span><span class="nv">POCKETPRESS_URL</span><span class="o">=</span>http://localhost:8090
+curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$POCKETPRESS_URL</span><span class="s2">/api/v1/posts?per_page=5&quot;</span></code></pre>
         <p>The response contains a <code>data</code> array and pagination in <code>meta</code>. A new blog with no published posts returns an empty list.</p>
-        <pre><code>{
-  "data": [],
-  "meta": { "page": 1, "per_page": 5, "total_items": 0, "total_pages": 0 }
-}</code></pre>
+        <pre><code data-lang="json"><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;data&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">  </span><span class="nt">&quot;meta&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;page&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;per_page&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;total_items&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;total_pages&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span></code></pre>
       </section>
       <section id="posts"><h2>Read posts and pages</h2>
         <p>Fetch a post by its published slug. In a server-side JavaScript module, use the same instance URL as in the first request.</p>
-        <pre><code>const base = process.env.POCKETPRESS_URL;
-const url = new URL("/api/v1/posts", base);
-url.searchParams.set("per_page", "5");
-const list = await fetch(url);
-if (!list.ok) throw new Error(`Post list failed (${list.status})`);
-const { data: posts } = await list.json();
+        <pre><code data-lang="javascript"><span class="kd">const</span><span class="w"> </span><span class="nx">base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">POCKETPRESS_URL</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">URL</span><span class="p">(</span><span class="s2">&quot;/api/v1/posts&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">base</span><span class="p">);</span>
+<span class="nx">url</span><span class="p">.</span><span class="nx">searchParams</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="s2">&quot;per_page&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;5&quot;</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="nx">url</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">list</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="sb">`Post list failed (</span><span class="si">${</span><span class="nx">list</span><span class="p">.</span><span class="nx">status</span><span class="si">}</span><span class="sb">)`</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="nx">posts</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">list</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
 
-if (posts.length) {
-  const slug = encodeURIComponent(posts[0].slug);
-  const res = await fetch(new URL(`/api/v1/posts/${slug}`, base));
-  if (!res.ok) throw new Error(`Post lookup failed (${res.status})`);
-  const { data: post } = await res.json();
-  console.log(post.title, post.content_html);
-}</code></pre>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">posts</span><span class="p">.</span><span class="nx">length</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">slug</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">encodeURIComponent</span><span class="p">(</span><span class="nx">posts</span><span class="p">[</span><span class="mf">0</span><span class="p">].</span><span class="nx">slug</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nx">URL</span><span class="p">(</span><span class="sb">`/api/v1/posts/</span><span class="si">${</span><span class="nx">slug</span><span class="si">}</span><span class="sb">`</span><span class="p">,</span><span class="w"> </span><span class="nx">base</span><span class="p">));</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">res</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="sb">`Post lookup failed (</span><span class="si">${</span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="si">}</span><span class="sb">)`</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="nx">post</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">post</span><span class="p">.</span><span class="nx">title</span><span class="p">,</span><span class="w"> </span><span class="nx">post</span><span class="p">.</span><span class="nx">content_html</span><span class="p">);</span>
+<span class="p">}</span></code></pre>
         <p>Use <code>/api/v1/pages</code> for standalone pages. For a post archive, start at <code>page=1</code> and continue up to <code>meta.total_pages</code>. The default page size is 20 and the maximum is 100.</p>
         <p>Search posts with <code>?q=release</code>, filter by category or tag slug with <code>?category=journal</code> or <code>?tag=design</code>, and sort by newest first with <code>?sort=-published_at</code>.</p>
       </section>
+      <section id="blocks"><h2>Render Lexical blocks</h2>
+        <p>Add <code>?include=blocks</code> to a post or page detail request. The <code>data.blocks</code> array follows the editor’s top-to-bottom order. Walk <code>children</code> to read formatted text, links and nested lists.</p>
+        <pre><code data-lang="bash">curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$POCKETPRESS_URL</span><span class="s2">/api/v1/posts/release-notes?include=blocks&quot;</span></code></pre>
+        <p>For a heading followed by a paragraph, the <code>blocks</code> field looks like this:</p>
+        <pre><code data-lang="json"><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;heading&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;tag&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;h2&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;children&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;text&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;format&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Release notes&quot;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;paragraph&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;children&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;text&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;format&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;First update.&quot;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<span class="p">]</span></code></pre>
+        <p>Switch on <code>type</code> to choose a frontend component. Headings carry <code>tag</code>, images carry <code>src</code> and <code>altText</code>, links carry <code>url</code>, and forms carry <code>slug</code>. Lexical text formatting is a bitmask, so <code>format &amp; 1</code> detects bold text. Render text as text nodes.</p>
+        <p>The same option works for authorized post and page previews. With the SDK, use <code>blog.posts.get(slug, { includeBlocks: true })</code>. For older HTML imports, PocketPress converts the markup it recognizes. Use <code>content_html</code> when you need the full sanitized HTML.</p>
+      </section>
       <section id="access"><h2>Access and previews</h2>
         <p>Public reads work without a key. For browser requests from a different origin, add your frontend origin to the CORS allowlist. For a private blog, create a <code>content:read</code> key in <strong>Settings → API keys</strong> and use it in your frontend’s server environment.</p>
-        <pre><code>curl -fsS "$POCKETPRESS_URL/api/v1/posts" \
-  -H "Authorization: Bearer $POCKETPRESS_API_KEY"</code></pre>
+        <pre><code data-lang="bash">curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$POCKETPRESS_URL</span><span class="s2">/api/v1/posts&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$POCKETPRESS_API_KEY</span><span class="s2">&quot;</span></code></pre>
         <p>To preview a draft, use the short-lived token issued for that post or page. From your server, request <code>/api/v1/preview/posts/{slug}?token=…</code> or the corresponding <code>preview/pages</code> route. Preview responses use <code>Cache-Control: no-store</code>.</p>
         <p>A <code>404</code> with <code>error.code</code> set to <code>api_disabled</code> means the public API is off or setup is incomplete. A <code>401</code> on a preview can mean the token expired. Generate a fresh preview from the editor.</p>
       </section>
       <section id="sdk"><h2>Use the TypeScript SDK</h2>
-        <p>From a checkout of <a href="https://github.com/312-Technologies/pocketpress/tree/v0.1.0-beta.8">v0.1.0-beta.8</a>, build and pack the SDK. Then install the resulting tarball in your frontend project.</p>
-        <pre><code>npm ci --prefix sdk
-npm run build --prefix sdk
-npm pack ./sdk --pack-destination ./sdk</code></pre>
-        <pre><code>import { createPocketPressClient } from "@pocketpress/sdk";
+        <p>From a checkout of <a href="https://github.com/312-Technologies/pocketpress/tree/v0.1.0-beta.10">v0.1.0-beta.10</a>, build and pack the SDK. Then install the resulting tarball in your frontend project.</p>
+        <pre><code data-lang="bash">npm<span class="w"> </span>ci<span class="w"> </span>--prefix<span class="w"> </span>sdk
+npm<span class="w"> </span>run<span class="w"> </span>build<span class="w"> </span>--prefix<span class="w"> </span>sdk
+npm<span class="w"> </span>pack<span class="w"> </span>./sdk<span class="w"> </span>--pack-destination<span class="w"> </span>./sdk</code></pre>
+        <pre><code data-lang="typescript"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createPocketPressClient</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">&quot;@pocketpress/sdk&quot;</span><span class="p">;</span>
 
-const blog = createPocketPressClient({ baseUrl: process.env.POCKETPRESS_URL! });
-const { data: posts } = await blog.posts.list({ page: 1 });</code></pre>
-        <p>Follow the <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/docs/integration.md">frontend integration guide</a> for framework examples.</p>
+<span class="kd">const</span><span class="w"> </span><span class="nx">blog</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createPocketPressClient</span><span class="p">({</span><span class="w"> </span><span class="nx">baseUrl</span><span class="o">:</span><span class="w"> </span><span class="kt">process.env.POCKETPRESS_URL</span><span class="o">!</span><span class="w"> </span><span class="p">});</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="kt">posts</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">blog</span><span class="p">.</span><span class="nx">posts</span><span class="p">.</span><span class="nx">list</span><span class="p">({</span><span class="w"> </span><span class="nx">page</span><span class="o">:</span><span class="w"> </span><span class="kt">1</span><span class="w"> </span><span class="p">});</span></code></pre>
+        <p>Follow the <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/docs/integration.md">frontend integration guide</a> for framework examples.</p>
       </section>
       <section id="reference"><h2>Endpoint reference</h2>
-        <p><a href="/docs/reference/">Browse all endpoints with request and response examples ↗</a>. The full reference includes upcoming beta changes.</p>
-        <p>Append these paths to <code>/api/v1</code> on your instance. Use the <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/api/openapi.yaml">OpenAPI specification ↗</a> for request schemas and response fields.</p>
+        <p><a href="/docs/reference/">Browse all endpoints with request and response examples ↗</a>.</p>
+        <p>Append these paths to <code>/api/v1</code> on your instance. Use the <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/api/openapi.yaml">OpenAPI specification ↗</a> for request schemas and response fields.</p>
         <dl class="routes">
           <dt>GET /posts · /pages</dt><dd>List published content. Append <code>/{slug}</code> to read one entry.</dd>
           <dt>GET /authors · /categories · /tags</dt><dd>Browse authors and terms. Append <code>/{slug}/posts</code> for the associated post archive.</dd>

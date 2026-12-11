@@ -34,22 +34,22 @@ PocketPress draws inspiration from [PocketBase](https://pocketbase.io/) for its 
 
 ## Install PocketPress
 
-The current public release is **v0.1.0-beta.8**. On a fresh Debian or Ubuntu server, point your domain at the server and open ports 80 and 443. Replace `cms.example.com` with your domain and run the installer.
+The current public release is **v0.1.0-beta.10**. On a fresh Debian or Ubuntu server, point your domain at the server and open ports 80 and 443. Replace `cms.example.com` with your domain and run the installer.
 
 ```sh
-curl -fsSLo pocketpress-install.sh https://github.com/312-Technologies/pocketpress/releases/download/v0.1.0-beta.8/install.sh && sudo sh pocketpress-install.sh cms.example.com
+curl -fsSLo pocketpress-install.sh https://github.com/312-Technologies/pocketpress/releases/download/v0.1.0-beta.10/install.sh && sudo sh pocketpress-install.sh cms.example.com
 ```
 
 Open the HTTPS setup link and enter the setup code printed by the installer. SQLite and local uploads are ready to use. The setup wizard also supports PostgreSQL, MySQL, and configured S3-compatible storage.
 
-[Public beta release](https://github.com/312-Technologies/pocketpress/releases/tag/v0.1.0-beta.8) · [Docker and production setup](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/README.md#quick-start)
+[Public beta release](https://github.com/312-Technologies/pocketpress/releases/tag/v0.1.0-beta.10) · [Docker and production setup](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/README.md#quick-start)
 
 For a new deployment on any host, [generate installation tokens](https://pocketpress.312.sh/install/) in your browser and copy the values into your environment settings. Keep the same secrets on redeploy.
 
 ### Try the beta locally with Docker
 
 ```sh
-git clone --branch v0.1.0-beta.8 --depth 1 https://github.com/312-Technologies/pocketpress.git
+git clone --branch v0.1.0-beta.10 --depth 1 https://github.com/312-Technologies/pocketpress.git
 cd pocketpress
 PP_ENV=development docker compose up --build
 ```
@@ -86,21 +86,21 @@ const { data: posts } = await blog.posts.list({ page: 1 });
 ## Documentation
 
 - [Install PocketPress on Dokploy with Docker Compose](docs/dokploy.md)
-- [Frontend integration for Next.js, Astro, and SvelteKit](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/docs/integration.md)
-- [Content API reference](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/api/openapi.yaml) and [JavaScript/TypeScript SDK](https://github.com/312-Technologies/pocketpress/tree/v0.1.0-beta.8/sdk)
-- [Agent API and MCP](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/docs/agent-api.md)
+- [Frontend integration for Next.js, Astro, and SvelteKit](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/docs/integration.md)
+- [Content API reference](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/api/openapi.yaml) and [JavaScript/TypeScript SDK](https://github.com/312-Technologies/pocketpress/tree/v0.1.0-beta.10/sdk)
+- [Agent API and MCP](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/docs/agent-api.md)
 
 PocketPress is maintained by [312 Technologies](https://github.com/312-Technologies) and released under the [MIT License](LICENSE). Bug reports and feature ideas are welcome in [GitHub Issues](https://github.com/312-Technologies/pocketpress/issues).
 
 ## Operating the public beta
 
-- [Configuration and CLI commands](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/README.md#configuration)
-- [SQLite backups and restore](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/README.md#backups)
-- [Import Markdown as drafts](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/docs/markdown-import.md)
-- [Import Ghost or WordPress posts as drafts](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/docs/blog-export-import.md)
-- [Feeds and sitemap URLs](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/docs/integration.md#feeds-and-sitemap)
-- [Image variants](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/docs/integration.md#image-variants)
-- [Webhook delivery and signature verification](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/docs/integration.md#webhook-triggered-rebuilds)
+- [Configuration and CLI commands](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/README.md#configuration)
+- [SQLite backups and restore](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/README.md#backups)
+- [Import Markdown as drafts](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/docs/markdown-import.md)
+- [Import Ghost or WordPress posts as drafts](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/docs/blog-export-import.md)
+- [Feeds and sitemap URLs](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/docs/integration.md#feeds-and-sitemap)
+- [Image variants](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/docs/integration.md#image-variants)
+- [Webhook delivery and signature verification](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.10/docs/integration.md#webhook-triggered-rebuilds)
 
 ## Developing on main
 
