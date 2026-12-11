@@ -78,6 +78,7 @@
 		<Card.Header>
 			<h1 class="text-2xl font-semibold text-stone-900">Set up PocketPress</h1>
 			<Card.Description>Create your site and owner account to get started.</Card.Description>
+			<p class="text-xs text-muted-foreground"><a class="underline underline-offset-2" href="https://pocketpress.312.sh/#install" target="_blank" rel="noopener noreferrer">Generate tokens</a> for a new deployment.</p>
 		</Card.Header>
 
 		<Card.Content>

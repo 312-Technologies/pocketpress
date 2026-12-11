@@ -368,3 +368,10 @@ footer.frame {border-top:0}
 #install-package p {margin:0}
 #install-package a {text-decoration:underline}
 #install-status:empty {display:none}
+
+.token-row {display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--rule);padding:4px 0 10px}
+.token-row small {display:block;color:var(--muted);font-size:.75rem}
+.token-row button {padding:6px 12px;border:1px solid var(--rule);border-radius:6px}
+.dokploy-options summary {cursor:pointer}
+.dokploy-options form {display:grid;gap:10px;padding-block-start:12px}
+.install-form p {margin:0}

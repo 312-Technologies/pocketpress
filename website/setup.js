@@ -1,16 +1,59 @@
 (() => {
-  const form = document.getElementById('dokploy-install');
-  const hostInput = document.getElementById('install-host');
-  const output = document.getElementById('install-package');
-  const ownerCode = document.getElementById('owner-code');
+  const generate = document.getElementById('generate-tokens');
   const status = document.getElementById('install-status');
-  const generate = form.querySelector('[type=submit]');
-  let importData = '';
+  const hostInput = document.getElementById('install-host');
+  let tokens;
+
+  if (!window.isSecureContext || !window.crypto?.getRandomValues) {
+    generate.hidden = true;
+    document.getElementById('install-secure').hidden = false;
+    return;
+  }
+
+  function randomToken() {
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  }
+
+  generate.addEventListener('click', () => {
+    if (tokens) return;
+    tokens = {
+      PP_SETUP_TOKEN: randomToken(),
+      PP_APP_SECRET: randomToken(),
+      PP_ENCRYPTION_KEY: randomToken()
+    };
+    document.getElementById('install-package').hidden = false;
+    generate.hidden = true;
+    document.getElementById('copy-env').focus();
+    status.textContent = 'Tokens generated in this tab. Save them before closing or reloading.';
+  });
+
+  async function copy(value, message) {
+    try {
+      await navigator.clipboard.writeText(value);
+      status.textContent = message;
+    } catch {
+      window.prompt('Select and copy the value below.', value);
+    }
+  }
+
+  function environmentLines() {
+    return Object.entries(tokens).map(([name, value]) => name + '=' + value);
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(button => {
+    button.addEventListener('click', () => {
+      if (tokens) copy(tokens[button.dataset.copy], button.dataset.copy + ' copied.');
+    });
+  });
+  document.getElementById('copy-env').addEventListener('click', () => {
+    if (tokens) copy(environmentLines().join('\n'), 'Environment variables copied.');
+  });
 
   hostInput.addEventListener('input', () => hostInput.setCustomValidity(''));
-  form.addEventListener('submit', async event => {
+  document.getElementById('dokploy-install').addEventListener('submit', async event => {
     event.preventDefault();
-    if (generate.disabled) return;
+    if (!tokens) return;
     const host = hostInput.value.trim().toLowerCase();
     const label = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
     if (host.length > 253 || !host.includes('.') || !host.split('.').every(part => label.test(part))) {
@@ -19,8 +62,6 @@
       return;
     }
 
-    generate.disabled = true;
-    hostInput.readOnly = true;
     try {
       let compose = document.getElementById('install-compose')?.content.textContent;
       if (!compose) {
@@ -28,49 +69,21 @@
         if (!response.ok) throw new Error('Compose template unavailable');
         compose = await response.text();
       }
-      const bytes = crypto.getRandomValues(new Uint8Array(32));
-      const token = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-      // Dokploy generates the durable application keys on the operator's server.
+      const env = ['PP_PUBLIC_URL=https://' + host, ...environmentLines()];
       const config = [
-        '[variables]',
-        'app_secret = "${hash:64}"',
-        'encryption_key = "${hash:64}"',
         '[config]',
-        'env = [',
-        `  "PP_PUBLIC_URL=https://${host}",`,
-        '  "PP_APP_SECRET=${app_secret}",',
-        '  "PP_ENCRYPTION_KEY=${encryption_key}",',
-        `  "PP_SETUP_TOKEN=${token}",`,
-        ']',
+        'env = ' + JSON.stringify(env),
         '[[config.domains]]',
         'serviceName = "pocketpress"',
-        `host = "${host}"`,
+        'host = ' + JSON.stringify(host),
         'port = 8090',
         'https = true',
         'certificateType = "letsencrypt"'
       ].join('\n');
-      importData = btoa(Array.from(new TextEncoder().encode(JSON.stringify({ compose, config })), b => String.fromCharCode(b)).join(''));
-      ownerCode.value = token;
-      document.getElementById('open-install').href = `https://${host}/setup`;
-      output.hidden = false;
-      generate.hidden = true;
-      status.textContent = 'Your installation is ready.';
+      const data = new TextEncoder().encode(JSON.stringify({ compose, config }));
+      await copy(btoa(Array.from(data, b => String.fromCharCode(b)).join('')), 'Dokploy configuration copied.');
     } catch {
-      generate.disabled = false;
-      hostInput.readOnly = false;
-      status.textContent = 'Could not prepare this installation. Reload the page and try again.';
+      status.textContent = 'Could not load the Compose template. Your tokens are still available.';
     }
   });
-
-  async function copy(value, message) {
-    if (!value) return;
-    try {
-      await navigator.clipboard.writeText(value);
-      status.textContent = message;
-    } catch {
-      window.prompt('Select and copy the value below.', value);
-    }
-  }
-  document.getElementById('copy-import').addEventListener('click', () => copy(importData, 'Dokploy configuration copied.'));
-  document.getElementById('copy-owner-code').addEventListener('click', () => copy(ownerCode.value, 'Setup code copied.'));
 })();

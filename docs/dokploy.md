@@ -4,7 +4,7 @@ This installs the blog backend and admin on your server. It builds the tagged Po
 
 ## Set up a new service without entering environment variables
 
-Open [Install on Dokploy](https://pocketpress.312.sh/#install) and enter the hostname for your new installation. Copy the generated configuration and save its matching setup code. The page generates the code in your browser. Dokploy generates the application and encryption keys when you import the configuration.
+Open the [installation token generator](https://pocketpress.312.sh/#install) and select **Generate tokens**. Your browser generates the setup code, application secret and encryption key locally. Save the setup code. Expand **Import into Dokploy**, enter your hostname and select **Copy Dokploy configuration**. The import contains the same three values. On other platforms, choose **Copy all as .env** or copy each value into your host’s environment settings.
 
 Create an empty Compose service, open **Advanced → Import**, and paste the configuration. Point the hostname at your Dokploy server, verify the HTTPS domain and port 8090, then deploy. Open `/setup` on that host and enter the saved code. Choose SQLite and local storage to keep data in the service volume.
 

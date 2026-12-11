@@ -32,6 +32,8 @@ PocketPress draws inspiration from [PocketBase](https://pocketbase.io/) for its 
 
 ![PocketPress editor with an article draft and publishing controls](docs/screenshots/pocketpress-editor.png)
 
+For a new deployment on any host, [generate installation tokens](https://pocketpress.312.sh/#install) in your browser and copy the values into your environment settings. Keep the same secrets on redeploy.
+
 ## Install PocketPress
 
 The current public release is **v0.1.0-beta.7**. On a fresh Debian or Ubuntu server, point your domain at the server and open ports 80 and 443. Replace `cms.example.com` with your domain and run the installer.
