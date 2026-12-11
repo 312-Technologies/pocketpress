@@ -126,7 +126,7 @@ function paintRibbons() {
   if (!ctx) return;
   const w = ribbonCanvas.width;
   const h = ribbonCanvas.height;
-  ctx.fillStyle = '#020806';
+  ctx.fillStyle = '#050505';
   ctx.fillRect(0, 0, w, h);
   const x = w * (.89 + .018 * Math.sin(ribbonTime / 16000));
   const y = -h * (.68 - ribbonTravel * .05);
@@ -139,8 +139,8 @@ function paintRibbons() {
     const gradient = ctx.createConicGradient(center - width, 0, 0);
     const arc = width / Math.PI;
     gradient.addColorStop(0, 'transparent');
-    gradient.addColorStop(arc * .42, 'rgba(86, 167, 143, ' + intensity + ')');
-    gradient.addColorStop(arc * .57, 'rgba(149, 220, 184, ' + intensity + ')');
+    gradient.addColorStop(arc * .42, 'rgba(132, 132, 132, ' + intensity + ')');
+    gradient.addColorStop(arc * .57, 'rgba(200, 200, 200, ' + intensity + ')');
     gradient.addColorStop(arc, 'transparent');
     gradient.addColorStop(1, 'transparent');
     ctx.fillStyle = gradient;
@@ -148,8 +148,8 @@ function paintRibbons() {
   }
   ctx.restore();
   const mist = ctx.createRadialGradient(x, 0, 0, x, 0, w * .86);
-  mist.addColorStop(0, '#629f833e');
-  mist.addColorStop(.52, '#173f3215');
+  mist.addColorStop(0, '#95959536');
+  mist.addColorStop(.52, '#39393915');
   mist.addColorStop(1, 'transparent');
   ctx.fillStyle = mist;
   ctx.fillRect(0, 0, w, h);
@@ -260,6 +260,43 @@ for (const button of routes.querySelectorAll('button')) {
     guide.textContent = 'Read the ' + button.textContent + ' guide';
   });
 }
+
+const audienceTabs = Array.from(document.querySelectorAll('.audience-tabs [role="tab"]'));
+function selectAudience(tab) {
+  for (const choice of audienceTabs) {
+    const active = choice === tab;
+    choice.setAttribute('aria-selected', String(active));
+    choice.tabIndex = active ? 0 : -1;
+    document.getElementById(choice.getAttribute('aria-controls')).hidden = !active;
+  }
+}
+audienceTabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => selectAudience(tab));
+  tab.addEventListener('keydown', event => {
+    const last = audienceTabs.length - 1;
+    const target = { ArrowRight: (index + 1) % audienceTabs.length,
+      ArrowLeft: (index + last) % audienceTabs.length, Home: 0, End: last }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    selectAudience(audienceTabs[target]);
+    audienceTabs[target].focus();
+  });
+});
+document.getElementById('copy-prompt').addEventListener('click', async () => {
+  const prompt = document.getElementById('build-prompt');
+  const feedback = document.getElementById('prompt-feedback');
+  try {
+    await navigator.clipboard.writeText(prompt.textContent);
+    feedback.textContent = 'Copied.';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(prompt);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    feedback.textContent = 'Prompt selected. Use your keyboard to copy.';
+  }
+});
 
 const detail = previewDialog.querySelector('.preview-detail');
 for (const opener of document.querySelectorAll('[data-expand]')) {

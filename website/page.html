@@ -198,9 +198,15 @@
     </div>
   </section>
   <section class="details frame integrations beam-surface" id="developers">
-    <div><p class="eyebrow">For developers</p><h2>Your blog,<br><span>in your own stack.</span></h2>
-      <p class="integration-copy">Fetch published posts through REST or the TypeScript SDK. Choose your frontend to open its integration guide.</p>
+    <div class="integration-intro">
+      <h2>Your blog,<br><span>in your own stack.</span></h2>
+      <div class="audience-tabs" role="tablist" aria-label="Integration paths">
+        <button type="button" role="tab" id="tab-dev" aria-controls="panel-dev" aria-selected="true">For developers</button>
+        <button type="button" role="tab" id="tab-vibe" aria-controls="panel-vibe" aria-selected="false" tabindex="-1">For vibe coders</button>
+        <button type="button" role="tab" id="tab-custom" aria-controls="panel-custom" aria-selected="false" tabindex="-1">For custom frontends</button>
+      </div>
     </div>
+    <div id="panel-dev" class="audience-panel" role="tabpanel" aria-labelledby="tab-dev" tabindex="0">
     <div class="routes" data-framework="next">
       <div class="wiring">
         <span class="origin"><img src="assets/pocketpress.svg" width="46" height="46" alt="PocketPress"></span>
@@ -215,6 +221,24 @@
         </div>
       </div>
       <a class="framework-guide" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/docs/integration.md#nextjs-app-router">Read the Next.js guide</a>
+    </div>
+      <pre class="sdk-sample"><code>const blog = createPocketPressClient({ baseUrl });
+const { data: posts } = await blog.posts.list();</code></pre>
+    </div>
+    <div id="panel-vibe" class="audience-panel example-card" role="tabpanel" aria-labelledby="tab-vibe" tabindex="0" hidden>
+      <h3>Give your AI editor a starting point.</h3>
+      <p id="build-prompt">Add a blog to my existing site. Ask me for my PocketPress URL, then fetch published posts from /api/v1/posts. Use /api/v1/posts/{slug} for each article. Match my site's typography and navigation, and design an empty state for the first post.</p>
+      <button type="button" class="example-action" id="copy-prompt">Copy prompt</button>
+      <span class="prompt-status" role="status" id="prompt-feedback"></span>
+    </div>
+    <div id="panel-custom" class="audience-panel example-card" role="tabpanel" aria-labelledby="tab-custom" tabindex="0" hidden>
+      <h3>Bring your own layout.</h3>
+      <p>Enable the public content API in PocketPress. Fetch your posts and render them with your own components.</p>
+      <pre><code>const res = await fetch(
+  "https://press.example.com/api/v1/posts"
+);
+const { data: posts } = await res.json();</code></pre>
+      <a class="example-action" href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.8/api/openapi.yaml">Open the API reference ↗</a>
     </div>
   </section>
   <section class="details frame setup beam-surface" id="install">
