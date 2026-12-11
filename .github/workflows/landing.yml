@@ -50,13 +50,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install pygments==2.20.0 markdownify==1.2.2 beautifulsoup4==4.12.3 pyyaml==6.0.2
-      - name: Build the standalone website
+      - name: Build the static website
         run: |
           python3 website/build.py
           mkdir -p public/install public/docs
-          cp website/index.html website/llms.txt website/llms-full.txt public/
+          cp website/index.html website/llms.txt website/llms-full.txt website/sitemap.xml website/robots.txt website/feature.css public/
+          cp -R website/assets website/features public/
           cp website/install/index.html public/install/
           cp -R website/docs/. public/docs/
+          python3 website/check_seo.py public
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public

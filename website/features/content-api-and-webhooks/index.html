@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content API and webhooks for your blog | PocketPress</title><meta name="description" content="Fetch published articles with REST or TypeScript, paginate a blog archive and notify your frontend of editorial changes with signed webhooks.">
+<link rel="icon" href="/assets/pocketpress.svg"><link rel="stylesheet" href="/feature.css">
+<link rel="alternate" type="text/markdown" href="/features/content-api-and-webhooks/index.md"><link rel="canonical" href="https://pocketpress.312.sh/features/content-api-and-webhooks/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PocketPress">
+<meta property="og:title" content="Content API and webhooks for your blog | PocketPress">
+<meta property="og:description" content="Fetch published articles with REST or TypeScript, paginate a blog archive and notify your frontend of editorial changes with signed webhooks.">
+<meta property="og:url" content="https://pocketpress.312.sh/features/content-api-and-webhooks/">
+<meta property="og:image" content="https://pocketpress.312.sh/assets/dashboard.webp">
+<meta property="og:image:alt" content="PocketPress blog dashboard">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Content API and webhooks for your blog | PocketPress">
+<meta name="twitter:description" content="Fetch published articles with REST or TypeScript, paginate a blog archive and notify your frontend of editorial changes with signed webhooks.">
+<meta name="twitter:image" content="https://pocketpress.312.sh/assets/dashboard.webp">
+<meta name="twitter:image:alt" content="PocketPress blog dashboard">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://pocketpress.312.sh/features/content-api-and-webhooks/#webpage", "url": "https://pocketpress.312.sh/features/content-api-and-webhooks/", "name": "Content API and webhooks for your blog | PocketPress", "description": "Fetch published articles with REST or TypeScript, paginate a blog archive and notify your frontend of editorial changes with signed webhooks.", "inLanguage": "en", "isPartOf": {"@id": "https://pocketpress.312.sh/#website"}, "breadcrumb": {"@id": "https://pocketpress.312.sh/features/content-api-and-webhooks/#breadcrumb"}}, {"@type": "BreadcrumbList", "@id": "https://pocketpress.312.sh/features/content-api-and-webhooks/#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PocketPress", "item": "https://pocketpress.312.sh/"}, {"@type": "ListItem", "position": 2, "name": "Features", "item": "https://pocketpress.312.sh/features/"}, {"@type": "ListItem", "position": 3, "name": "API & webhooks", "item": "https://pocketpress.312.sh/features/content-api-and-webhooks/"}]}]}</script>
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header><a class="brand" href="/"><img src="/assets/pocketpress.svg" width="30" height="30" alt="">PocketPress</a>
+<nav class="links" aria-label="Main navigation"><a href="/features/">Features</a><a href="/docs/">Docs</a><a href="/docs/reference/">API Reference</a><a href="/install/">Install</a></nav></header>
+<main id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">PocketPress</a> <span aria-hidden="true">/</span> <a href="/features/">Features</a> <span aria-hidden="true">/</span> <span aria-current="page">API &amp; webhooks</span></nav><div class="hero"><div><h1>Content API and webhooks for your blog</h1><p class="lead">Fetch published articles with REST or TypeScript, paginate a blog archive and notify your frontend of editorial changes with signed webhooks.</p></div><pre class="sample">GET /api/v1/posts?view=summary&amp;page=1
+GET /api/v1/posts/{slug}?include=blocks
+GET /api/v1/pages/{slug}</pre></div><section class="body-row"><h2>Build an archive and article route</h2><p>Fetch a page of entries for the archive and read pagination from meta. Use the summary view for compact cards, then fetch the individual article by slug for its full body, author and SEO metadata.</p></section><section class="body-row"><h2>Choose how your frontend reads content</h2><p>A public blog can enable anonymous reads. For a private integration, use a scoped API key from a server-side environment. The TypeScript SDK wraps the same HTTP endpoints.</p></section><section class="body-row"><h2>Refresh content after publication</h2><p>Configure a webhook for the events your frontend uses. Verify the signature before rebuilding a page or clearing a cache. Failed deliveries can be retried without asking an editor to publish the entry again.</p></section><nav class="resources" aria-label="Further reading"><a href="/docs/reference/">Browse the API Reference</a><a href="/features/agents-and-mcp/">Agents &amp; MCP</a></nav></main>
+<footer><a href="/">PocketPress</a><a href="/features/content-api-and-webhooks/index.md">View as Markdown</a></footer></body></html>

@@ -1800,6 +1800,219 @@ For updates, take a backup, update the release tag and matching `VERSION` in the
 
 ---
 
+# PocketPress features
+
+Explore PocketPress features for writing, editorial review, media, forms, content delivery and self-hosting. Choose a feature to see how it works.
+
+- [Posts & pages](https://pocketpress.312.sh/features/posts-and-pages/index.md)
+- [Editorial workflow](https://pocketpress.312.sh/features/editorial-workflow/index.md)
+- [Media library](https://pocketpress.312.sh/features/media-library/index.md)
+- [Forms & submissions](https://pocketpress.312.sh/features/forms-and-submissions/index.md)
+- [Discovery & migration](https://pocketpress.312.sh/features/seo-feeds-and-imports/index.md)
+- [Workspace & team](https://pocketpress.312.sh/features/workspace-and-team/index.md)
+- [API & webhooks](https://pocketpress.312.sh/features/content-api-and-webhooks/index.md)
+- [Agents & MCP](https://pocketpress.312.sh/features/agents-and-mcp/index.md)
+- [Hosting & backups](https://pocketpress.312.sh/features/self-hosting-and-backups/index.md)
+
+---
+
+# Blog posts and standalone pages
+
+Write posts and pages in the PocketPress editor. Deliver full text, sanitized HTML or ordered Lexical blocks to your own frontend.
+
+## Choose the right kind of entry
+
+Use a post for a dated story that belongs in a blog archive. Use a page for content such as About or Contact that should have its own route. Your frontend can list the two collections separately.
+
+## Give each story a structure
+
+Use headings, paragraphs, images and lists in the editor. Add a cover and excerpt for the archive. For a recurring series, start with a template and use public custom fields for details your frontend renders separately.
+
+## Read the body in the format you need
+
+Fetch a published entry by slug from the posts or pages endpoint. Use content_text for its full plain text or content_html for a rendered article. Request include=blocks when you want individual headings, links or images as components.
+
+[Read posts and pages](https://pocketpress.312.sh/docs/#posts) · [Editorial workflow](https://pocketpress.312.sh/features/editorial-workflow/index.md)
+
+---
+
+# Editorial review and post scheduling
+
+Share a draft preview, collect editorial feedback and schedule a blog post. Prepare changes to a published story in a separate working copy.
+
+## Review a draft before it goes live
+
+Share a signed preview so a reviewer can read the draft in context. Submit the entry for editorial review, address feedback in the editor and send the updated draft back for approval.
+
+## Revise a live article
+
+Open a working draft when a published article needs a substantial update. Readers can continue reading the published version while the team edits and previews the proposed changes.
+
+## Choose the publication date
+
+Use the calendar to see what else is scheduled for a given day. Publish the approved version immediately or schedule it for later. Revision history gives editors a way to restore an earlier version.
+
+[Read about draft previews](https://pocketpress.312.sh/docs/#access) · [Posts & pages](https://pocketpress.312.sh/features/posts-and-pages/index.md)
+
+---
+
+# A media library for blog images
+
+Organize blog images in folders, edit alt text and serve responsive image sizes. Store uploads locally or in S3-compatible storage.
+
+## Find and reuse an upload
+
+Keep screenshots for a release or photographs for a series in a folder. Browse the library when adding an image to a post, or choose an existing upload as the cover.
+
+## Prepare an image for its placement
+
+Crop an image to suit the article and describe it with alt text. A cover and an image embedded in the article serve different purposes, so the frontend can lay them out separately.
+
+## Request a size that fits the reader’s screen
+
+Use image variants for a small archive thumbnail and a larger article image. Public cover metadata includes the relative file URL, alt text and dimensions when available. Resolve the file URL against the PocketPress instance.
+
+[See the image variant guide](https://pocketpress.312.sh/docs/guides/docs/integration.md#image-variants) · [Posts & pages](https://pocketpress.312.sh/features/posts-and-pages/index.md)
+
+---
+
+# Blog forms and submission management
+
+Publish multi-step forms, embed them in articles and read every field through the API. Review visitor responses in the PocketPress inbox.
+
+## Build the questions in reading order
+
+Arrange text, number, choice and other fields into steps. Choose required fields, set validation limits and add help text where an answer needs explanation.
+
+## Use the same form on your own frontend
+
+Read the published definition by slug. It includes field order, types, choice options and step membership. A form embedded in a Lexical article carries the slug your frontend needs for that request.
+
+## Collect and review answers
+
+Share the hosted form or submit answers from your own interface using the field keys. The public endpoint returns an acknowledgement. Owners and editors read the submitted answers in the inbox.
+
+[Render a form from its fields](https://pocketpress.312.sh/docs/#forms) · [API & webhooks](https://pocketpress.312.sh/features/content-api-and-webhooks/index.md)
+
+---
+
+# Blog SEO, feeds and content imports
+
+Bring existing articles into PocketPress, deliver search metadata to your frontend and connect RSS, Atom and sitemap URLs to your blog.
+
+```
+GET /api/v1/posts/{slug}
+GET /api/v1/feed.xml
+GET /api/v1/atom.xml
+GET /api/v1/sitemap.xml
+```
+
+## Bring an existing archive across
+
+Import content from Markdown, Ghost or WordPress as drafts. Review the imported entries and their slugs before publishing, especially when readers already have links to the old site.
+
+## Carry article metadata into the frontend
+
+Read the SEO title, description, canonical URL, social image and optional noindex flag from each post or page. Apply those values to the HTML head of the corresponding public article.
+
+## Keep readers and crawlers on the right domain
+
+Link to the RSS or Atom feed from the blog. Serve the sitemap on the public-facing domain when PocketPress runs on a separate host. When an entry changes slug, use the redirect lookup to send visitors to its new address.
+
+[Connect feeds and the sitemap](https://pocketpress.312.sh/docs/guides/docs/integration.md#feeds-and-sitemap) · [Posts & pages](https://pocketpress.312.sh/features/posts-and-pages/index.md)
+
+---
+
+# A shared workspace for blog editors
+
+Invite owners and editors to a self-hosted blog, manage individual accounts and personalize the PocketPress admin workspace.
+
+## Invite someone to the team
+
+An owner can create a single-use invitation in Settings → Users and share it directly. With invitation email configured, PocketPress can deliver the invitation by email.
+
+## Give each person their own account
+
+Use editor accounts for day-to-day content work and owner accounts for managing the workspace. Deactivate an account when a teammate leaves. Each author can maintain their own profile.
+
+## Keep the editorial handoff in one place
+
+Editors can use the dashboard to find recent drafts and the review workflow to collect feedback. Workspace display preferences let the team adjust the interface where they do that work.
+
+[Read the invitation setup guide](https://pocketpress.312.sh/docs/guides/README.md#invitation-email) · [Editorial workflow](https://pocketpress.312.sh/features/editorial-workflow/index.md)
+
+---
+
+# Content API and webhooks for your blog
+
+Fetch published articles with REST or TypeScript, paginate a blog archive and notify your frontend of editorial changes with signed webhooks.
+
+```
+GET /api/v1/posts?view=summary&page=1
+GET /api/v1/posts/{slug}?include=blocks
+GET /api/v1/pages/{slug}
+```
+
+## Build an archive and article route
+
+Fetch a page of entries for the archive and read pagination from meta. Use the summary view for compact cards, then fetch the individual article by slug for its full body, author and SEO metadata.
+
+## Choose how your frontend reads content
+
+A public blog can enable anonymous reads. For a private integration, use a scoped API key from a server-side environment. The TypeScript SDK wraps the same HTTP endpoints.
+
+## Refresh content after publication
+
+Configure a webhook for the events your frontend uses. Verify the signature before rebuilding a page or clearing a cache. Failed deliveries can be retried without asking an editor to publish the entry again.
+
+[Browse the API Reference](https://pocketpress.312.sh/docs/reference/) · [Agents & MCP](https://pocketpress.312.sh/features/agents-and-mcp/index.md)
+
+---
+
+# Agent API and MCP for blog publishing
+
+Connect an AI editor through MCP or REST. Let it prepare drafts and previews, then choose which credentials can publish or schedule entries.
+
+## Connect a client
+
+An owner creates a credential in Settings → Agents. Store the token in the client’s secret store and connect through the Agent API or the MCP server. The capabilities request lists the scopes granted to that credential.
+
+## Give a draft to a reviewer
+
+An agent with draft access can prepare an entry and set its metadata. It can submit its work for review and, with preview access, share a temporary preview link. The editor can then request changes or approve the entry.
+
+## Decide who can publish
+
+Uploading media and publishing or scheduling content have separate permissions. Grant them to the clients that need them and revoke a credential from the same settings screen when an integration is retired.
+
+[Set up an MCP client](https://pocketpress.312.sh/docs/guides/docs/agent-api.md#mcp-client-setup) · [Editorial workflow](https://pocketpress.312.sh/features/editorial-workflow/index.md)
+
+---
+
+# Self-hosting and SQLite backups
+
+Run PocketPress as a Go binary or with Docker. Choose your database, persist your uploads and make restorable backups of your SQLite blog.
+
+```
+./pocketpress serve
+```
+
+## Choose where the blog runs
+
+Use the server installer on Debian or Ubuntu, run the Go binary directly or deploy with Docker. The admin and content API run on your infrastructure, and your frontend can live on a different host.
+
+## Keep the data across deployments
+
+Choose SQLite, PostgreSQL or MySQL for the installation. For SQLite in Docker, mount a persistent volume for the database and local uploads. Reuse the same volume and application secrets when upgrading.
+
+## Plan for a restore
+
+For SQLite, schedule backups and download a snapshot to store outside the server. Keep the keys needed for the installation and follow the restore procedure when recovering the blog. For an external database, use your database provider’s backup process.
+
+[Read the hosting and backup guide](https://pocketpress.312.sh/docs/guides/README.md#backups) · [Media library](https://pocketpress.312.sh/features/media-library/index.md)
+
+---
+
 API v1 · v0.1.0-beta.11
 
 # API Reference

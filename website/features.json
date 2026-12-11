@@ -1,0 +1,272 @@
+[
+  {
+    "slug": "posts-and-pages",
+    "anchor": "writing",
+    "group": "Publishing",
+    "name": "Posts & pages",
+    "title": "Blog posts and standalone pages",
+    "description": "Write posts and pages in the PocketPress editor. Deliver full text, sanitized HTML or ordered Lexical blocks to your own frontend.",
+    "image": "editor",
+    "alt": "A draft open in the PocketPress post editor",
+    "sections": [
+      [
+        "Choose the right kind of entry",
+        "Use a post for a dated story that belongs in a blog archive. Use a page for content such as About or Contact that should have its own route. Your frontend can list the two collections separately."
+      ],
+      [
+        "Give each story a structure",
+        "Use headings, paragraphs, images and lists in the editor. Add a cover and excerpt for the archive. For a recurring series, start with a template and use public custom fields for details your frontend renders separately."
+      ],
+      [
+        "Read the body in the format you need",
+        "Fetch a published entry by slug from the posts or pages endpoint. Use content_text for its full plain text or content_html for a rendered article. Request include=blocks when you want individual headings, links or images as components."
+      ]
+    ],
+    "guide": [
+      "Read posts and pages",
+      "/docs/#posts"
+    ],
+    "related": "editorial-workflow",
+    "width": 1440,
+    "height": 920
+  },
+  {
+    "slug": "editorial-workflow",
+    "anchor": "workflow",
+    "group": "Publishing",
+    "name": "Editorial workflow",
+    "title": "Editorial review and post scheduling",
+    "description": "Share a draft preview, collect editorial feedback and schedule a blog post. Prepare changes to a published story in a separate working copy.",
+    "image": "calendar",
+    "alt": "Scheduled posts arranged by publication date in the editorial calendar",
+    "sections": [
+      [
+        "Review a draft before it goes live",
+        "Share a signed preview so a reviewer can read the draft in context. Submit the entry for editorial review, address feedback in the editor and send the updated draft back for approval."
+      ],
+      [
+        "Revise a live article",
+        "Open a working draft when a published article needs a substantial update. Readers can continue reading the published version while the team edits and previews the proposed changes."
+      ],
+      [
+        "Choose the publication date",
+        "Use the calendar to see what else is scheduled for a given day. Publish the approved version immediately or schedule it for later. Revision history gives editors a way to restore an earlier version."
+      ]
+    ],
+    "guide": [
+      "Read about draft previews",
+      "/docs/#access"
+    ],
+    "related": "posts-and-pages",
+    "width": 1440,
+    "height": 980
+  },
+  {
+    "slug": "media-library",
+    "anchor": "media",
+    "group": "Publishing",
+    "name": "Media library",
+    "title": "A media library for blog images",
+    "description": "Organize blog images in folders, edit alt text and serve responsive image sizes. Store uploads locally or in S3-compatible storage.",
+    "image": "media",
+    "alt": "Uploaded images and folders in the PocketPress media library",
+    "sections": [
+      [
+        "Find and reuse an upload",
+        "Keep screenshots for a release or photographs for a series in a folder. Browse the library when adding an image to a post, or choose an existing upload as the cover."
+      ],
+      [
+        "Prepare an image for its placement",
+        "Crop an image to suit the article and describe it with alt text. A cover and an image embedded in the article serve different purposes, so the frontend can lay them out separately."
+      ],
+      [
+        "Request a size that fits the reader’s screen",
+        "Use image variants for a small archive thumbnail and a larger article image. Public cover metadata includes the relative file URL, alt text and dimensions when available. Resolve the file URL against the PocketPress instance."
+      ]
+    ],
+    "guide": [
+      "See the image variant guide",
+      "/docs/guides/docs/integration.md#image-variants"
+    ],
+    "related": "posts-and-pages",
+    "width": 1440,
+    "height": 850
+  },
+  {
+    "slug": "forms-and-submissions",
+    "anchor": "forms",
+    "group": "Workspace",
+    "name": "Forms & submissions",
+    "title": "Blog forms and submission management",
+    "description": "Publish multi-step forms, embed them in articles and read every field through the API. Review visitor responses in the PocketPress inbox.",
+    "image": "forms",
+    "alt": "Form fields and layout controls in the PocketPress form builder",
+    "sections": [
+      [
+        "Build the questions in reading order",
+        "Arrange text, number, choice and other fields into steps. Choose required fields, set validation limits and add help text where an answer needs explanation."
+      ],
+      [
+        "Use the same form on your own frontend",
+        "Read the published definition by slug. It includes field order, types, choice options and step membership. A form embedded in a Lexical article carries the slug your frontend needs for that request."
+      ],
+      [
+        "Collect and review answers",
+        "Share the hosted form or submit answers from your own interface using the field keys. The public endpoint returns an acknowledgement. Owners and editors read the submitted answers in the inbox."
+      ]
+    ],
+    "guide": [
+      "Render a form from its fields",
+      "/docs/#forms"
+    ],
+    "related": "content-api-and-webhooks",
+    "width": 1040,
+    "height": 693
+  },
+  {
+    "slug": "seo-feeds-and-imports",
+    "anchor": "discovery",
+    "group": "Workspace",
+    "name": "Discovery & migration",
+    "title": "Blog SEO, feeds and content imports",
+    "description": "Bring existing articles into PocketPress, deliver search metadata to your frontend and connect RSS, Atom and sitemap URLs to your blog.",
+    "example": "GET /api/v1/posts/{slug}\nGET /api/v1/feed.xml\nGET /api/v1/atom.xml\nGET /api/v1/sitemap.xml",
+    "sections": [
+      [
+        "Bring an existing archive across",
+        "Import content from Markdown, Ghost or WordPress as drafts. Review the imported entries and their slugs before publishing, especially when readers already have links to the old site."
+      ],
+      [
+        "Carry article metadata into the frontend",
+        "Read the SEO title, description, canonical URL, social image and optional noindex flag from each post or page. Apply those values to the HTML head of the corresponding public article."
+      ],
+      [
+        "Keep readers and crawlers on the right domain",
+        "Link to the RSS or Atom feed from the blog. Serve the sitemap on the public-facing domain when PocketPress runs on a separate host. When an entry changes slug, use the redirect lookup to send visitors to its new address."
+      ]
+    ],
+    "guide": [
+      "Connect feeds and the sitemap",
+      "/docs/guides/docs/integration.md#feeds-and-sitemap"
+    ],
+    "related": "posts-and-pages"
+  },
+  {
+    "slug": "workspace-and-team",
+    "anchor": "team",
+    "group": "Workspace",
+    "name": "Workspace & team",
+    "title": "A shared workspace for blog editors",
+    "description": "Invite owners and editors to a self-hosted blog, manage individual accounts and personalize the PocketPress admin workspace.",
+    "image": "dashboard",
+    "alt": "The PocketPress dashboard showing recent drafts and publishing activity",
+    "sections": [
+      [
+        "Invite someone to the team",
+        "An owner can create a single-use invitation in Settings → Users and share it directly. With invitation email configured, PocketPress can deliver the invitation by email."
+      ],
+      [
+        "Give each person their own account",
+        "Use editor accounts for day-to-day content work and owner accounts for managing the workspace. Deactivate an account when a teammate leaves. Each author can maintain their own profile."
+      ],
+      [
+        "Keep the editorial handoff in one place",
+        "Editors can use the dashboard to find recent drafts and the review workflow to collect feedback. Workspace display preferences let the team adjust the interface where they do that work."
+      ]
+    ],
+    "guide": [
+      "Read the invitation setup guide",
+      "/docs/guides/README.md#invitation-email"
+    ],
+    "related": "editorial-workflow",
+    "width": 1440,
+    "height": 720
+  },
+  {
+    "slug": "content-api-and-webhooks",
+    "anchor": "api",
+    "group": "Platform",
+    "name": "API & webhooks",
+    "title": "Content API and webhooks for your blog",
+    "description": "Fetch published articles with REST or TypeScript, paginate a blog archive and notify your frontend of editorial changes with signed webhooks.",
+    "example": "GET /api/v1/posts?view=summary&page=1\nGET /api/v1/posts/{slug}?include=blocks\nGET /api/v1/pages/{slug}",
+    "sections": [
+      [
+        "Build an archive and article route",
+        "Fetch a page of entries for the archive and read pagination from meta. Use the summary view for compact cards, then fetch the individual article by slug for its full body, author and SEO metadata."
+      ],
+      [
+        "Choose how your frontend reads content",
+        "A public blog can enable anonymous reads. For a private integration, use a scoped API key from a server-side environment. The TypeScript SDK wraps the same HTTP endpoints."
+      ],
+      [
+        "Refresh content after publication",
+        "Configure a webhook for the events your frontend uses. Verify the signature before rebuilding a page or clearing a cache. Failed deliveries can be retried without asking an editor to publish the entry again."
+      ]
+    ],
+    "guide": [
+      "Browse the API Reference",
+      "/docs/reference/"
+    ],
+    "related": "agents-and-mcp"
+  },
+  {
+    "slug": "agents-and-mcp",
+    "anchor": "agents",
+    "group": "Platform",
+    "name": "Agents & MCP",
+    "title": "Agent API and MCP for blog publishing",
+    "description": "Connect an AI editor through MCP or REST. Let it prepare drafts and previews, then choose which credentials can publish or schedule entries.",
+    "image": "agents",
+    "alt": "Agent credentials and permissions in PocketPress settings",
+    "sections": [
+      [
+        "Connect a client",
+        "An owner creates a credential in Settings → Agents. Store the token in the client’s secret store and connect through the Agent API or the MCP server. The capabilities request lists the scopes granted to that credential."
+      ],
+      [
+        "Give a draft to a reviewer",
+        "An agent with draft access can prepare an entry and set its metadata. It can submit its work for review and, with preview access, share a temporary preview link. The editor can then request changes or approve the entry."
+      ],
+      [
+        "Decide who can publish",
+        "Uploading media and publishing or scheduling content have separate permissions. Grant them to the clients that need them and revoke a credential from the same settings screen when an integration is retired."
+      ]
+    ],
+    "guide": [
+      "Set up an MCP client",
+      "/docs/guides/docs/agent-api.md#mcp-client-setup"
+    ],
+    "related": "editorial-workflow",
+    "width": 1440,
+    "height": 790
+  },
+  {
+    "slug": "self-hosting-and-backups",
+    "anchor": "hosting",
+    "group": "Platform",
+    "name": "Hosting & backups",
+    "title": "Self-hosting and SQLite backups",
+    "description": "Run PocketPress as a Go binary or with Docker. Choose your database, persist your uploads and make restorable backups of your SQLite blog.",
+    "example": "./pocketpress serve",
+    "sections": [
+      [
+        "Choose where the blog runs",
+        "Use the server installer on Debian or Ubuntu, run the Go binary directly or deploy with Docker. The admin and content API run on your infrastructure, and your frontend can live on a different host."
+      ],
+      [
+        "Keep the data across deployments",
+        "Choose SQLite, PostgreSQL or MySQL for the installation. For SQLite in Docker, mount a persistent volume for the database and local uploads. Reuse the same volume and application secrets when upgrading."
+      ],
+      [
+        "Plan for a restore",
+        "For SQLite, schedule backups and download a snapshot to store outside the server. Keep the keys needed for the installation and follow the restore procedure when recovering the blog. For an external database, use your database provider’s backup process."
+      ]
+    ],
+    "guide": [
+      "Read the hosting and backup guide",
+      "/docs/guides/README.md#backups"
+    ],
+    "related": "media-library"
+  }
+]

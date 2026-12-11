@@ -62,7 +62,7 @@ def release_guides(revision):
         yield ("docs/guides/" + name, title[1] if title else "Sample Markdown import", body)
 
 
-def build():
+def build(feature_entries):
     revision = (ROOT / "api-revision").read_text().strip()
     docs = BeautifulSoup((ROOT / "docs.html").read_text(), "html.parser")
     docs.select_one(".doc-formats").decompose()
@@ -75,7 +75,7 @@ def build():
     entries = [("docs/index.md", "Content API quickstart", guide),
                ("docs/install.md", "Installation tokens", "\n\n".join(install_md)),
                ("docs/blog-prompt.md", "AI editor integration prompt", (ROOT / "docs/blog-prompt.md").read_text()),
-               *release_guides(revision)]
+               *release_guides(revision), *feature_entries]
     catalog = json.loads((ROOT / "docs/reference/examples.json").read_text())
     reference = BeautifulSoup((ROOT / "docs/reference/index.html").read_text(), "html.parser")
     reference.select_one(".doc-formats").decompose()

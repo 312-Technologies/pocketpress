@@ -1,25 +1,19 @@
-"""Build the PocketPress website pages as self-contained HTML files."""
-from base64 import b64encode
+"""Build the static PocketPress website, guides and search discovery files."""
 from html import escape, unescape
 from pathlib import Path
 import json
 import re
 
 from llm_docs import build as build_llm_docs
+from site_pages import build_features, seo, write_sitemap
 from reference import render
 from syntax import code_markup
 
 root = Path(__file__).resolve().parent
 
 
-def asset_uri(match):
-    path = root / match.group(0)
-    mime = {".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2", ".png": "image/png", ".ico": "image/x-icon"}[path.suffix]
-    data = b64encode(path.read_bytes()).decode("ascii")
-    return f"data:{mime};base64,{data}"
-
-
-def build_page(source, stylesheet, script, destination):
+def build_page(source, stylesheet, script, path, crumbs):
+    destination = path.strip("/") + "/index.html" if path != "/" else "index.html"
     page = (root / source).read_text()
     if source == "page.html":
         prompt = (root / "docs/blog-prompt.md").read_text().strip()
@@ -41,7 +35,8 @@ def build_page(source, stylesheet, script, destination):
     if '<!-- embedded Dokploy Compose -->' in page:
         compose = (root.parent / 'docs/examples/dokploy.compose.yaml').read_text()
         page = page.replace('<!-- embedded Dokploy Compose -->', f'<template id="install-compose">{escape(compose)}</template>')
-    page = re.sub(r'assets/[\w-]+\.(?:webp|svg|woff2|png|ico)', asset_uri, page)
+    page = re.sub(r'(?<!/)assets/[\w-]+\.(?:webp|svg|woff2|png|ico)', lambda m: '/' + m[0], page)
+    page = seo(page, path, crumbs)
     notices = "\n".join(path.read_text() for path in sorted((root / "assets").glob("*-license.txt")))
     page = page.replace("</head>", f"<!-- Bundled asset licenses\n{notices}\n-->\n</head>")
     path = root / destination
@@ -50,8 +45,16 @@ def build_page(source, stylesheet, script, destination):
 
 
 if __name__ == "__main__":
-    build_page("page.html", "style.css", "tour.js", "index.html")
-    build_page("install.html", "install.css", "setup.js", "install/index.html")
-    build_page("docs.html", "docs.css", None, "docs/index.html")
-    build_page("reference.html", "docs.css", "reference.js", "docs/reference/index.html")
-    build_llm_docs()
+    home = ("PocketPress", "/")
+    docs = ("Docs", "/docs/")
+    pages = [
+        ("page.html", "style.css", "tour.js", "/", []),
+        ("install.html", "install.css", "setup.js", "/install/", [home, ("Installation tokens", "/install/")]),
+        ("docs.html", "docs.css", None, "/docs/", [home, docs]),
+        ("reference.html", "docs.css", "reference.js", "/docs/reference/", [home, docs, ("API Reference", "/docs/reference/")]),
+    ]
+    for args in pages:
+        build_page(*args)
+    feature_routes, markdown_entries = build_features()
+    build_llm_docs(markdown_entries)
+    write_sitemap([page[3] for page in pages] + feature_routes)

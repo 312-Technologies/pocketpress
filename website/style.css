@@ -431,3 +431,6 @@ footer.frame {margin-top:16px;border-top:1px solid var(--rule);padding-block:15p
   .details {padding:14px}
   .wiring {grid-template-columns:30px minmax(0,1fr) 64px}
 }
+
+.catalogue-heading .directory-link {display:inline-block;margin-top:12px;color:var(--muted);font-size:.92rem}
+.directory-link:hover,.feature-family h4 a:hover,.feature-family h4 a:focus-visible {color:var(--ink);text-decoration:underline;text-underline-offset:.2em}

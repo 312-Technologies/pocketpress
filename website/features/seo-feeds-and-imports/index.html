@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog SEO, feeds and content imports | PocketPress</title><meta name="description" content="Bring existing articles into PocketPress, deliver search metadata to your frontend and connect RSS, Atom and sitemap URLs to your blog.">
+<link rel="icon" href="/assets/pocketpress.svg"><link rel="stylesheet" href="/feature.css">
+<link rel="alternate" type="text/markdown" href="/features/seo-feeds-and-imports/index.md"><link rel="canonical" href="https://pocketpress.312.sh/features/seo-feeds-and-imports/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PocketPress">
+<meta property="og:title" content="Blog SEO, feeds and content imports | PocketPress">
+<meta property="og:description" content="Bring existing articles into PocketPress, deliver search metadata to your frontend and connect RSS, Atom and sitemap URLs to your blog.">
+<meta property="og:url" content="https://pocketpress.312.sh/features/seo-feeds-and-imports/">
+<meta property="og:image" content="https://pocketpress.312.sh/assets/dashboard.webp">
+<meta property="og:image:alt" content="PocketPress blog dashboard">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blog SEO, feeds and content imports | PocketPress">
+<meta name="twitter:description" content="Bring existing articles into PocketPress, deliver search metadata to your frontend and connect RSS, Atom and sitemap URLs to your blog.">
+<meta name="twitter:image" content="https://pocketpress.312.sh/assets/dashboard.webp">
+<meta name="twitter:image:alt" content="PocketPress blog dashboard">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://pocketpress.312.sh/features/seo-feeds-and-imports/#webpage", "url": "https://pocketpress.312.sh/features/seo-feeds-and-imports/", "name": "Blog SEO, feeds and content imports | PocketPress", "description": "Bring existing articles into PocketPress, deliver search metadata to your frontend and connect RSS, Atom and sitemap URLs to your blog.", "inLanguage": "en", "isPartOf": {"@id": "https://pocketpress.312.sh/#website"}, "breadcrumb": {"@id": "https://pocketpress.312.sh/features/seo-feeds-and-imports/#breadcrumb"}}, {"@type": "BreadcrumbList", "@id": "https://pocketpress.312.sh/features/seo-feeds-and-imports/#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PocketPress", "item": "https://pocketpress.312.sh/"}, {"@type": "ListItem", "position": 2, "name": "Features", "item": "https://pocketpress.312.sh/features/"}, {"@type": "ListItem", "position": 3, "name": "Discovery & migration", "item": "https://pocketpress.312.sh/features/seo-feeds-and-imports/"}]}]}</script>
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header><a class="brand" href="/"><img src="/assets/pocketpress.svg" width="30" height="30" alt="">PocketPress</a>
+<nav class="links" aria-label="Main navigation"><a href="/features/">Features</a><a href="/docs/">Docs</a><a href="/docs/reference/">API Reference</a><a href="/install/">Install</a></nav></header>
+<main id="content"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">PocketPress</a> <span aria-hidden="true">/</span> <a href="/features/">Features</a> <span aria-hidden="true">/</span> <span aria-current="page">Discovery &amp; migration</span></nav><div class="hero"><div><h1>Blog SEO, feeds and content imports</h1><p class="lead">Bring existing articles into PocketPress, deliver search metadata to your frontend and connect RSS, Atom and sitemap URLs to your blog.</p></div><pre class="sample">GET /api/v1/posts/{slug}
+GET /api/v1/feed.xml
+GET /api/v1/atom.xml
+GET /api/v1/sitemap.xml</pre></div><section class="body-row"><h2>Bring an existing archive across</h2><p>Import content from Markdown, Ghost or WordPress as drafts. Review the imported entries and their slugs before publishing, especially when readers already have links to the old site.</p></section><section class="body-row"><h2>Carry article metadata into the frontend</h2><p>Read the SEO title, description, canonical URL, social image and optional noindex flag from each post or page. Apply those values to the HTML head of the corresponding public article.</p></section><section class="body-row"><h2>Keep readers and crawlers on the right domain</h2><p>Link to the RSS or Atom feed from the blog. Serve the sitemap on the public-facing domain when PocketPress runs on a separate host. When an entry changes slug, use the redirect lookup to send visitors to its new address.</p></section><nav class="resources" aria-label="Further reading"><a href="/docs/guides/docs/integration.md#feeds-and-sitemap">Connect feeds and the sitemap</a><a href="/features/posts-and-pages/">Posts &amp; pages</a></nav></main>
+<footer><a href="/">PocketPress</a><a href="/features/seo-feeds-and-imports/index.md">View as Markdown</a></footer></body></html>
