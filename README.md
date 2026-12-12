@@ -331,10 +331,15 @@ dimensions, formats and caching.
 
 ## Markdown import
 
+Use **Markdown** or `/markdown` in posts and pages to write GitHub Flavored
+Markdown with live preview. Insert alerts, Mermaid diagrams, KaTeX equations,
+tables and task lists alongside rich text. The [rendering guide](docs/markdown-import.md#rendering-on-your-website)
+shows how to display diagrams and math on your site.
+
 Go to **Posts → Import Markdown** and choose a UTF-8 `.md` or `.markdown` file
 (maximum 1 MiB). Review the converted content and metadata, then choose
 **Create draft** to open it in the normal editor. Frontmatter can supply
-`title`, `slug`, `excerpt`, `categories` and `tags`.
+`title`, `slug`, `excerpt`, `featured`, `categories` and `tags`.
 
 Imports always create new drafts. Slug conflicts require correction; existing
 posts are never overwritten. Missing categories/tags are created atomically with

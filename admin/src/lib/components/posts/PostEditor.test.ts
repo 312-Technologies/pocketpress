@@ -292,6 +292,29 @@ describe('PostEditor — new post', () => {
 		}
 	});
 
+	it('saves Featured from Publish and restores it when reopening a draft', async () => {
+		let post = EXISTING_POST;
+		const fetch = routedFetch(withReferenceRoutes({
+			'GET /api/admin/v1/posts/post-1': () => jsonResponse(200, true, { post }),
+			'PATCH /api/admin/v1/posts/post-1': () => {
+				post = { ...post, featured: true };
+				return jsonResponse(200, true, { post });
+			}
+		}));
+		vi.stubGlobal('fetch', fetch);
+		const props = { postId: EXISTING_POST.id };
+		const editor = render(PostEditor, { props });
+		const publish = within(await screen.findByRole('region', { name: 'Publish' }));
+		await fireEvent.click(publish.getByRole('checkbox', { name: 'Featured' }));
+		await fireEvent.click(publish.getByRole('button', { name: 'Save draft' }));
+		await screen.findByText(/^Saved /);
+		const patch = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH');
+		expect(JSON.parse(String(patch?.[1]?.body)).featured).toBe(true);
+		editor.unmount();
+		render(PostEditor, { props });
+		expect(await screen.findByRole('checkbox', { name: 'Featured' })).toBeChecked();
+	});
+
 	it('auto-fills the slug from the title, then stops once the slug is edited manually', async () => {
 		vi.stubGlobal('fetch', routedFetch(withReferenceRoutes({})));
 

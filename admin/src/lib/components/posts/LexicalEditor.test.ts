@@ -289,3 +289,52 @@ describe('LexicalEditor', () => {
 		expect(screen.getByRole('textbox', { name: 'Body' })).toBeInTheDocument();
 	});
 });
+
+describe('Markdown blocks', () => {
+	it('inserts, reopens and edits source without losing neighbouring text', async () => {
+		const onChange = vi.fn();
+		const mounted = render(LexicalEditor, { props: { initialJson: PARAGRAPH_JSON, onChange } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Markdown' }));
+		const source = await screen.findByLabelText('Markdown source');
+		const text = '> [!TIP]\n> **Details**\n\n- [x] Reviewed';
+		await fireEvent.input(source, { target: { value: text } });
+		expect(screen.getByRole('dialog').querySelector('.pp-callout-tip')).toHaveTextContent('Details');
+		await fireEvent.click(screen.getByRole('button', { name: 'Insert block' }));
+		await waitFor(() => expect(onChange.mock.lastCall?.[1]).toContain('pp-callout-tip'));
+		const [json, html] = onChange.mock.lastCall!;
+		expect(html).toContain('Hello Lexical');
+		expect(html).not.toContain('Edit Markdown');
+		mounted.unmount();
+
+		render(LexicalEditor, { props: { initialJson: json, onChange } });
+		await fireEvent.click(await screen.findByRole('button', { name: 'Edit Markdown' }));
+		const reopened = await screen.findByLabelText('Markdown source');
+		expect(reopened).toHaveValue(text);
+		await fireEvent.input(reopened, { target: { value: text.replace('TIP', 'CAUTION') } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Apply changes' }));
+		await waitFor(() => expect(onChange.mock.lastCall?.[1]).toContain('pp-callout-caution'));
+		expect(onChange.mock.lastCall?.[1]).not.toContain('pp-callout-tip');
+		expect(onChange.mock.lastCall?.[1]).toContain('Hello Lexical');
+	});
+});
+
+it('inserts KaTeX and Mermaid examples in the same block and keeps source on cancel', async () => {
+	const onChange = vi.fn();
+	render(LexicalEditor, { props: { onChange } });
+	await fireEvent.click(screen.getByRole('button', { name: 'Markdown' }));
+	const picker = within(await screen.findByRole('dialog'));
+	await fireEvent.click(picker.getByRole('button', { name: 'KaTeX' }));
+	await fireEvent.click(picker.getByRole('button', { name: 'Mermaid' }));
+	const input = picker.getByLabelText('Markdown source') as HTMLTextAreaElement;
+	const initial = input.value;
+	expect(initial).toContain('\\frac');
+	expect(initial).toContain('flowchart LR');
+	await fireEvent.click(picker.getByRole('button', { name: 'Insert block' }));
+	await waitFor(() => expect(onChange.mock.lastCall?.[1]).toContain('language-math'));
+	expect(onChange.mock.lastCall?.[1]).toContain('language-mermaid');
+	await fireEvent.click(screen.getByRole('button', { name: 'Edit Markdown' }));
+	await fireEvent.input(await screen.findByLabelText('Markdown source'), { target: { value: '$y$' } });
+	await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+	await fireEvent.click(screen.getByRole('button', { name: 'Edit Markdown' }));
+	expect(await screen.findByLabelText('Markdown source')).toHaveValue(initial);
+});

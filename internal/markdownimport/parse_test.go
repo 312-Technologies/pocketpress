@@ -48,6 +48,7 @@ func TestInvalidFilesAndMetadata(t *testing.T) {
 		{"non mapping", "a.md", "---\n- title\n---\nBody", "markdown"},
 		{"duplicate", "a.md", "---\ntitle: One\ntitle: Two\n---\nBody", "markdown"},
 		{"typed title", "a.md", "---\ntitle: 123\n---\nBody", "title"},
+		{"invalid featured", "a.md", "---\nfeatured: possibly\n---\nBody", "featured"},
 		{"typed tag", "a.md", "---\ntags: [true]\n---\nBody", "tags"},
 		{"anchor", "a.md", "---\ntitle: &x A\nslug: *x\n---\nBody", "markdown"},
 		{"metadata only", "a.md", "---\ntitle: A\n---\n", "markdown"},

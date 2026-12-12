@@ -202,3 +202,24 @@ func TestImportMarkdownBatchReusesCategoriesAndTags(t *testing.T) {
 		t.Fatalf("tags count = %d, want 1 (reused)", len(tags))
 	}
 }
+
+func TestPublishedMarkdownRetainsGFM(t *testing.T) {
+	env := newServiceEnv(t)
+	ctx := context.Background()
+	body := "> [!TIP]\n> Ready $x^2$\n\n| Stage |\n| --- |\n| Live |\n\n- [x] Reviewed\n\n```mermaid\nflowchart LR\nA --> B\n```"
+	results, err := env.svc.ImportMarkdownBatch(ctx, []MarkdownImportItem{{
+		Filename: "diagram.md", Markdown: "---\ntitle: Diagram\nstatus: published\n---\n\n" + body,
+	}}, env.authorID)
+	if err != nil || len(results) != 1 || results[0].Post == nil {
+		t.Fatalf("import failed: %+v %v", results, err)
+	}
+	post, err := env.svc.GetPublicContentBySlug(ctx, "diagram", store.PostKindPost)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, part := range []string{`class="pp-markdown"`, `class="pp-callout-tip"`, `<code class="language-math">x^2</code>`, "<table>", "☑ Reviewed", `class="language-mermaid"`, "A --&gt; B"} {
+		if !strings.Contains(post.Row.ContentHTML, part) {
+			t.Errorf("public HTML lost %q: %s", part, post.Row.ContentHTML)
+		}
+	}
+}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import Checkbox from '$lib/components/ui/checkbox/checkbox.svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Label } from '$lib/components/ui/label/index.js';
@@ -14,7 +15,23 @@
 	let converted = $state<{ content_json: string; content_html: string } | null>(null);
 	let title = $state('');
 	let slug = $state('');
+	let featured = $state(false);
 	let preview = $state<MarkdownImportPreview | null>(null);
+	// Keep the iframe script-free. Render only formulas and diagram text in a detached
+	// template and supply the rendered result to the sandbox.
+	let previewHTML = $state('');
+	$effect(() => {
+		const html = preview?.content_html ?? '';
+		previewHTML = html;
+		if (!/language-(mermaid|math|katex)/.test(html) || !window.PocketPressMarkdown) return;
+		const template = document.createElement('template');
+		template.innerHTML = html;
+		void window.PocketPressMarkdown.render(template.content).then(() => {
+			if (template.content.hasChildNodes()) previewHTML = template.innerHTML;
+		});
+		return () => template.content.replaceChildren();
+	});
+
 	let busy = $state(false);
 	let saving = $state(false);
 	let errorMessage = $state('');
@@ -37,11 +54,12 @@
 		errorMessage = '';
 		try {
 			const { preview: next } = await previewMarkdownImport({
-				...payload(), ...(overrides ? { title, slug } : {})
+				...payload(), ...(overrides ? { title, slug, featured } : {})
 			});
 			preview = next;
 			title = next.title;
 			slug = next.slug;
+			featured = next.featured ?? false;
 			fieldErrors = next.errors;
 		} catch (error) { showError(error); }
 		finally { busy = false; }
@@ -72,7 +90,7 @@
 		saving = true;
 		errorMessage = '';
 		try {
-			const { post } = await importMarkdown({ ...payload(), title, slug });
+			const { post } = await importMarkdown({ ...payload(), title, slug, featured });
 			await goto(`/posts/${post.id}`);
 		} catch (error) { showError(error); }
 		finally { saving = false; }
@@ -91,8 +109,8 @@
 		<Label for="markdown-file">Markdown file</Label>
 		<input id="markdown-file" type="file" accept=".md,.markdown,text/markdown" onchange={chooseFile}
 			disabled={busy || saving} class="block w-full text-sm" />
-		<p class="text-xs text-stone-500">UTF-8, up to 1 MiB. Optional YAML frontmatter: title, slug, excerpt, categories and tags.</p>
-		<p class="text-xs text-stone-500">Supports headings, emphasis, lists, quotes, links, code blocks and standalone images. Raw HTML is treated as text.</p>
+		<p class="text-xs text-stone-500">UTF-8, up to 1 MiB. Optional YAML frontmatter: title, slug, excerpt, featured, categories and tags.</p>
+		<p class="text-xs text-stone-500">Supports GitHub Flavored Markdown, including tables, tasks, callouts, KaTeX and Mermaid diagrams. Raw HTML appears as text.</p>
 	</div>
 	{#if busy}<p role="status" class="text-sm text-stone-500">Preparing preview…</p>{/if}
 	{#if errorMessage}<p role="alert" class="text-sm text-destructive">{errorMessage}</p>{/if}
@@ -116,6 +134,10 @@
 					<Input id="import-slug" bind:value={slug} disabled={busy || saving} aria-invalid={!!fieldErrors.slug} />
 				</div>
 			</div>
+			<label class="flex w-fit cursor-pointer items-center gap-2 text-[13px] font-medium text-foreground">
+				<Checkbox bind:checked={featured} disabled={busy || saving} />
+				Featured
+			</label>
 			{#if preview.excerpt}<p class="text-sm text-stone-600">{preview.excerpt}</p>{/if}
 			{#each [{ label: 'Categories', terms: preview.categories }, { label: 'Tags', terms: preview.tags }] as group (group.label)}
 				{#if group.terms.length > 0}
@@ -135,7 +157,7 @@
 			{/if}
 			<h2 class="text-sm font-medium">Content preview</h2>
 			<iframe title="Markdown preview" sandbox="" referrerpolicy="no-referrer"
-				srcdoc={`<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"></head><body>${preview.content_html}</body></html>`}
+				srcdoc={`<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/pocketpress-markdown.css"><link rel="stylesheet" href="/pp-render/katex.min.css"></head><body>${previewHTML}</body></html>`}
 				class="h-96 w-full rounded border border-stone-200 bg-white"></iframe>
 			<div class="flex flex-wrap items-center gap-3">
 				<Button variant="primary" onclick={saveDraft} disabled={!canSave}>{saving ? 'Creating draft…' : 'Create draft'}</Button>

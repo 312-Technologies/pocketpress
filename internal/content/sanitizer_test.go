@@ -100,10 +100,10 @@ func TestSanitizeStripsAttacks(t *testing.T) {
 			present: []string{"unwrap"},
 		},
 		{
-			name:    "table stripped, cell text preserved",
-			in:      `<table><tr><td>cell</td></tr></table>`,
-			absent:  []string{"<table", "<tr", "<td"},
-			present: []string{"cell"},
+			name:    "table attributes stripped, cells preserved",
+			in:      `<table onclick="evil()"><tr><td style="position:fixed" align="bad">cell</td></tr></table>`,
+			absent:  []string{"onclick", "style", "align"},
+			present: []string{"<table><tr><td>cell</td></tr></table>"},
 		},
 		{
 			name:   "link target attribute stripped",
@@ -164,5 +164,19 @@ func TestSanitizeIsIdempotent(t *testing.T) {
 		if once != twice {
 			t.Fatalf("Sanitize not idempotent for %q: once=%q twice=%q", in, once, twice)
 		}
+	}
+}
+
+func TestSanitizeMarkdown(t *testing.T) {
+	body := `<section class="pp-markdown"><blockquote class="pp-callout-tip"><p><strong>Tip</strong></p><p>Body</p></blockquote><pre><code class="language-mermaid">graph TD</code></pre><table><thead><tr><th align="center">One</th><th>Two</th></tr></thead></table><del>gone</del></section>`
+	if got := Sanitize(body); got != body {
+		t.Fatalf("lost formatting: %s", got)
+	}
+	if strings.Contains(HTMLToText(body), "OneTwo") {
+		t.Error("table cells merged in search text")
+	}
+	hostile := `<section class="other"><blockquote class="pp-callout-tip evil"><code class="language-mermaid evil" onclick="run()">text</code></blockquote><svg onload="run()"></svg><input type="checkbox"></section>`
+	if got := Sanitize(hostile); strings.ContainsAny(got, "=") || strings.Contains(got, "<svg") || strings.Contains(got, "<input") {
+		t.Fatalf("unexpected markup: %s", got)
 	}
 }

@@ -1,4 +1,77 @@
-# Importing Markdown
+# Writing and importing Markdown
+
+## Writing in a post or page
+
+Choose **Markdown** in the editor or type `/markdown` in an empty paragraph.
+Write a full article or a short section and check the live preview. Choose
+**Insert block** to add it to the document, then save the draft as usual.
+**Edit Markdown** reopens the original source. Cancel discards unapplied changes.
+
+Use `/callout`, `/mermaid`, `/math`, `/table` or `/tasks` for a starter block.
+The Callout menu can also wrap selected lines. Each block accepts up to 1 MiB
+of source, subject to the overall document limits. When you paste multiline
+plain text with extended Markdown into an empty paragraph, the editor recognizes
+it automatically. Use the Markdown dialog for rich clipboard content.
+
+The editor supports GitHub Flavored Markdown tables, task lists, strikethrough,
+automatic links and fenced code. Tasks render as read-only symbols. Change
+`[ ]` to `[x]` in the source to complete one. GitHub-style alerts accept
+`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]`.
+
+````markdown
+> [!TIP]
+> Check **both** the graph and its labels.
+
+| Step | Owner |
+| --- | --- |
+| Review | Editor |
+
+- [x] Write the draft
+- [ ] Review the diagram
+
+```mermaid
+flowchart LR
+  A[Draft] --> B[Review] --> C[Publish]
+```
+
+The average of $n$ observations is
+
+$$
+\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i
+$$
+````
+
+Use `$…$` for inline KaTeX, `$$…$$` on separate lines for display math, or
+a fenced `math` or `katex` block. Escape a literal dollar sign with `\$`.
+Keep spaces outside inline delimiters. For a literal example, use backticks.
+Raw HTML is shown as text and MDX is not executed.
+
+## Rendering on your website
+
+Render the sanitized `content_html` field. The API returns ordinary HTML for
+tables and alerts, with code elements holding TeX and Mermaid source. Add the
+stylesheet and script once to your site layout, replacing the example origin
+with your PocketPress URL.
+
+```html
+<link rel="stylesheet" href="https://cms.example.com/pocketpress-markdown.css">
+<script defer src="https://cms.example.com/pocketpress-markdown.js"></script>
+```
+
+The script loads KaTeX and Mermaid from the same PocketPress instance only
+when needed. For client-side navigation, call
+`await window.PocketPressMarkdown.render(articleElement)` after inserting
+the article. Add `data-manual` to the script to skip the initial page scan.
+If you host these assets yourself, copy both files and the adjacent `pp-render/`
+directory. Your content security policy must allow the asset origin for
+scripts, styles and fonts, and `data:` images for rendered diagrams.
+
+The source stays readable without JavaScript and when rendering fails.
+Mermaid configuration directives and click actions are disabled. The renderer
+limits diagrams to 50,000 characters and equations to 10,000 characters.
+KaTeX runs with trust disabled. No external diagram service is used.
+
+## Importing a file
 
 Open **Posts → Import Markdown**, choose a UTF-8 `.md` or `.markdown` file
 (up to 1 MiB), and review the result. Nothing is saved during preview.
@@ -15,6 +88,7 @@ post and opens it in the regular writing editor.
 title: A new chapter
 slug: a-new-chapter
 excerpt: The latest news from our team.
+featured: true
 categories: [News]
 tags:
   - Release
@@ -26,7 +100,12 @@ tags:
 A paragraph with **bold text**, *emphasis* and [a link](https://example.com).
 ```
 
-Supported fields are `title`, `slug`, `excerpt`, `categories` and `tags`.
+Supported fields are `title`, `slug`, `excerpt`, `featured`, `categories` and `tags`.
+Set `featured` to an unquoted YAML boolean (`true` or `false`). It defaults to
+`false`. The **Featured** checkbox in the import review overrides the file
+value. You can change it later in the post’s **Publish** panel. Marking a
+post as featured leaves its publication status unchanged.
+
 Categories/tags accept a YAML string list or a comma-separated string. Existing
 terms are reused by normalized slug; missing terms are created only when the
 draft is confirmed. Repeated terms are deduplicated.
@@ -38,16 +117,14 @@ Other frontmatter fields are reported as ignored. In particular, `status`,
 post's publication state, owner or metadata. Add those in the normal editor.
 
 Frontmatter is limited to 64 KiB, with bounded nesting and at most 50 entries
-per taxonomy list. Duplicate YAML keys, non-string metadata, anchors and aliases
+per taxonomy list. Duplicate YAML keys, invalid field types, anchors and aliases
 are rejected. Invalid files and conflicts are shown before any data is saved.
 
 ## Content support
 
-The existing Lexical Markdown transformers preserve paragraphs, headings,
-emphasis, lists, quotes, links and fenced code. Standalone Markdown images and
-horizontal rules use the same custom nodes as the writing editor. Raw HTML is
-treated as text. Tables, MDX execution, embeds and task-list semantics are not
-supported; review these as text before confirming.
+Simple documents open as individual rich-text blocks. Documents with
+tables, task lists, alerts, diagrams or formulas retain their Markdown body
+in an editable source block. YAML metadata stays separate.
 
 Image URLs are references, not uploaded assets. PocketPress does not download
 remote images or read local filesystem paths. Upload local images in Media and
@@ -67,7 +144,7 @@ webhook fires until the post is explicitly published later.
 
 ## Admin API
 
-Both routes require a session cookie and accept owner/editor accounts:
+The single-file routes require an owner or editor session cookie.
 
 | Method and route | Behavior |
 |---|---|
@@ -80,10 +157,11 @@ The JSON request contains:
 - `markdown`: original source, including any YAML frontmatter.
 - `content_json`: serialized Lexical document generated by the admin converter.
 - `content_html`: its HTML export, sanitized server-side.
-- Optional `title` and `slug`: review overrides.
+- Optional `title`, `slug` and boolean `featured` values override the frontmatter.
+  The preview returns the effective value in `preview.featured`.
 
-The browser converts the body using the already-installed Lexical packages;
-the server parses frontmatter, applies metadata overrides, validates permissions,
+The browser converts the body to editor JSON and HTML.
+The server parses frontmatter, applies metadata overrides, validates permissions,
 limits and slug uniqueness, and sanitizes the HTML. As with ordinary post writes,
 the server accepts the editor JSON and HTML representations from the client.
 

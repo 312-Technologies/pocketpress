@@ -6,6 +6,7 @@
 
 # Host dependencies, builds and test output
 **/node_modules
+admin/static/pp-render
 **/dist
 e2e/test-results
 e2e/playwright-report

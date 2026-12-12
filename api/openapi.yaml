@@ -5037,6 +5037,10 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                featured:
+                  type: boolean
+                  description: Overrides the Markdown frontmatter featured flag for a single post. Defaults to the file value or false if absent.
             examples:
               sample:
                 $ref: examples.json#/post_api_admin_v1_posts_import_markdown/request
@@ -5093,6 +5097,13 @@ paths:
                   $ref: examples.json#/post_api_admin_v1_posts_import_markdown_preview/response
               schema:
                 type: object
+                properties:
+                  preview:
+                    type: object
+                    properties:
+                      featured:
+                        type: boolean
+                        description: Effective featured flag after applying review overrides.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5103,6 +5114,10 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                featured:
+                  type: boolean
+                  description: Overrides the Markdown frontmatter featured flag for a single post. Defaults to the file value or false if absent.
             examples:
               sample:
                 $ref: examples.json#/post_api_admin_v1_posts_import_markdown_preview/request

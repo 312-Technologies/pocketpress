@@ -14,7 +14,7 @@ var blockElements = map[string]bool{
 	"p": true, "hr": true,
 	"h1": true, "h2": true, "h3": true, "h4": true, "h5": true, "h6": true,
 	"ul": true, "ol": true, "li": true,
-	"blockquote": true, "pre": true,
+	"blockquote": true, "pre": true, "section": true, "th": true, "td": true,
 }
 
 // HTMLToText derives the plain-text post body (posts.content_text) from

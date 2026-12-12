@@ -15,6 +15,7 @@ type MarkdownImportInput struct {
 	Markdown    string  `json:"markdown"`
 	Title       *string `json:"title,omitempty"`
 	Slug        *string `json:"slug,omitempty"`
+	Featured    *bool   `json:"featured,omitempty"`
 	ContentJSON string  `json:"content_json"`
 	ContentHTML string  `json:"content_html"`
 }
@@ -29,6 +30,7 @@ type MarkdownImportPreview struct {
 	Title       string            `json:"title"`
 	Slug        string            `json:"slug"`
 	Excerpt     string            `json:"excerpt"`
+	Featured    bool              `json:"featured"`
 	ContentJSON string            `json:"content_json"`
 	ContentHTML string            `json:"content_html"`
 	Categories  []ImportTerm      `json:"categories"`
@@ -47,6 +49,10 @@ func (s *Service) PreviewMarkdownImport(ctx context.Context, in MarkdownImportIn
 			return MarkdownImportPreview{}, &ValidationError{Fields: map[string]string{invalid.Field: invalid.Message}}
 		}
 		return MarkdownImportPreview{}, err
+	}
+	featured := doc.Featured
+	if in.Featured != nil {
+		featured = *in.Featured
 	}
 	fields := fieldErrors{}
 	title := doc.Title
@@ -86,7 +92,7 @@ func (s *Service) PreviewMarkdownImport(ctx context.Context, in MarkdownImportIn
 		return MarkdownImportPreview{}, err
 	}
 	return MarkdownImportPreview{
-		Title: title, Slug: slug, Excerpt: doc.Excerpt,
+		Title: title, Slug: slug, Excerpt: doc.Excerpt, Featured: featured,
 		ContentJSON: contentJSON, ContentHTML: contentHTML,
 		Categories: categories, Tags: tags, Warnings: doc.Warnings, Errors: map[string]string(fields),
 	}, nil
@@ -161,7 +167,7 @@ func (s *Service) ImportMarkdown(ctx context.Context, in MarkdownImportInput, us
 			return err
 		}
 		p, err := s.insertPostTx(ctx, tx, store.NewPost{
-			Title: preview.Title, Slug: preview.Slug, Excerpt: preview.Excerpt,
+			Title: preview.Title, Slug: preview.Slug, Excerpt: preview.Excerpt, Featured: preview.Featured,
 			ContentJSON: preview.ContentJSON, ContentHTML: preview.ContentHTML,
 			ContentText: HTMLToText(preview.ContentHTML),
 			Status:      store.PostStatusDraft, Author: userID,

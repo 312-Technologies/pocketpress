@@ -12,6 +12,7 @@ pp_data/
 # Admin application
 admin/node_modules/
 admin/dist/
+admin/static/pp-render/
 
 # JavaScript SDK
 sdk/node_modules/

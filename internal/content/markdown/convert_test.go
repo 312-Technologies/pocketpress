@@ -97,3 +97,46 @@ func TestConvertStrikethrough(t *testing.T) {
 		t.Fatalf("HTML missing strikethrough: %s", got.ContentHTML)
 	}
 }
+
+func TestConvertGFM(t *testing.T) {
+	body := "> [!WARNING]\n> Keep **this**.\n>\n> Second paragraph.\n\n- [x] Done\n- [ ] Open\n\n| A | B |\n|---|---:|\n|1|2|\n\n```mermaid\nflowchart LR\nA --> B\n```"
+	got, err := Convert(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, part := range []string{`class="pp-markdown"`, `class="pp-callout-warning"`, "<strong>Warning</strong>", "Keep <strong>this</strong>", "Second paragraph.", "☑ Done", "☐ Open", "<table>", `align="right"`, `class="language-mermaid"`} {
+		if !strings.Contains(got.ContentHTML, part) {
+			t.Errorf("missing %s in %s", part, got.ContentHTML)
+		}
+	}
+	if strings.Contains(got.ContentHTML, "[!WARNING]") {
+		t.Errorf("marker left in HTML: %s", got.ContentHTML)
+	}
+	var state struct {
+		Root struct {
+			Children []struct{ Type, Source string }
+		}
+	}
+	if err := json.Unmarshal([]byte(got.ContentJSON), &state); err != nil {
+		t.Fatal(err)
+	}
+	children := state.Root.Children
+	if len(children) != 1 || children[0].Type != "markdown" || children[0].Source != body {
+		t.Fatalf("lost source: %s", got.ContentJSON)
+	}
+}
+
+func TestConvertKaTeX(t *testing.T) {
+	got, err := Convert("Costs $5 or $10. `$x$` and $x_1 < y$.\n\n$$\n\\frac{a}{b}\n$$\n\n```js\nlet s = '$a$';\n```")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, part := range []string{"Costs $5 or $10", "<code>$x$</code>", `<code class="language-math">x_1 &lt; y</code>`, `class="language-math-display"`, `\frac{a}{b}`, "$a$"} {
+		if !strings.Contains(got.ContentHTML, part) {
+			t.Errorf("missing %q in %s", part, got.ContentHTML)
+		}
+	}
+	if !strings.Contains(got.ContentJSON, `"type":"markdown"`) {
+		t.Error("lost math source")
+	}
+}

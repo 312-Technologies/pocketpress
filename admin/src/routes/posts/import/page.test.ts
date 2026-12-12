@@ -17,6 +17,7 @@ function mockAPI(conflict = false) {
 	return vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
 		const payload = JSON.parse(String(init?.body));
 		const preview = {
+			featured: payload.featured ?? payload.markdown.includes('featured: true'),
 			title: payload.title ?? 'Imported article', slug: payload.slug ?? 'imported-article', excerpt: '',
 			content_json: payload.content_json, content_html: '<h1>Hello</h1><p>A <strong>bold</strong> paragraph.</p>',
 			categories: [], tags: [{ name: 'Release', slug: 'release', existing_id: '' }], warnings: [],
@@ -47,6 +48,23 @@ describe('Markdown import page', () => {
 		const saved = JSON.parse(String(fetchMock.mock.calls[1][1]?.body));
 		expect(saved.markdown).toBe(SOURCE);
 		expect(JSON.parse(saved.content_json).root.children.length).toBeGreaterThan(0);
+	});
+
+	it('keeps an unchecked Featured override through preview refresh and save', async () => {
+		const fetchMock = mockAPI();
+		vi.stubGlobal('fetch', fetchMock);
+		render(Page);
+		const article = file('---\nfeatured: true\n---\nHello');
+		await fireEvent.change(screen.getByLabelText('Markdown file'), { target: { files: [article] } });
+		const checkbox = await screen.findByRole('checkbox', { name: 'Featured' });
+		expect(checkbox).toBeChecked();
+		await fireEvent.click(checkbox);
+		await fireEvent.click(screen.getByRole('button', { name: 'Refresh preview' }));
+		await waitFor(() => expect(checkbox).toBeEnabled());
+		expect(checkbox).not.toBeChecked();
+		await fireEvent.click(screen.getByRole('button', { name: 'Create draft' }));
+		await waitFor(() => expect(gotoMock).toHaveBeenCalled());
+		expect(JSON.parse(String(fetchMock.mock.calls[2][1]?.body)).featured).toBe(false);
 	});
 
 	it('requires a refreshed, valid preview after correcting a duplicate slug', async () => {

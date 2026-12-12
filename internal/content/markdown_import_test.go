@@ -125,3 +125,32 @@ func TestMarkdownImportRejectsInvalidMetadataAndDocument(t *testing.T) {
 		t.Fatalf("bad metadata error=%v", err)
 	}
 }
+
+func TestMarkdownFeaturedReview(t *testing.T) {
+	for _, tc := range []struct {
+		name, frontmatter string
+		override          *bool
+		want              bool
+	}{
+		{"default", "", nil, false},
+		{"from file", "featured: true\n", nil, true},
+		{"clear file default", "featured: true\n", new(false), false},
+		{"enable in review", "featured: false\n", new(true), true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := newServiceEnv(t)
+			ctx := context.Background()
+			in := importFixture()
+			in.Markdown = "---\ntitle: Featured test\n" + tc.frontmatter + "---\nHello"
+			in.Featured = tc.override
+			preview, err := env.svc.PreviewMarkdownImport(ctx, in, env.authorID)
+			if err != nil || len(preview.Errors) != 0 || len(preview.Warnings) != 0 || preview.Featured != tc.want {
+				t.Fatalf("preview = %+v, err = %v", preview, err)
+			}
+			post, err := env.svc.ImportMarkdown(ctx, in, env.authorID)
+			if err != nil || post.Row.Featured != tc.want || post.Row.Status != store.PostStatusDraft {
+				t.Fatalf("featured=%v status=%s err=%v", post.Row.Featured, post.Row.Status, err)
+			}
+		})
+	}
+}

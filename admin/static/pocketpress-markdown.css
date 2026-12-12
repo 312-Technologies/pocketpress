@@ -1,0 +1,48 @@
+.pp-markdown {
+	white-space: normal;
+	line-height: 1.65;
+	overflow-wrap: anywhere;
+	min-width: 0;
+}
+.pp-markdown :where(p, ul, ol, blockquote, pre, table, hr) { margin: .85em 0; }
+.pp-markdown :where(h1, h2, h3, h4, h5, h6) {
+	margin: 1.1em 0 .45em;
+	font-weight: 650;
+	line-height: 1.25;
+	letter-spacing: -.025em;
+}
+.pp-markdown h1 { font-size: 1.8em; }
+.pp-markdown h2 { font-size: 1.45em; }
+.pp-markdown h3 { font-size: 1.2em; }
+.pp-markdown a { text-decoration: underline; text-underline-offset: .15em; }
+.pp-markdown ul { list-style: disc; padding-inline-start: 1.5em; }
+.pp-markdown ol { list-style: decimal; padding-inline-start: 1.5em; }
+.pp-markdown code { font-size: .9em; }
+.pp-markdown :not(pre) > code, .pp-markdown pre {
+	background: color-mix(in srgb, currentColor 6%, transparent);
+	padding: .12em .3em;
+	border-radius: .3em;
+}
+.pp-markdown pre { white-space: pre; overflow-x: auto; padding: 1em; }
+.pp-markdown img { max-width: 100%; height: auto; }
+.pp-markdown table { display: block; overflow: auto; border-collapse: collapse; }
+.pp-markdown :is(th, td) { border: 1px solid color-mix(in srgb, currentColor 18%, transparent); padding: .35em .8em; }
+.pp-markdown th { background: color-mix(in srgb, currentColor 5%, transparent); }
+.pp-markdown blockquote { border-inline-start: 3px solid color-mix(in srgb, currentColor 30%, transparent); padding-inline: 1em; }
+.pp-markdown .pp-callout-note { --callout: #3982e4; }
+.pp-markdown .pp-callout-tip { --callout: #209768; }
+.pp-markdown .pp-callout-important { --callout: #9761e2; }
+.pp-markdown .pp-callout-warning { --callout: #c4820c; }
+.pp-markdown .pp-callout-caution { --callout: #e35454; }
+.pp-markdown blockquote[class^="pp-callout-"] {
+	background: color-mix(in srgb, var(--callout) 7%, transparent);
+	border-color: var(--callout);
+	border-radius: .2em .5em .5em .2em;
+	padding-block: .8em;
+}
+.pp-markdown blockquote[class^="pp-callout-"] > :first-child { color: color-mix(in srgb, var(--callout) 75%, currentColor); margin-bottom: .35em; }
+.pp-markdown :where(blockquote, li) > :first-child, .pp-markdown > :first-child { margin-top: 0; }
+.pp-markdown :where(blockquote, li) > :last-child, .pp-markdown > :last-child { margin-bottom: 0; }
+img.pp-mermaid { display: block; max-width: 100%; height: auto; margin: 1em auto; background: white; border-radius: .45em; padding: .8em; }
+.pp-markdown .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: .35em; }
+.pp-markdown .katex { overflow-wrap: normal; }

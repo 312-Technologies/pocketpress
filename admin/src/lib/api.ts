@@ -684,6 +684,7 @@ export interface Settings {
 export type SettingsPayload = Partial<Settings>;
 
 export interface MarkdownImportPayload {
+	featured?: boolean;
 	filename: string;
 	markdown: string;
 	content_json: string;
@@ -699,6 +700,7 @@ export interface ImportTerm {
 }
 
 export interface MarkdownImportPreview {
+	featured: boolean;
 	title: string;
 	slug: string;
 	excerpt: string;

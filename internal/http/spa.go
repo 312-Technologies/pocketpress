@@ -30,6 +30,10 @@ func newSPAHandler() (http.Handler, error) {
 		}
 
 		if fileExists(distFS, assetPath(r.URL.Path)) {
+			// A headless site can load KaTeX fonts from its PocketPress origin.
+			if strings.HasPrefix(assetPath(r.URL.Path), "pp-render/fonts/") {
+				w.Header().Set("Access-Control-Allow-Origin", "*")
+			}
 			setSPACacheControl(w.Header(), r.URL.Path)
 			fileServer.ServeHTTP(w, r)
 			return

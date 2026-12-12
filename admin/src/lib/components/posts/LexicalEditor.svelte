@@ -124,6 +124,9 @@
 	import Icon from '$lib/components/ui/icon/Icon.svelte';
 	import Select from '$lib/components/ui/select/select.svelte';
 	import ImageCropDialog from './ImageCropDialog.svelte';
+	import MarkdownDialog from './MarkdownDialog.svelte';
+	import { MarkdownNode } from './lexical/markdown-node';
+	import { MAX_MARKDOWN_BYTES, calloutSnippet, needsMarkdownBlock, snippets } from '$lib/markdown';
 	import InsertFormPicker from './InsertFormPicker.svelte';
 	import { FormNode, type EmbeddedForm } from './lexical/form-node';
 	import { POST_NODES } from './lexical/post-nodes';
@@ -180,7 +183,8 @@
 	let lastSelection: RangeSelection | null = null;
 
 	// --- Inline format + block state (read from the live selection) ----------
-	type BlockType = Exclude<BlockAction, 'image' | 'hr' | 'form'>;
+	type MarkdownAction = 'markdown' | 'callout' | keyof typeof snippets;
+	type BlockType = Exclude<BlockAction, 'image' | 'hr' | 'form' | MarkdownAction>;
 	const blockTypes: { value: BlockType; label: string }[] = [
 		{ value: 'paragraph', label: 'Paragraph' },
 		{ value: 'h1', label: 'Heading 1' },
@@ -221,7 +225,9 @@
 	let slashParaKey: string | null = null;
 	let slashQuery = '';
 	let formPickerOpen = $state(false);
-	let formInsertion: { selection: RangeSelection | null; slashKey: string | null } | null = null;
+	type Insertion = { selection: RangeSelection | null; slashKey: string | null };
+	let formInsertion: Insertion | null = null;
+	let markdown = $state.raw<(Insertion & { source: string; key?: string }) | null>(null);
 	let linkNodeKey: string | null = null;
 	let linkNodeUrl = '';
 
@@ -442,7 +448,7 @@
 		}
 
 		// Slash menu.
-		if (slashParaKey && !formPickerOpen) {
+		if (slashParaKey && !formPickerOpen && !markdown) {
 			const el = editor.getElementByKey(slashParaKey);
 			if (el) {
 				const br = el.getBoundingClientRect();
@@ -537,14 +543,27 @@
 				},
 				COMMAND_PRIORITY_LOW
 			),
-			// Paste a raw URL over selected text → wrap it in a link (Payload's
-			// auto-link-on-paste). Any other paste falls through to the default.
+			// Recognize multiline GFM only in an empty paragraph. Keep rich
+			// clipboard data, code blocks and URL-over-selection handling intact.
 			editor.registerCommand(
 				PASTE_COMMAND,
 				(event) => {
 					const selection = getSelection();
-					if (!isRangeSelection(selection) || selection.isCollapsed()) return false;
-					const clip = (event as ClipboardEvent).clipboardData?.getData('text/plain') ?? '';
+					if (!isRangeSelection(selection)) return false;
+					const clipboard = (event as ClipboardEvent).clipboardData;
+					const clip = clipboard?.getData('text/plain') ?? '';
+					if (selection.isCollapsed()) {
+						const block = selection.anchor.getNode();
+						if (!isParagraphNode(block) || !block.isEmpty() || block.getParent() !== getRoot() ||
+							!clip.includes('\n') || clipboard?.getData('text/html') ||
+							new TextEncoder().encode(clip).length > MAX_MARKDOWN_BYTES || !needsMarkdownBlock(clip)) return false;
+						event.preventDefault();
+						addUpdateTag(HISTORY_PUSH_TAG);
+						const node = new MarkdownNode(clip);
+						block.replace(node);
+						node.insertAfter(createParagraphNode()).selectStart();
+						return true;
+					}
 					const url = clip.trim();
 					if (!isHttpUrl(url)) return false;
 					event.preventDefault();
@@ -608,6 +627,7 @@
 					prev.removeEventListener('focus', onEditorFocus);
 					prev.removeEventListener('blur', onEditorBlur);
 					prev.removeEventListener('click', selectImage);
+					prev.removeEventListener('click', editMarkdown);
 					prev.removeEventListener('keydown', selectImage, true);
 					prev.removeEventListener('pointerdown', startImageResize);
 				}
@@ -615,6 +635,7 @@
 					next.addEventListener('focus', onEditorFocus);
 					next.addEventListener('blur', onEditorBlur);
 					next.addEventListener('click', selectImage);
+					next.addEventListener('click', editMarkdown);
 					next.addEventListener('keydown', selectImage, true);
 					next.addEventListener('pointerdown', startImageResize);
 				}
@@ -1059,12 +1080,52 @@
 	function insertForm(form: EmbeddedForm) {
 		const target = formInsertion;
 		closeFormPicker();
+		insertEmbed(() => new FormNode(form), target);
+	}
+
+	function openMarkdown(action: MarkdownAction, slashKey: string | null = null) {
+		const source = action === 'markdown' ? '' : action === 'callout' ? calloutSnippet('Note') : snippets[action];
+		markdown = { source, selection: lastSelection?.clone() ?? null, slashKey };
+		closeBlockMenu();
+	}
+
+	function editMarkdown(event: MouseEvent) {
+		const key = event.target instanceof HTMLElement ? event.target.dataset.markdownKey : null;
+		if (!key) return;
+		editor.read(() => {
+			const node = getNodeByKey(key);
+			if (node instanceof MarkdownNode) {
+				markdown = { source: node.getTextContent(), key, selection: null, slashKey: null };
+			}
+		});
+	}
+
+	function applyMarkdown(source: string) {
+		const target = markdown;
+		if (!target) return;
+		markdown = null;
+		if (target.key) {
+			const key = target.key;
+			editor.update(() => {
+				const node = getNodeByKey(key);
+				if (node instanceof MarkdownNode) node.replace(new MarkdownNode(source));
+			}, { discrete: true, tag: HISTORY_PUSH_TAG });
+		} else {
+			insertEmbed(() => new MarkdownNode(source), target);
+		}
+		flushChanges();
+	}
+
+	function insertEmbed(create: () => FormNode | MarkdownNode, target: Insertion | null) {
 		editor.update(() => {
 			addUpdateTag(HISTORY_PUSH_TAG);
-			const node = new FormNode(form);
+			const node = create();
 			const slashBlock = target?.slashKey ? getNodeByKey(target.slashKey) : null;
 			if (slashBlock && /^\/\S*$/.test(slashBlock.getTextContent())) {
 				slashBlock.replace(node);
+			} else if (node instanceof MarkdownNode && getRoot().getChildrenSize() === 1 &&
+				isParagraphNode(getRoot().getFirstChild()) && !getRoot().getTextContent()) {
+				getRoot().getFirstChild()!.replace(node);
 			} else {
 				const selection = target?.selection;
 				if (selection && getNodeByKey(selection.anchor.key) && getNodeByKey(selection.focus.key)) {
@@ -1077,12 +1138,16 @@
 			const next = node.getNextSibling();
 			if (isParagraphNode(next)) next.selectStart();
 			else node.insertAfter(createParagraphNode()).selectStart();
-		});
+		}, { discrete: true });
 	}
 
 	function chooseBlock(action: BlockAction) {
 		const mode = blockMenu.mode;
 		const paraKey = slashParaKey;
+		if (action === 'markdown' || action === 'math' || action === 'mermaid' || action === 'callout' || action === 'table' || action === 'tasks') {
+			openMarkdown(action, mode === 'slash' ? paraKey : null);
+			return;
+		}
 		if (action === 'form') {
 			openFormPicker(mode === 'slash' ? paraKey : null);
 			return;
@@ -1157,6 +1222,9 @@
 	</Button>
 	<Button variant="ghost" size="sm" class="gap-1.5 text-xs text-stone-700" onmousedown={(event) => event.preventDefault()} onclick={() => openFormPicker()}>
 		<Icon name="form" /> Add form
+	</Button>
+	<Button variant="ghost" size="sm" class="gap-1.5 text-xs text-stone-700" onmousedown={(event) => event.preventDefault()} onclick={() => openMarkdown('markdown')}>
+		<Icon name="code" /> Markdown
 	</Button>
 	<Button
 		variant="ghost"
@@ -1444,6 +1512,8 @@
 								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11M4 4v4M3 8h2M4 14h1.5a1 1 0 0 1 .5 1.9L4 18h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
 							{:else if item.action === 'quote'}
 								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>
+							{:else if group.title === 'Markdown'}
+								<Icon name="code" class="size-4" />
 							{:else if item.action === 'code'}
 								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
 							{:else if item.action === 'hr'}
@@ -1467,6 +1537,9 @@
 	{/if}
 </div>
 
+{#if markdown}
+	<MarkdownDialog initial={markdown.source} editing={!!markdown.key} onCancel={() => { markdown = null; }} onApply={applyMarkdown} />
+{/if}
 {#if formPickerOpen}
 	<InsertFormPicker onClose={closeFormPicker} onChoose={insertForm} />
 {/if}

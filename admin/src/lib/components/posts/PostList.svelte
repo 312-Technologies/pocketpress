@@ -699,6 +699,9 @@
 								<a href={`${basePath}/${post.id}`} class="font-medium text-stone-900 underline-offset-2 hover:underline focus-visible:underline"
 									>{post.title}</a
 								>
+								{#if !isPage && post.featured}
+									<span class="ml-1.5 inline-flex items-center rounded border border-border bg-muted px-1.5 py-0.5 align-middle text-[11px] leading-none font-medium text-muted-foreground">Featured</span>
+								{/if}
 								{#if languageSettings?.multilingual_enabled && post.locale}
 									{@const name = languageName(post.locale, languageSettings.locale_profiles?.[post.locale]?.label)}
 									<img

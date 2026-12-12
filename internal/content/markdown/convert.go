@@ -9,8 +9,10 @@ import (
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/extension"
 	east "github.com/yuin/goldmark/extension/ast"
+	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/renderer/html"
 	"github.com/yuin/goldmark/text"
+	"github.com/yuin/goldmark/util"
 )
 
 // Converted is the editor-ready output of a Markdown body.
@@ -21,9 +23,7 @@ type Converted struct {
 
 // Convert turns a Markdown body into Lexical content_json and HTML suitable
 // for PocketPress's sanitizer allowlist (headings, lists, quotes, code,
-// links, images, hr, inline emphasis). GFM strikethrough is supported;
-// tables and task lists are skipped (not in the HTML allowlist / Lexical
-// editor set).
+// links, images, hr, inline emphasis and source-backed Markdown blocks).
 func Convert(body string) (Converted, error) {
 	body = strings.TrimSpace(body)
 	if body == "" {
@@ -36,15 +36,22 @@ func Convert(body string) (Converted, error) {
 
 	md := goldmark.New(
 		goldmark.WithExtensions(extension.GFM),
-		goldmark.WithRendererOptions(html.WithHardWraps()),
+		goldmark.WithParserOptions(parser.WithInlineParsers(util.Prioritized(mathParser{}, 150))),
+		goldmark.WithRendererOptions(html.WithHardWraps(), extension.WithTableCellAlignMethod(extension.TableCellAlignAttribute)),
 	)
 
 	source := []byte(body)
 	doc := md.Parser().Parse(text.NewReader(source))
 
+	extended := prepareGFM(doc, source)
 	var htmlBuf bytes.Buffer
 	if err := md.Renderer().Render(&htmlBuf, source, doc); err != nil {
 		return Converted{}, fmt.Errorf("render markdown html: %w", err)
+	}
+
+	if extended {
+		raw, err := marshalEditorState([]node{{"type": "markdown", "version": 1, "source": body}})
+		return Converted{ContentJSON: raw, ContentHTML: `<section class="pp-markdown">` + htmlBuf.String() + "</section>"}, err
 	}
 
 	children, err := convertBlockChildren(doc, source)
@@ -125,10 +132,6 @@ func convertBlock(n ast.Node, source []byte) ([]node, error) {
 	case *ast.HTMLBlock:
 		// Raw HTML blocks are not imported into Lexical; skip them. The HTML
 		// renderer still emits them and the sanitizer will strip unsafe bits.
-		return nil, nil
-
-	case *east.Table:
-		// Tables are not in PocketPress's Lexical/HTML allowlist — skip.
 		return nil, nil
 
 	default:

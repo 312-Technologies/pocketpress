@@ -1,3 +1,5 @@
+import { MAX_MARKDOWN_BYTES, needsMarkdownBlock, safeImportURL } from './markdown';
+import { MarkdownNode } from './components/posts/lexical/markdown-node';
 import { createEditor, $getRoot, $isElementNode, $createTextNode, type ElementNode } from 'lexical';
 import { $isLinkNode } from '@lexical/link';
 import { $generateHtmlFromNodes } from '@lexical/html';
@@ -10,7 +12,7 @@ import { HorizontalRuleNode, $createHorizontalRuleNode } from './components/post
 
 import { POST_NODES } from './components/posts/lexical/post-nodes';
 
-export const MAX_MARKDOWN_BYTES = 1 << 20;
+export { MAX_MARKDOWN_BYTES, safeImportURL } from './markdown';
 
 /** Mirrors only the server's frontmatter delimiters. YAML is parsed and
  * validated by the server, never interpreted here. */
@@ -21,14 +23,6 @@ export function markdownBody(source: string): string {
 	const end = lines.findIndex((line, index) => index > 0 && ['---', '...'].includes(line.trim()));
 	if (end < 0) throw new Error('YAML frontmatter is missing its closing delimiter.');
 	return lines.slice(end + 1).join('\n');
-}
-
-export function safeImportURL(value: string): boolean {
-	if (!value.trim() || /[\u0000-\u0020\u007f]/.test(value)) return false;
-	try {
-		const url = new URL(value, 'https://pocketpress.invalid/');
-		return ['http:', 'https:', 'mailto:'].includes(url.protocol) && !url.username && !url.password;
-	} catch { return false; }
 }
 
 const IMAGE: ElementTransformer = {
@@ -74,7 +68,12 @@ export function convertMarkdown(source: string): { content_json: string; content
 		onError: (error) => { throw error; }
 	});
 	editor.update(() => {
-		$convertFromMarkdownString(markdownBody(source), [
+		const body = markdownBody(source);
+		if (needsMarkdownBlock(body)) {
+			$getRoot().append(new MarkdownNode(body));
+			return;
+		}
+		$convertFromMarkdownString(body, [
 			IMAGE, HR, HEADING, QUOTE, UNORDERED_LIST, ORDERED_LIST, CODE, LINK, ...TEXT_FORMAT_TRANSFORMERS
 		]);
 		removeUnsafeLinks($getRoot());

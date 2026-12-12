@@ -1214,12 +1214,6 @@
 						{/if}
 					</div>
 					{/if}
-					{#if !isPage}
-						<label class="flex items-center gap-2 text-[13px] text-stone-700">
-							<Checkbox bind:checked={formState.featured} />
-							Featured
-						</label>
-					{/if}
 				{:else if id === 'categories'}
 					<div class="space-y-2">
 						{#if designing}<p class="text-xs text-muted-foreground">Preselect these categories on new drafts.</p>{/if}
@@ -1554,12 +1548,22 @@
 				{/if}
 			{/snippet}
 			{#snippet publish()}
+				{#snippet featuredOption()}
+					{#if !isPage}
+						<label class="flex w-fit cursor-pointer items-center gap-2 text-[13px] font-medium text-foreground">
+							<Checkbox bind:checked={formState.featured} disabled={saving || statusBusy || creatingTranslation || formState.status === 'archived'} />
+							Featured
+						</label>
+						{#if fieldErrors.featured}<p class="text-xs text-destructive">{fieldErrors.featured}</p>{/if}
+					{/if}
+				{/snippet}
 				{#if designing}
 					<form class="space-y-3 p-3.5" onsubmit={event => { event.preventDefault(); void saveTemplate(); }}>
 						<label class="grid gap-1.5 text-[13px] font-medium">Template name
 							<Input bind:value={templateName} required maxlength={100} disabled={saving}
 								placeholder={isPage ? 'e.g. Team profile' : 'e.g. Product review'} />
 						</label>
+						{@render featuredOption()}
 						<p class="text-xs leading-relaxed text-muted-foreground">Only the template will be saved. Create a draft from it whenever you’re ready.</p>
 						{#if saveError}<p class="text-xs text-destructive" role="alert">{saveError}</p>{/if}
 						<div class="flex flex-wrap gap-2">
@@ -1579,6 +1583,7 @@
 							<span role="status">{formatSavedAt(savedAt)}</span>
 						{/if}
 					</div>
+					{@render featuredOption()}
 					{#if publishedPost && workingDraft?.scheduled_for}
 						<p><span>Update scheduled</span> · <time datetime={workingDraft.scheduled_for}>{formatLocalDateTime(workingDraft.scheduled_for)}</time></p>
 						{#if formState.dirty}<p class="text-muted-foreground">Saving these edits clears the schedule. Choose a new time after saving.</p>{/if}

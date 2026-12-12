@@ -81,8 +81,8 @@ describe('block menu catalogue', () => {
 		}
 	});
 
-	it('groups blocks like Payload (Basic / Lists / Headings)', () => {
-		expect(BLOCK_MENU.map((g) => g.title)).toEqual(['Basic', 'Lists', 'Headings']);
+	it('groups blocks like Payload (Basic / Markdown / Lists / Headings)', () => {
+		expect(BLOCK_MENU.map((g) => g.title)).toEqual(['Basic', 'Markdown', 'Lists', 'Headings']);
 	});
 });
 
@@ -103,6 +103,13 @@ describe('filterBlockMenu', () => {
 
 		const list = filterBlockMenu('LIST').flatMap((g) => g.items).map((i) => i.action);
 		expect(list).toEqual(['bullet', 'number']);
+	});
+
+	it('finds Markdown block shortcuts by name', () => {
+		for (const command of ['markdown', 'math', 'mermaid', 'callout', 'table', 'tasks']) {
+			expect(filterBlockMenu(command)[0].items[0].action).toBe(command);
+		}
+		expect(filterBlockMenu('katex')[0].items[0].action).toBe('math');
 	});
 
 	it('drops empty groups and returns nothing for no match', () => {

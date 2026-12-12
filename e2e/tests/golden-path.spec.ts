@@ -464,6 +464,26 @@ test('Markdown import: preview is read-only, confirmation creates an editable dr
     await expect(blocks.nth(1)).toHaveText('Imported heading');
     await expect(blocks.first().locator('strong, b').first()).toHaveText('bold');
   });
+
+  await test.step('render Markdown and keep the original source through a draft reload', async () => {
+    const source = '> [!TIP]\n> Mean $\\bar{x}$\n\n$$\n\\frac{a}{b}\n$$\n\n```mermaid\nflowchart LR\nA --> B\n```';
+    await page.getByRole('button', { name: 'Markdown', exact: true }).first().click();
+    const dialog = page.getByRole('dialog', { name: 'Insert Markdown' });
+    await dialog.getByLabel('Markdown source').fill(source);
+    await expect(dialog.locator('.pp-callout-tip .katex')).toBeVisible();
+    await expect(dialog.locator('.katex-display')).toBeVisible();
+    await expect(dialog.locator('img.pp-mermaid')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Insert block' }).click();
+    await page.getByRole('button', { name: 'Save draft', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+    await page.reload();
+    const content = page.getByRole('textbox', { name: 'Content', exact: true });
+    await expect(content.locator('.katex-display')).toBeVisible();
+    await expect(content.locator('img.pp-mermaid')).toBeVisible();
+    await content.getByRole('button', { name: 'Edit Markdown' }).click();
+    await expect(page.getByLabel('Markdown source')).toHaveValue(source);
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  });
 });
 
 test('WordPress export: choose and import a post as an editable draft', async ({ page, request }) => {

@@ -103,6 +103,15 @@ describe('Posts list', () => {
 		auth.user = null;
 	});
 
+	it('shows a Featured badge only for flagged posts', async () => {
+		vi.stubGlobal('fetch', routedFetch({
+			posts: () => jsonResponse(200, true, { ...defaultPostsResponse(), posts: [{ ...POST_A, featured: true }, POST_B] })
+		}));
+		render(Page);
+		const badge = await screen.findByText('Featured');
+		expect(badge.closest('tr')).toHaveTextContent(POST_A.title);
+	});
+
 	it('renders post rows with title, status, author and updated date', async () => {
 		vi.stubGlobal('fetch', routedFetch({}));
 

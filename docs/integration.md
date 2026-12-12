@@ -19,6 +19,14 @@ npm pack ./sdk --pack-destination ./sdk
 npm install /path/to/pocketpress/sdk/pocketpress-sdk-0.1.0.tgz
 ```
 
+### Featured posts
+
+Select **Featured** in the **Publish** panel and save or publish the post.
+The Posts list shows a Featured badge. To build a featured section on your
+site, request `GET /api/v1/posts?featured=true` or use
+`client.posts.list({ featured: true })`. Only published posts appear in the
+public API. Use `featured=false` for the remaining posts.
+
 ### Searching posts
 
 ```typescript

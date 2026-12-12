@@ -86,6 +86,12 @@ export type BlockAction =
 	| 'number'
 	| 'hr'
 	| 'image'
+	| 'markdown'
+	| 'math'
+	| 'mermaid'
+	| 'callout'
+	| 'table'
+	| 'tasks'
 	| 'form';
 
 export interface BlockMenuItem {
@@ -114,6 +120,17 @@ export const BLOCK_MENU: BlockMenuGroup[] = [
 			{ action: 'hr', label: 'Horizontal Rule', keywords: ['divider', 'hr', 'line'] },
 			{ action: 'image', label: 'Image', keywords: ['img', 'photo', 'upload', 'media'] },
 			{ action: 'form', label: 'Form', keywords: ['embed', 'survey', 'signup'] }
+		]
+	},
+	{
+		title: 'Markdown',
+		items: [
+			{ action: 'markdown', label: 'Markdown', keywords: ['md', 'gfm'] },
+			{ action: 'math', label: 'KaTeX math', keywords: ['latex', 'equation', 'tex'] },
+			{ action: 'mermaid', label: 'Mermaid diagram', keywords: ['flowchart', 'sequence'] },
+			{ action: 'callout', label: 'Callout', keywords: ['note', 'tip', 'important', 'warning', 'caution', 'alert'] },
+			{ action: 'table', label: 'Table' },
+			{ action: 'tasks', label: 'Tasks', keywords: ['checkbox', 'todo'] }
 		]
 	},
 	{

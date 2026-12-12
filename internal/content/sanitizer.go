@@ -1,6 +1,10 @@
 package content
 
-import "github.com/microcosm-cc/bluemonday"
+import (
+	"regexp"
+
+	"github.com/microcosm-cc/bluemonday"
+)
 
 // sanitizePolicy is PocketPress's frozen HTML allowlist. It is built once and
 // is safe for concurrent Sanitize calls.
@@ -8,7 +12,7 @@ import "github.com/microcosm-cc/bluemonday"
 // The editor (Lexical, client side) exports HTML that the server never
 // trusts: it is filtered here to a small, fixed set of formatting elements
 // and attributes before it is stored or served. Everything not explicitly
-// allowed — script/iframe/style/span/div/table, arbitrary styles, class/id/data-*
+// allowed — script/iframe/style/span/div, arbitrary styles, class/id/data-*
 // attributes, dangerous URL schemes — is stripped.
 var sanitizePolicy = buildSanitizePolicy()
 
@@ -27,8 +31,16 @@ func buildSanitizePolicy() *bluemonday.Policy {
 		"h1", "h2", "h3", "h4", "h5", "h6",
 		"ul", "ol", "li",
 		"blockquote", "pre", "code",
+		"table", "thead", "tbody", "tr", "th", "td", "del",
 		"strong", "b", "em", "i", "u", "s", "sub", "sup",
 	)
+
+	// Only the Markdown wrapper, known alerts and code-language hooks survive.
+	p.AllowAttrs("class").Matching(regexp.MustCompile(`^pp-markdown$`)).OnElements("section")
+	p.AllowAttrs("class").Matching(regexp.MustCompile(`^pp-callout-(note|tip|important|warning|caution)$`)).OnElements("blockquote")
+	p.AllowAttrs("class").Matching(regexp.MustCompile(`^language-[a-zA-Z0-9_+#.-]{1,48}$`)).OnElements("code")
+	p.AllowAttrs("align").Matching(regexp.MustCompile(`^(left|center|right)$`)).OnElements("th", "td")
+	p.AllowAttrs("start").Matching(bluemonday.Integer).OnElements("ol")
 
 	// Links carry href only. No target attribute is permitted (it is simply
 	// not in the allowlist and is stripped), so links open in the same tab

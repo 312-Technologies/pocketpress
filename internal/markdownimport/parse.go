@@ -30,6 +30,7 @@ type Document struct {
 	Title      string
 	Slug       string
 	Excerpt    string
+	Featured   bool
 	Categories []string
 	Tags       []string
 	Body       string
@@ -120,6 +121,10 @@ func readMetadata(source string, doc *Document) error {
 			doc.Slug, err = stringValue(value)
 		case "excerpt":
 			doc.Excerpt, err = stringValue(value)
+		case "featured":
+			if value.Kind != yaml.ScalarNode || value.Tag != "!!bool" || value.Decode(&doc.Featured) != nil {
+				err = errors.New("Featured must be true or false.")
+			}
 		case "categories":
 			doc.Categories, err = terms(value)
 		case "tags":
