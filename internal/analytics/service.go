@@ -40,7 +40,7 @@ type settings struct {
 	CountryHeader bool   `json:"country_header"`
 }
 
-func Register(mux *http.ServeMux, db *sql.DB, secret []byte, proxies []*net.IPNet, user func(http.Handler) http.Handler) {
+func Register(mux middleware.RouteRegistrar, db *sql.DB, secret []byte, proxies []*net.IPNet, user func(http.Handler) http.Handler) {
 	if len(secret) == 0 {
 		secret = make([]byte, 32)
 		rand.Read(secret)

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/pocketpress/pocketpress/internal/analytics"
 	"github.com/pocketpress/pocketpress/internal/http/adminapi"
 	"github.com/pocketpress/pocketpress/internal/http/publicapi"
 	"go.yaml.in/yaml/v3"
@@ -23,6 +24,10 @@ func TestEveryAPIEndpointHasAnExample(t *testing.T) {
 	routes := registeredPatterns{"GET /healthz": true}
 	new(adminapi.Handler).Register(routes)
 	new(publicapi.Handler).Register(routes)
+	analytics.Register(routes, nil, nil, nil, func(h http.Handler) http.Handler { return h })
+	// The static tracker and browser preflight are not API operations.
+	delete(routes, "GET /analytics.js")
+	delete(routes, "OPTIONS /api/v1/analytics/collect")
 	var examples map[string]struct {
 		Method   string
 		Path     string

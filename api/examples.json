@@ -289,12 +289,14 @@
       "Cookie": "pp_session=EXAMPLE_SESSION",
       "Content-Type": "application/json"
     },
-    "body": {
-      "template_id": "template-123"
-    },
     "status": 204,
     "responseType": "",
-    "summary": "Set the default post template for a category. Send an empty template_id to clear it."
+    "summary": "Set the default post template for a category. Send an empty template_id to clear it.",
+    "request": {
+      "value": {
+        "template_id": "01a2639a-5a37-755b-a03f-e90ea3d4367c"
+      }
+    }
   },
   "delete_api_admin_v1_agent_keys_id": {
     "method": "DELETE",
@@ -1408,7 +1410,7 @@
         }
       }
     },
-    "summary": "GET /api/admin/v1/settings"
+    "summary": "Read site settings, language profiles and review policy"
   },
   "get_api_admin_v1_setup_status": {
     "method": "GET",
@@ -1501,12 +1503,13 @@
             "locale": "en",
             "created_by": "01a2639a-5a34-75c8-a8bb-7d472a445479",
             "created_at": "2026-12-11T05:36:29Z",
-            "updated_at": "2026-12-11T05:36:29Z"
+            "updated_at": "2026-12-11T05:36:29Z",
+            "kind": "post"
           }
         ]
       }
     },
-    "summary": "GET /api/admin/v1/templates"
+    "summary": "List post and page templates. Filter the returned templates by kind."
   },
   "get_api_admin_v1_templates_id": {
     "method": "GET",
@@ -1551,11 +1554,12 @@
           "locale": "en",
           "created_by": "01a2639a-5a34-75c8-a8bb-7d472a445479",
           "created_at": "2026-12-11T05:36:29Z",
-          "updated_at": "2026-12-11T05:36:29Z"
+          "updated_at": "2026-12-11T05:36:29Z",
+          "kind": "post"
         }
       }
     },
-    "summary": "GET /api/admin/v1/templates/{id}"
+    "summary": "Read a template including its content kind"
   },
   "get_api_admin_v1_users": {
     "method": "GET",
@@ -3334,7 +3338,7 @@
         }
       }
     },
-    "summary": "PATCH /api/admin/v1/posts/{id}/working-draft"
+    "summary": "Save changes without changing the published entry. Use If-None-Match: * for the first copy or If-Match for an existing copy."
   },
   "patch_api_admin_v1_settings": {
     "method": "PATCH",
@@ -3349,19 +3353,37 @@
     "responseType": "application/json",
     "request": {
       "value": {
-        "admin_title": "Studio Desk"
+        "locale": "en",
+        "available_locales": [
+          "en",
+          "tr"
+        ],
+        "multilingual_enabled": true,
+        "locale_profiles": {
+          "en": {
+            "label": "English",
+            "direction": "ltr"
+          },
+          "tr": {
+            "label": "Türkçe",
+            "site_title": "Günlük",
+            "direction": "ltr"
+          }
+        },
+        "require_review_before_publish": false
       }
     },
     "response": {
       "value": {
         "settings": {
           "available_locales": [
-            "en"
+            "en",
+            "tr"
           ],
           "require_review_before_publish": false,
           "site_name": "My Blog",
           "site_url": "https://example.com",
-          "admin_title": "Studio Desk",
+          "admin_title": "PocketPress",
           "locale": "en",
           "timezone": "UTC",
           "default_author": null,
@@ -3371,12 +3393,22 @@
           "post_url_template": null,
           "page_url_template": null,
           "webhook_user_agent": "PocketPress",
-          "multilingual_enabled": false,
-          "locale_profiles": {}
+          "multilingual_enabled": true,
+          "locale_profiles": {
+            "en": {
+              "label": "English",
+              "direction": "ltr"
+            },
+            "tr": {
+              "label": "Türkçe",
+              "site_title": "Günlük",
+              "direction": "ltr"
+            }
+          }
         }
       }
     },
-    "summary": "PATCH /api/admin/v1/settings"
+    "summary": "Update site settings, publishing languages or review policy"
   },
   "patch_api_admin_v1_tags_id": {
     "method": "PATCH",
@@ -3456,11 +3488,12 @@
           "locale": "en",
           "created_by": "01a2639a-5a34-75c8-a8bb-7d472a445479",
           "created_at": "2026-12-11T05:36:29Z",
-          "updated_at": "2026-12-11T05:36:29Z"
+          "updated_at": "2026-12-11T05:36:29Z",
+          "kind": "post"
         }
       }
     },
-    "summary": "PATCH /api/admin/v1/templates/{id}"
+    "summary": "Edit template content or field rules without changing its kind"
   },
   "patch_api_admin_v1_users_id": {
     "method": "PATCH",
@@ -5203,7 +5236,7 @@
         }
       }
     },
-    "summary": "POST /api/admin/v1/posts/{id}/publish"
+    "summary": "Publish a saved draft when review policy allows it"
   },
   "post_api_admin_v1_posts_id_request_changes": {
     "method": "POST",
@@ -5677,7 +5710,7 @@
         }
       }
     },
-    "summary": "POST /api/admin/v1/posts/{id}/working-draft/publish"
+    "summary": "Publish the saved changes to a live entry. Use If-Match with the latest working draft ETag."
   },
   "post_api_admin_v1_posts_id_working_draft_schedule": {
     "method": "POST",
@@ -5835,7 +5868,7 @@
   "post_api_admin_v1_templates": {
     "method": "POST",
     "path": "/api/admin/v1/templates",
-    "access": "Admin session",
+    "access": "Admin session. Including field_group requires an owner session.",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -5857,7 +5890,21 @@
         "tags": [
           "01a2639a-5a36-7226-9b6d-6b4b92924a4a"
         ],
-        "title": "Changelog entry"
+        "title": "Changelog entry",
+        "kind": "post",
+        "field_group": {
+          "category_ids": [
+            "01a2639a-5a35-7557-8d41-45b9e3346d90"
+          ],
+          "fields": [
+            {
+              "key": "version",
+              "label": "Version",
+              "type": "text",
+              "required": false
+            }
+          ]
+        }
       }
     },
     "response": {
@@ -5893,11 +5940,12 @@
           "locale": "en",
           "created_by": "01a2639a-5a34-75c8-a8bb-7d472a445479",
           "created_at": "2026-12-11T05:36:29Z",
-          "updated_at": "2026-12-11T05:36:29Z"
+          "updated_at": "2026-12-11T05:36:29Z",
+          "kind": "post"
         }
       }
     },
-    "summary": "POST /api/admin/v1/templates"
+    "summary": "Create a post or page template. Only owners can include field_group."
   },
   "post_api_admin_v1_templates_id_create_post": {
     "method": "POST",
@@ -5962,7 +6010,7 @@
         }
       }
     },
-    "summary": "POST /api/admin/v1/templates/{id}/create-post"
+    "summary": "Create a draft of the template’s kind, including standalone pages"
   },
   "post_api_admin_v1_users": {
     "method": "POST",
@@ -6708,5 +6756,253 @@
       }
     },
     "summary": "Get publishing languages and localized site settings"
+  },
+  "post_api_v1_analytics_collect": {
+    "method": "POST",
+    "path": "/api/v1/analytics/collect",
+    "access": "Configured frontend origin",
+    "query": {},
+    "headers": {
+      "Origin": "https://example.com",
+      "User-Agent": "Mozilla/5.0 Chrome/131.0",
+      "Content-Type": "text/plain"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "Record a page view from the configured frontend",
+    "request": {
+      "value": "{\"id\":\"0ca7924bd01541688ebdf12ecb6eb764\",\"path\":\"/blog/hello\",\"referrer\":\"search.example\",\"content_id\":\"01a2639a-5a37-755b-a03f-e90ea3d4367c\"}"
+    }
+  },
+  "get_api_admin_v1_analytics_settings": {
+    "method": "GET",
+    "path": "/api/admin/v1/analytics/settings",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "summary": "Read Analytics settings and last activity",
+    "response": {
+      "value": {
+        "settings": {
+          "enabled": true,
+          "origin": "https://example.com",
+          "country_header": false
+        },
+        "last_view": 1797076800000,
+        "proxy_configured": false
+      }
+    }
+  },
+  "put_api_admin_v1_analytics_settings": {
+    "method": "PUT",
+    "path": "/api/admin/v1/analytics/settings",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "summary": "Replace Analytics settings as the site owner",
+    "request": {
+      "value": {
+        "enabled": true,
+        "origin": "https://example.com",
+        "country_header": false
+      }
+    },
+    "response": {
+      "value": {
+        "settings": {
+          "enabled": true,
+          "origin": "https://example.com",
+          "country_header": false
+        },
+        "last_view": 0,
+        "proxy_configured": false
+      }
+    }
+  },
+  "get_api_admin_v1_analytics_overview": {
+    "method": "GET",
+    "path": "/api/admin/v1/analytics/overview",
+    "access": "Admin session",
+    "query": {
+      "range": "7d",
+      "path": "/blog/hello"
+    },
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "summary": "Read visitor totals, chart points and traffic breakdowns",
+    "response": {
+      "value": {
+        "current": {
+          "views": 1,
+          "visitors": 1,
+          "sessions": 1,
+          "bounces": 1
+        },
+        "previous": {
+          "views": 0,
+          "visitors": 0,
+          "sessions": 0,
+          "bounces": 0
+        },
+        "online": 1,
+        "points": [
+          {
+            "views": 0,
+            "visitors": 0,
+            "sessions": 0,
+            "bounces": 0,
+            "at": 1796515200000
+          },
+          {
+            "views": 0,
+            "visitors": 0,
+            "sessions": 0,
+            "bounces": 0,
+            "at": 1796601600000
+          },
+          {
+            "views": 0,
+            "visitors": 0,
+            "sessions": 0,
+            "bounces": 0,
+            "at": 1796688000000
+          },
+          {
+            "views": 0,
+            "visitors": 0,
+            "sessions": 0,
+            "bounces": 0,
+            "at": 1796774400000
+          },
+          {
+            "views": 0,
+            "visitors": 0,
+            "sessions": 0,
+            "bounces": 0,
+            "at": 1796860800000
+          },
+          {
+            "views": 0,
+            "visitors": 0,
+            "sessions": 0,
+            "bounces": 0,
+            "at": 1796947200000
+          },
+          {
+            "views": 1,
+            "visitors": 1,
+            "sessions": 1,
+            "bounces": 1,
+            "at": 1797033600000
+          }
+        ],
+        "panels": {
+          "path": [
+            {
+              "key": "/blog/hello",
+              "label": "/blog/hello",
+              "views": 1,
+              "visitors": 1
+            }
+          ],
+          "referrer": [
+            {
+              "key": "search.example",
+              "label": "search.example",
+              "views": 1,
+              "visitors": 1
+            }
+          ],
+          "country": [
+            {
+              "key": "Unknown",
+              "label": "Unknown",
+              "views": 1,
+              "visitors": 1
+            }
+          ],
+          "device": [
+            {
+              "key": "Desktop",
+              "label": "Desktop",
+              "views": 1,
+              "visitors": 1
+            }
+          ],
+          "browser": [
+            {
+              "key": "Chrome",
+              "label": "Chrome",
+              "views": 1,
+              "visitors": 1
+            }
+          ],
+          "os": [
+            {
+              "key": "Other",
+              "label": "Other",
+              "views": 1,
+              "visitors": 1
+            }
+          ],
+          "content": [
+            {
+              "key": "01a2639a-5a37-755b-a03f-e90ea3d4367c",
+              "label": "Hello",
+              "views": 1,
+              "visitors": 1,
+              "kind": "post"
+            }
+          ],
+          "kind": [
+            {
+              "key": "post",
+              "label": "post",
+              "views": 1,
+              "visitors": 1
+            }
+          ],
+          "language": [
+            {
+              "key": "en",
+              "label": "en",
+              "views": 1,
+              "visitors": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  "get_api_admin_v1_analytics_realtime": {
+    "method": "GET",
+    "path": "/api/admin/v1/analytics/realtime",
+    "access": "Admin session",
+    "query": {
+      "path": "/blog/hello"
+    },
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "summary": "Count visitors active in the last five minutes",
+    "response": {
+      "value": {
+        "online": 1
+      }
+    }
   }
 }

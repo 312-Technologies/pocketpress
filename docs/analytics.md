@@ -40,3 +40,19 @@ Keep private information out of public paths. Omit the script from private pages
 Behind a reverse proxy, set `PP_TRUSTED_PROXIES` to the actual trusted proxy addresses or CIDRs. Country defaults to Unknown. Only turn on the Cloudflare setting when a trusted proxy supplies `CF-IPCountry` and strips or replaces client-supplied values. No external geolocation lookup is made.
 
 Only the owner can change collection settings. Signed-in team members can view reports. **Disable** rejects new events and keeps history for the selected origin. An hourly cleanup removes events older than 60 days. Remove the script as well to stop browser requests. Browser origin checks, duplicate suppression, bot filtering and rate limits reduce noise. Treat reports as estimates, since a public collector cannot prove a visit came from a person.
+
+## HTTP API
+
+Use the [API reference](https://pocketpress.312.sh/docs/reference/#analytics) for complete requests and responses. The tracker loads from `GET /analytics.js`. It only needs the public origin configured for this site. Never embed an admin cookie or API key in the reader’s frontend.
+
+| Method | Path | Access and purpose |
+| --- | --- | --- |
+| POST | `/api/v1/analytics/collect` | Accept a page view from the configured origin. |
+| GET | `/api/admin/v1/analytics/settings` | A signed-in team member can check the origin, collection status, proxy configuration and last recorded view. |
+| PUT | `/api/admin/v1/analytics/settings` | The owner can replace the settings. Send all three fields, including the origin when pausing collection. |
+| GET | `/api/admin/v1/analytics/overview` | A signed-in team member can read totals, comparison data, the chart and breakdowns. |
+| GET | `/api/admin/v1/analytics/realtime` | A signed-in team member can read the number of active visitors in the last five minutes. |
+
+The browser sends a JSON string as `text/plain` with a maximum size of 2,048 bytes. Use a fresh 32-character lowercase hexadecimal `id` for each view. Reuse an ID only when retrying the same event. Send a public `path`, an optional `referrer` hostname and an optional `content_id`. The collector returns an empty 204 for accepted, duplicate and filtered events. A curl user agent triggers the bot filter, so test collection in a browser. An empty 400 indicates an invalid event, 403 indicates disabled tracking or a mismatched origin, and 429 asks the client to wait for the interval in `Retry-After`.
+
+For example, the dashboard requests `/api/admin/v1/analytics/overview?range=7d`. Choose `24h`, `7d` or `30d`. The response contains `current`, `previous`, `points`, `panels` and `online`. Both reports accept the exact panel keys as filters. Combine `path`, `referrer`, `country`, `device`, `browser`, `os`, `content`, `kind` and `language`. Use the entry ID for `content`. URL-encode values such as paths. Timestamps are Unix milliseconds. A `last_view` of zero means that the selected origin has no recorded views.

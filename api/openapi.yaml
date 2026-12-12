@@ -4,7 +4,7 @@ info:
   version: '1'
   summary: Content, administration, agent and media APIs for a PocketPress blog.
   description: 'Content endpoints return JSON. `/api/v1/feed.xml`, `/api/v1/atom.xml` and `/api/v1/sitemap.xml`
-    return XML on success. All responses carry an `X-Content-Type-Options: nosniff` header. Errors use a single
+    return XML on success. All responses carry an `X-Content-Type-Options: nosniff` header. The Analytics collector can return empty 400 and 403 responses. Other API errors use a single
     JSON envelope (see the `Error` schema) with a machine-readable `code`.
 
 
@@ -30,6 +30,8 @@ info:
 
     ## CORS
 
+    The Analytics collector handles POST and OPTIONS separately using its configured frontend origin. The rules below apply to other routes.
+
 
     `/api/v1/*` and `/api/files/*` allow cross-origin `GET`/`HEAD` requests from an explicit allowlist — the
     union of the server''s static `PP_CORS_ORIGINS` configuration and the instance''s `cors_origins` setting.
@@ -52,14 +54,205 @@ info:
     ## File URLs
 
 
-    `cover_image.url` and `seo.og_image_url` are **relative** paths of the form `/api/files/{id}/{filename}`
-    — resolve them against the PocketPress instance''s own origin (e.g. `PP_PUBLIC_URL`), not against the API
+    `cover_image.url` and `seo.og_image_url` can be absolute Unsplash CDN URLs or relative paths of the form `/api/files/{id}/{filename}`
+    — resolve relative paths against the PocketPress instance''s own origin (e.g. `PP_PUBLIC_URL`), not against the API
     consumer''s own origin. Add `width`, `height` or `format` to request a generated image variant. File routes
     remain public independently of the content API setting.'
 servers:
 - url: /
   description: Same-origin (relative to the PocketPress instance's own base URL).
 paths:
+  /api/v1/analytics/collect:
+    post:
+      operationId: post_api_v1_analytics_collect
+      summary: Record a page view from the configured frontend
+      description: Load /analytics.js once per site. The tracker sends a JSON string as text/plain without cookies.
+        Maximum body size is 2048 bytes. DNT, GPC, bots, prefetch and missing user agents are ignored. The origin
+        must match even when the public Content API is enabled.
+      tags:
+      - Analytics
+      security: []
+      x-examples:
+      - examples.json#/post_api_v1_analytics_collect
+      parameters:
+      - in: header
+        name: Origin
+        schema:
+          type: string
+        required: true
+        description: Exact frontend origin from Analytics settings.
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema:
+              type: string
+              contentMediaType: application/json
+              contentSchema:
+                $ref: '#/components/schemas/AnalyticsEvent'
+            examples:
+              sample:
+                $ref: examples.json#/post_api_v1_analytics_collect/request
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyticsEvent'
+      responses:
+        '204':
+          description: No body. Filtered events and duplicate IDs also return 204.
+        '400':
+          description: Invalid or oversized event, excluded path or unknown property. Empty body.
+        '403':
+          description: Tracking is off or Origin does not match. Empty body.
+        '429':
+          description: Rate limited. Observe Retry-After.
+        '500':
+          description: Analytics is unavailable.
+  /api/admin/v1/analytics/settings:
+    get:
+      operationId: get_api_admin_v1_analytics_settings
+      summary: Read Analytics settings and last activity
+      description: A zero last_view means no views for this origin.
+      tags:
+      - Analytics
+      security:
+      - AdminSession: []
+      x-examples:
+      - examples.json#/get_api_admin_v1_analytics_settings
+      responses:
+        '200':
+          description: Read Analytics settings and last activity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsSettingsResponse'
+              examples:
+                sample:
+                  $ref: examples.json#/get_api_admin_v1_analytics_settings/response
+        '500':
+          description: Analytics is unavailable.
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+    put:
+      operationId: put_api_admin_v1_analytics_settings
+      summary: Replace Analytics settings as the site owner
+      description: Send all three values. Omitted values reset to false or an empty string. Preserve origin while
+        disabling to keep reports on the same site.
+      tags:
+      - Analytics
+      security:
+      - AdminSession: []
+      x-examples:
+      - examples.json#/put_api_admin_v1_analytics_settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyticsSettings'
+            examples:
+              sample:
+                $ref: examples.json#/put_api_admin_v1_analytics_settings/request
+      responses:
+        '200':
+          description: Replace Analytics settings as the site owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsSettingsResponse'
+              examples:
+                sample:
+                  $ref: examples.json#/put_api_admin_v1_analytics_settings/response
+        '400':
+          $ref: '#/components/responses/AdminBadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          description: Analytics is unavailable.
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+  /api/admin/v1/analytics/overview:
+    get:
+      operationId: get_api_admin_v1_analytics_overview
+      summary: Read visitor totals, chart points and traffic breakdowns
+      description: Combine exact panel keys to filter all metrics. The previous window covers the same elapsed time.
+        Visitors are daily estimates. Each panel returns at most 100 rows.
+      tags:
+      - Analytics
+      security:
+      - AdminSession: []
+      x-examples:
+      - examples.json#/get_api_admin_v1_analytics_overview
+      parameters:
+      - in: query
+        name: range
+        description: 24 hourly points or 7 or 30 daily points, including the current partial bucket.
+        schema:
+          type: string
+          enum:
+          - 24h
+          - 7d
+          - 30d
+          default: 7d
+      - $ref: '#/components/parameters/AnalyticsPath'
+      - $ref: '#/components/parameters/AnalyticsReferrer'
+      - $ref: '#/components/parameters/AnalyticsCountry'
+      - $ref: '#/components/parameters/AnalyticsDevice'
+      - $ref: '#/components/parameters/AnalyticsBrowser'
+      - $ref: '#/components/parameters/AnalyticsOs'
+      - $ref: '#/components/parameters/AnalyticsContent'
+      - $ref: '#/components/parameters/AnalyticsKind'
+      - $ref: '#/components/parameters/AnalyticsLanguage'
+      responses:
+        '200':
+          description: Read visitor totals, chart points and traffic breakdowns
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsOverview'
+              examples:
+                sample:
+                  $ref: examples.json#/get_api_admin_v1_analytics_overview/response
+        '400':
+          description: Unsupported range (invalid_range).
+        '500':
+          description: Analytics is unavailable.
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+  /api/admin/v1/analytics/realtime:
+    get:
+      operationId: get_api_admin_v1_analytics_realtime
+      summary: Count visitors active in the last five minutes
+      description: Use the same panel keys as overview. The time window is always five minutes.
+      tags:
+      - Analytics
+      security:
+      - AdminSession: []
+      x-examples:
+      - examples.json#/get_api_admin_v1_analytics_realtime
+      parameters:
+      - $ref: '#/components/parameters/AnalyticsPath'
+      - $ref: '#/components/parameters/AnalyticsReferrer'
+      - $ref: '#/components/parameters/AnalyticsCountry'
+      - $ref: '#/components/parameters/AnalyticsDevice'
+      - $ref: '#/components/parameters/AnalyticsBrowser'
+      - $ref: '#/components/parameters/AnalyticsOs'
+      - $ref: '#/components/parameters/AnalyticsContent'
+      - $ref: '#/components/parameters/AnalyticsKind'
+      - $ref: '#/components/parameters/AnalyticsLanguage'
+      responses:
+        '200':
+          description: Count visitors active in the last five minutes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsRealtime'
+              examples:
+                sample:
+                  $ref: examples.json#/get_api_admin_v1_analytics_realtime/response
+        '500':
+          description: Analytics is unavailable.
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
   /api/v1/locales:
     get:
       operationId: getPublishingLanguages
@@ -2632,7 +2825,7 @@ paths:
   /api/admin/v1/categories/{id}/template:
     put:
       operationId: put_api_admin_v1_categories_id_template
-      summary: Assign or clear the default template for this category (owner).
+      summary: Set the default post template for a category. Send an empty template_id to clear it.
       security:
       - AdminSession: []
       tags:
@@ -2651,9 +2844,15 @@ paths:
           application/json:
             schema:
               type: object
-              required: [template_id]
+              required:
+              - template_id
               properties:
-                template_id: {type: string, description: 'Template ID, or an empty string to clear the assignment.'}
+                template_id:
+                  type: string
+                  description: Template ID, or an empty string to clear the assignment.
+            examples:
+              sample:
+                $ref: examples.json#/put_api_admin_v1_categories_id_template/request
       responses:
         '204':
           description: No response body.
@@ -2932,7 +3131,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
     patch:
       operationId: patch_api_admin_v1_posts_id_working_draft
-      summary: PATCH /api/admin/v1/posts/{id}/working-draft
+      summary: 'Save changes without changing the published entry. Use If-None-Match: * for the first copy or If-Match
+        for an existing copy.'
       security:
       - AdminSession: []
       tags:
@@ -3059,7 +3259,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
     get:
       operationId: get_api_admin_v1_templates_id
-      summary: GET /api/admin/v1/templates/{id}
+      summary: Read a template including its content kind
       security:
       - AdminSession: []
       tags:
@@ -3082,13 +3282,16 @@ paths:
                   $ref: examples.json#/get_api_admin_v1_templates_id/response
               schema:
                 type: object
+                properties:
+                  template:
+                    $ref: '#/components/schemas/ContentTemplate'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
     patch:
       operationId: patch_api_admin_v1_templates_id
-      summary: PATCH /api/admin/v1/templates/{id}
+      summary: Edit template content or field rules without changing its kind
       security:
       - AdminSession: []
       tags:
@@ -3111,6 +3314,9 @@ paths:
                   $ref: examples.json#/patch_api_admin_v1_templates_id/response
               schema:
                 type: object
+                properties:
+                  template:
+                    $ref: '#/components/schemas/ContentTemplate'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3121,6 +3327,21 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                name:
+                  type: string
+                title:
+                  type: string
+                description:
+                  type: string
+                locale:
+                  type: string
+                content_html:
+                  type: string
+                content_json:
+                  type: string
+                field_group:
+                  $ref: '#/components/schemas/TemplateFieldGroup'
             examples:
               sample:
                 $ref: examples.json#/patch_api_admin_v1_templates_id/request
@@ -3805,7 +4026,7 @@ paths:
   /api/admin/v1/settings:
     get:
       operationId: get_api_admin_v1_settings
-      summary: GET /api/admin/v1/settings
+      summary: Read site settings, language profiles and review policy
       security:
       - AdminSession: []
       tags:
@@ -3822,13 +4043,18 @@ paths:
                   $ref: examples.json#/get_api_admin_v1_settings/response
               schema:
                 type: object
+                properties:
+                  settings:
+                    $ref: '#/components/schemas/SitePublishingSettings'
+                required:
+                - settings
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
     patch:
       operationId: patch_api_admin_v1_settings
-      summary: PATCH /api/admin/v1/settings
+      summary: Update site settings, publishing languages or review policy
       security:
       - AdminSession: []
       tags:
@@ -3845,16 +4071,23 @@ paths:
                   $ref: examples.json#/patch_api_admin_v1_settings/response
               schema:
                 type: object
+                properties:
+                  settings:
+                    $ref: '#/components/schemas/SitePublishingSettings'
+                required:
+                - settings
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/AdminBadRequest'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
+              $ref: '#/components/schemas/SitePublishingSettings'
             examples:
               sample:
                 $ref: examples.json#/patch_api_admin_v1_settings/request
@@ -3936,7 +4169,7 @@ paths:
   /api/admin/v1/templates:
     get:
       operationId: get_api_admin_v1_templates
-      summary: GET /api/admin/v1/templates
+      summary: List post and page templates. Filter the returned templates by kind.
       security:
       - AdminSession: []
       tags:
@@ -3953,13 +4186,18 @@ paths:
                   $ref: examples.json#/get_api_admin_v1_templates/response
               schema:
                 type: object
+                properties:
+                  templates:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ContentTemplate'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
     post:
       operationId: post_api_admin_v1_templates
-      summary: POST /api/admin/v1/templates
+      summary: Create a post or page template. Only owners can include field_group.
       security:
       - AdminSession: []
       tags:
@@ -3976,6 +4214,9 @@ paths:
                   $ref: examples.json#/post_api_admin_v1_templates/response
               schema:
                 type: object
+                properties:
+                  template:
+                    $ref: '#/components/schemas/ContentTemplate'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3986,6 +4227,27 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                name:
+                  type: string
+                title:
+                  type: string
+                description:
+                  type: string
+                locale:
+                  type: string
+                content_html:
+                  type: string
+                content_json:
+                  type: string
+                field_group:
+                  $ref: '#/components/schemas/TemplateFieldGroup'
+                kind:
+                  enum:
+                  - post
+                  - page
+                from_post:
+                  type: string
             examples:
               sample:
                 $ref: examples.json#/post_api_admin_v1_templates/request
@@ -5004,7 +5266,7 @@ paths:
   /api/admin/v1/posts/{id}/publish:
     post:
       operationId: post_api_admin_v1_posts_id_publish
-      summary: POST /api/admin/v1/posts/{id}/publish
+      summary: Publish a saved draft when review policy allows it
       security:
       - AdminSession: []
       tags:
@@ -5340,7 +5602,7 @@ paths:
   /api/admin/v1/posts/{id}/working-draft/publish:
     post:
       operationId: post_api_admin_v1_posts_id_working_draft_publish
-      summary: POST /api/admin/v1/posts/{id}/working-draft/publish
+      summary: Publish the saved changes to a live entry. Use If-Match with the latest working draft ETag.
       security:
       - AdminSession: []
       tags:
@@ -5468,7 +5730,7 @@ paths:
   /api/admin/v1/templates/{id}/create-post:
     post:
       operationId: post_api_admin_v1_templates_id_create_post
-      summary: POST /api/admin/v1/templates/{id}/create-post
+      summary: Create a draft of the template’s kind, including standalone pages
       security:
       - AdminSession: []
       tags:
@@ -6439,6 +6701,60 @@ components:
         - public, max-age=60
         - private, no-store
   parameters:
+    AnalyticsPath:
+      in: query
+      name: path
+      description: Normalized page path, such as /blog/hello. Use the exact panel key.
+      schema:
+        type: string
+    AnalyticsReferrer:
+      in: query
+      name: referrer
+      description: Referring hostname or Direct. Use the exact panel key.
+      schema:
+        type: string
+    AnalyticsCountry:
+      in: query
+      name: country
+      description: Two-letter country code or Unknown. Use the exact panel key.
+      schema:
+        type: string
+    AnalyticsDevice:
+      in: query
+      name: device
+      description: Desktop, Mobile or Tablet. Use the exact panel key.
+      schema:
+        type: string
+    AnalyticsBrowser:
+      in: query
+      name: browser
+      description: Browser family, such as Chrome. Use the exact panel key.
+      schema:
+        type: string
+    AnalyticsOs:
+      in: query
+      name: os
+      description: Operating system, such as Android. Use the exact panel key.
+      schema:
+        type: string
+    AnalyticsContent:
+      in: query
+      name: content
+      description: Published content ID. Use the exact panel key.
+      schema:
+        type: string
+    AnalyticsKind:
+      in: query
+      name: kind
+      description: Content type, post or page. Use the exact panel key.
+      schema:
+        type: string
+    AnalyticsLanguage:
+      in: query
+      name: language
+      description: Published entry locale, such as en. Use the exact panel key.
+      schema:
+        type: string
     IncludeBlocks:
       name: include
       in: query
@@ -6836,6 +7152,281 @@ components:
           message: The public API is disabled.
           details: null
   schemas:
+    SitePublishingSettings:
+      type: object
+      properties:
+        locale:
+          type: string
+          description: Default language tag included in available_locales.
+        available_locales:
+          type: array
+          items:
+            type: string
+        multilingual_enabled:
+          type: boolean
+        locale_profiles:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              label:
+                type: string
+              site_title:
+                type: string
+              description:
+                type: string
+              direction:
+                enum:
+                - auto
+                - ltr
+                - rtl
+        require_review_before_publish:
+          type: boolean
+          default: false
+          description: When true, require approval before publishing a draft.
+    ContentTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+        kind:
+          enum:
+          - post
+          - page
+        name:
+          type: string
+        locale:
+          type: string
+      required:
+      - id
+      - kind
+      - name
+    TemplateFieldGroup:
+      type: object
+      properties:
+        category_ids:
+          type: array
+          items:
+            type: string
+          description: Category IDs for post templates only.
+        fields:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+              label:
+                type: string
+              type:
+                type: string
+              required:
+                type: boolean
+              options:
+                type: array
+                items:
+                  type: string
+              instructions:
+                type: string
+              default: {}
+              min:
+                type: number
+              max:
+                type: number
+              step:
+                type: number
+            required:
+            - key
+            - label
+            - type
+      description: Only owners can configure fields. Read the resulting group with GET /api/admin/v1/custom-field-groups
+        and match template_id.
+    AnalyticsSettings:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        origin:
+          type: string
+          maxLength: 512
+          description: Exact public frontend origin. May be empty when disabled.
+        country_header:
+          type: boolean
+          description: Accept CF-IPCountry only from configured trusted proxies.
+    AnalyticsSettingsResponse:
+      type: object
+      properties:
+        settings:
+          $ref: '#/components/schemas/AnalyticsSettings'
+        last_view:
+          type: integer
+          minimum: 0
+          description: Unix milliseconds, or 0 if no views have arrived.
+        proxy_configured:
+          type: boolean
+      required:
+      - settings
+      - last_view
+      - proxy_configured
+    AnalyticsEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          pattern: ^[a-f0-9]{32}$
+          description: New random event ID per view. Reuse only for retries.
+        path:
+          type: string
+          pattern: ^/
+          description: Send a public pathname up to 512 bytes without query or fragment.
+        referrer:
+          type: string
+          description: Referring hostname only, or an empty string.
+        content_id:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{0,64}$
+          description: Published entry ID, or empty for automatic URL matching.
+      required:
+      - id
+      - path
+      additionalProperties: false
+    AnalyticsMetrics:
+      type: object
+      properties:
+        views:
+          type: integer
+          minimum: 0
+        visitors:
+          type: integer
+          minimum: 0
+        sessions:
+          type: integer
+          minimum: 0
+        bounces:
+          type: integer
+          minimum: 0
+      required:
+      - views
+      - visitors
+      - sessions
+      - bounces
+    AnalyticsPoint:
+      allOf:
+      - $ref: '#/components/schemas/AnalyticsMetrics'
+      - type: object
+        properties:
+          at:
+            type: integer
+            minimum: 0
+            description: UTC bucket start in Unix milliseconds.
+        required:
+        - at
+    AnalyticsRow:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        kind:
+          type: string
+        views:
+          type: integer
+          minimum: 0
+        visitors:
+          type: integer
+          minimum: 0
+      required:
+      - key
+      - label
+      - views
+      - visitors
+    AnalyticsOverview:
+      type: object
+      properties:
+        current:
+          $ref: '#/components/schemas/AnalyticsMetrics'
+        previous:
+          $ref: '#/components/schemas/AnalyticsMetrics'
+        online:
+          type: integer
+          minimum: 0
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnalyticsPoint'
+        panels:
+          type: object
+          properties:
+            path:
+              type: array
+              items:
+                $ref: '#/components/schemas/AnalyticsRow'
+              maxItems: 100
+            referrer:
+              type: array
+              items:
+                $ref: '#/components/schemas/AnalyticsRow'
+              maxItems: 100
+            country:
+              type: array
+              items:
+                $ref: '#/components/schemas/AnalyticsRow'
+              maxItems: 100
+            device:
+              type: array
+              items:
+                $ref: '#/components/schemas/AnalyticsRow'
+              maxItems: 100
+            browser:
+              type: array
+              items:
+                $ref: '#/components/schemas/AnalyticsRow'
+              maxItems: 100
+            os:
+              type: array
+              items:
+                $ref: '#/components/schemas/AnalyticsRow'
+              maxItems: 100
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/AnalyticsRow'
+              maxItems: 100
+            kind:
+              type: array
+              items:
+                $ref: '#/components/schemas/AnalyticsRow'
+              maxItems: 100
+            language:
+              type: array
+              items:
+                $ref: '#/components/schemas/AnalyticsRow'
+              maxItems: 100
+          required:
+          - path
+          - referrer
+          - country
+          - device
+          - browser
+          - os
+          - content
+          - kind
+          - language
+      required:
+      - current
+      - previous
+      - online
+      - points
+      - panels
+    AnalyticsRealtime:
+      type: object
+      properties:
+        online:
+          type: integer
+          minimum: 0
+      required:
+      - online
     CaptchaProvider:
       type: string
       enum:

@@ -28,6 +28,8 @@ for key, entry in catalog.items():
     if path.startswith("/api/v1/redirects/"):
         path = "/api/v1/redirects/{collection}/{slug}"
     operation = spec["paths"][path][entry["method"].lower()]
+    if resolve(operation.get("requestBody", {})).get("required") and "request" not in entry:
+        raise ValueError(f"{key} missing required request example")
     for field in ("request", "response"):
         if field not in entry:
             continue
@@ -38,7 +40,13 @@ for key, entry in catalog.items():
             body = resolve(operation["responses"][str(entry["status"])])
             media = entry["responseType"]
         schema = body["content"][media].get("schema", {})
+        value = entry[field]["value"]
+        if schema.get("contentMediaType") == "application/json" and "contentSchema" in schema:
+            if not isinstance(value, str):
+                raise ValueError(f"{key} {field} expected a JSON string")
+            value = json.loads(value)
+            schema = schema["contentSchema"]
         validator = Draft202012Validator({"$id": base + "?example", "components": spec["components"], **schema}, registry=registry)
-        for error in validator.iter_errors(entry[field]["value"]):
+        for error in validator.iter_errors(value):
             raise ValueError(f"{key} {field} {error.json_path}: {error.message}")
 print(f"Validated examples for {len(catalog)} HTTP operations.")

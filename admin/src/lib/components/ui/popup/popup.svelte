@@ -67,10 +67,13 @@
 	}
 	.pp-popup-caret {
 		position: absolute;
-		top: -16px;
-		width: 0;
-		height: 0;
-		border: 8px solid transparent;
-		border-bottom-color: #fff;
+		top: -6px;
+		width: 11px;
+		height: 11px;
+		transform: rotate(45deg);
+		background-color: inherit;
+		border-top: inherit;
+		border-left: inherit;
+		pointer-events: none;
 	}
 </style>
