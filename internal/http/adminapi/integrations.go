@@ -12,6 +12,7 @@ import (
 	"github.com/pocketpress/pocketpress/internal/http/middleware"
 	"github.com/pocketpress/pocketpress/internal/integrations"
 	"github.com/pocketpress/pocketpress/internal/media"
+	"github.com/pocketpress/pocketpress/internal/store"
 )
 
 func (h *Handler) SetIntegrations(s *integrations.Service) { h.integrations = s }
@@ -24,6 +25,9 @@ func (h *Handler) registerIntegrations(mux middleware.RouteRegistrar, owner, use
 	mux.Handle("POST "+path+"/smtp/test", guard.Handler(owner(h.testSMTP)))
 	mux.Handle("POST "+path+"/smtp/retry", guard.Handler(owner(h.retrySMTP)))
 	mux.Handle("PUT "+path+"/forms/{id}", guard.Handler(owner(h.saveFormEmail)))
+	mux.Handle("PUT "+path+"/unsplash", guard.Handler(owner(h.connectUnsplash)))
+	mux.Handle("GET "+path+"/unsplash/photos", user(h.unsplashImages))
+	mux.Handle("POST "+path+"/unsplash/import", guard.Handler(user(h.importUnsplash)))
 	mux.Handle("PUT "+path+"/pexels", guard.Handler(owner(h.connectPexels)))
 	mux.Handle("DELETE "+path+"/{service}", guard.Handler(owner(h.removeIntegration)))
 	mux.Handle("GET "+path+"/pexels/photos", user(h.stockImages))
@@ -38,6 +42,8 @@ func (h *Handler) integrationResult(w http.ResponseWriter, err error) {
 		middleware.WriteError(w, 400, "invalid_settings", "Check the provider, email addresses and form fields.")
 	case errors.Is(err, integrations.ErrStockDisabled):
 		middleware.WriteError(w, 409, "stock_disabled", err.Error())
+	case errors.Is(err, integrations.ErrUnsplash):
+		middleware.WriteError(w, 502, "unsplash_error", err.Error())
 	case errors.Is(err, integrations.ErrStock):
 		middleware.WriteError(w, 502, "pexels_error", err.Error())
 	default:
@@ -104,14 +110,56 @@ func (h *Handler) connectPexels(w http.ResponseWriter, r *http.Request) {
 	}
 	h.integrationResult(w, h.integrations.ConnectPexels(r.Context(), in.Token))
 }
-func (h *Handler) stockImages(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Cache-Control", "no-store")
+func stockParams(r *http.Request) (string, int) {
 	params := r.URL.Query()
 	page := 1
 	if params.Has("page") {
 		page, _ = strconv.Atoi(params.Get("page"))
 	}
-	photos, err := h.integrations.Search(r.Context(), strings.TrimSpace(params.Get("q")), page)
+	return strings.TrimSpace(params.Get("q")), page
+}
+func (h *Handler) connectUnsplash(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Token string `json:"token"`
+	}
+	if h.decode(w, r, &in) {
+		h.integrationResult(w, h.integrations.ConnectUnsplash(r.Context(), in.Token))
+	}
+}
+func (h *Handler) unsplashImages(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	query, page := stockParams(r)
+	photos, err := h.integrations.SearchUnsplash(r.Context(), query, page)
+	if err != nil {
+		h.integrationResult(w, err)
+		return
+	}
+	middleware.WriteJSON(w, 200, photos)
+}
+func (h *Handler) importUnsplash(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		ID       string `json:"id"`
+		FolderID string `json:"folder_id"`
+	}
+	if !h.decode(w, r, &in) {
+		return
+	}
+	u, _ := middleware.UserFromContext(r.Context())
+	item, err := h.integrations.LinkUnsplash(r.Context(), in.ID, in.FolderID, u.ID)
+	if errors.Is(err, store.ErrNotFound) {
+		h.handleMediaError(w, err, "Upload folder not found.")
+		return
+	}
+	if err != nil {
+		h.integrationResult(w, err)
+		return
+	}
+	h.writeMedia(w, http.StatusCreated, item)
+}
+func (h *Handler) stockImages(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	query, page := stockParams(r)
+	photos, err := h.integrations.Search(r.Context(), query, page)
 	if err != nil {
 		h.integrationResult(w, err)
 		return

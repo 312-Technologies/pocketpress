@@ -24,6 +24,7 @@ describe('activeKeyFromPath', () => {
 		['/settings/users', 'users'],
 		['/integrations', 'integrations'],
 		['/settings/general', 'general'],
+		['/settings/email', 'email'],
 		['/settings/webhooks', 'webhooks'],
 		['/login', null],
 		['/setup', null],
@@ -41,7 +42,7 @@ describe('NAV_ITEMS', () => {
 		const posts = NAV_ITEMS.find((item) => item.key === 'posts');
 		const settings = NAV_ITEMS.find((item) => item.key === 'settings');
 		expect(posts?.children?.map((link) => link.key)).toEqual(['all-posts', 'add-post', 'categories', 'tags']);
-		expect(settings?.children?.map((link) => link.key)).toEqual(['general', 'backups', 'api-keys', 'api', 'webhooks', 'custom-fields', 'agents']);
+		expect(settings?.children?.map((link) => link.key)).toEqual(['general', 'email', 'backups', 'api-keys', 'api', 'webhooks', 'custom-fields', 'agents']);
 		expect(NAV_ITEMS.filter((item) => item.ownerOnly).map((item) => item.key)).toEqual(['users', 'integrations', 'settings']);
 	});
 });

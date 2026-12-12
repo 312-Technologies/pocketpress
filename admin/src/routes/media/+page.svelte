@@ -11,6 +11,7 @@
 	import { Label } from '$lib/components/ui/label/index.js';
 	import Select from '$lib/components/ui/select/select.svelte';
 	import { allMedia, folderDestinations, isMediaCollection, moveMedia, unfiledMedia, type MediaFolder } from '$lib/media-folders';
+	import UnsplashCredit from '$lib/components/media/UnsplashCredit.svelte';
 	import MediaGrid from '$lib/components/media/MediaGrid.svelte';
 	import { ApiError, deleteMedia, updateMediaAlt, type Media, type MediaSort, type MediaOrder } from '$lib/api';
 	import { formatBytes } from '$lib/utils.js';
@@ -217,10 +218,9 @@
 							/>
 							<div>
 								<p class="truncate font-medium text-foreground">{selected.filename}</p>
+								{#if selected.unsplash}<UnsplashCredit photo={selected.unsplash} />{/if}
 								<p class="text-xs text-muted-foreground">
-									{selected.mime} &middot; {selected.width}&times;{selected.height} &middot; {formatBytes(
-										selected.size
-									)}
+									{selected.mime} &middot; {selected.width}&times;{selected.height} &middot; {selected.unsplash ? 'Linked' : formatBytes(selected.size)}
 								</p>
 							</div>
 

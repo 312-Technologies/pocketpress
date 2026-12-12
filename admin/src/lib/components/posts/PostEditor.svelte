@@ -62,6 +62,7 @@
 	} from '$lib/api';
 	import { PostEditorState } from '$lib/post-editor-state.svelte';
 	import { mediaPicker } from '$lib/media-picker-state.svelte';
+	import UnsplashCredit from '$lib/components/media/UnsplashCredit.svelte';
 	import MediaPicker from '$lib/components/media/MediaPicker.svelte';
 	import LexicalEditor, { type InsertedImage } from './LexicalEditor.svelte';
 	import EditorLayout from './EditorLayout.svelte';
@@ -861,7 +862,7 @@
 	async function insertImageFromMediaLibrary(): Promise<InsertedImage | null> {
 		const media = await mediaPicker.pick();
 		if (!media) return null;
-		return { src: media.url, alt: media.alt };
+		return { src: media.url, alt: media.alt, unsplash: media.unsplash };
 	}
 
 	function formatSavedAt(date: Date): string {
@@ -1269,6 +1270,7 @@
 									<p class="truncate text-[13px] text-stone-800">
 										{formState.coverImage.alt || 'Cover image'}
 									</p>
+									{#if formState.coverImage.unsplash}<UnsplashCredit photo={formState.coverImage.unsplash} />{/if}
 									<button
 										type="button"
 										onclick={pickCoverImage}

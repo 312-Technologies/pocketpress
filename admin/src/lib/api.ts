@@ -330,7 +330,10 @@ export type PostKind = 'post' | 'page';
 export type PostStatus = 'draft' | 'scheduled' | 'published' | 'archived';
 
 /** Media reference embedded on a post's cover_image/og_image (Phase 4 media contract). */
+export type UnsplashPhoto = { url: string; photographer: string; profile: string };
+
 export interface PostMediaRef {
+	unsplash?: UnsplashPhoto;
 	id: string;
 	url: string;
 	alt: string;
@@ -740,6 +743,7 @@ export function updateSettings(payload: SettingsPayload): Promise<{ settings: Se
 // ---------------------------------------------------------------------------
 
 export interface Media {
+	unsplash?: UnsplashPhoto;
 	folder_id?: string;
 	id: string;
 	url: string;

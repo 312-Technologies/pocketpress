@@ -57,6 +57,7 @@ type Settings struct {
 	PlunkBaseURL string           `json:"plunk_base_url,omitempty"`
 	SMTP         SMTP             `json:"smtp"`
 	SystemFrom   string           `json:"system_from"`
+	Unsplash     bool             `json:"unsplash"`
 	Pexels       bool             `json:"pexels"`
 	Rules        map[string]Rules `json:"rules"`
 	Failed       int              `json:"failed"`
@@ -108,6 +109,10 @@ func (s *Service) Settings(ctx context.Context) (Settings, error) {
 		return out, err
 	}
 	out.Pexels = count > 0
+	if err := s.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM integration_settings WHERE service='unsplash'").Scan(&count); err != nil {
+		return out, err
+	}
+	out.Unsplash = count > 0
 	if err := s.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM form_email_queue WHERE attempts>=3").Scan(&out.Failed); err != nil {
 		return out, err
 	}
@@ -207,7 +212,7 @@ func (s *Service) SaveSMTP(ctx context.Context, cfg SMTP) error {
 }
 
 func (s *Service) Disconnect(ctx context.Context, key string) error {
-	if key != "smtp" && key != "pexels" {
+	if key != "smtp" && key != "pexels" && key != "unsplash" {
 		return ErrInvalid
 	}
 	tx, err := s.db.BeginTx(ctx, nil)

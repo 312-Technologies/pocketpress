@@ -148,6 +148,9 @@ func (s *Service) Transform(ctx context.Context, id string, options ImageOptions
 	if err != nil {
 		return ImageVariant{}, err
 	}
+	if m.Unsplash != nil {
+		return ImageVariant{}, ErrUnsupportedImage
+	}
 	switch m.Mime {
 	case "image/jpeg", "image/png", "image/webp":
 	default:

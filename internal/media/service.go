@@ -350,7 +350,7 @@ func (s *Service) Delete(ctx context.Context, id string) error {
 		return ErrMediaInUse
 	}
 	driver := s.storageDriver(m.Storage)
-	if driver == nil {
+	if driver == nil && m.Unsplash == nil {
 		return fmt.Errorf("media storage driver %q is unavailable", m.Storage)
 	}
 
@@ -361,6 +361,9 @@ func (s *Service) Delete(ctx context.Context, id string) error {
 		return err
 	}
 
+	if m.Unsplash != nil {
+		return nil
+	}
 	if err := driver.Delete(ctx, m.FileKey); err != nil {
 		s.logger.Error("failed to delete stored media file",
 			slog.String("media_id", id), slog.String("error", err.Error()))
@@ -371,7 +374,7 @@ func (s *Service) Delete(ctx context.Context, id string) error {
 }
 
 // Open returns a media row and a reader for its stored bytes, for the
-// public file-serving route. The caller must Close the reader. Returns
+// public file-serving route. Linked images return a nil reader. Close any non-nil reader. Returns
 // store.ErrNotFound for an unknown id, or ErrNotFound if the DB row exists
 // but the driver has no matching object (e.g. it was deleted out of band).
 func (s *Service) Open(ctx context.Context, id string) (store.Media, io.ReadCloser, error) {
@@ -380,6 +383,9 @@ func (s *Service) Open(ctx context.Context, id string) (store.Media, io.ReadClos
 		return store.Media{}, nil, err
 	}
 
+	if m.Unsplash != nil {
+		return m, nil, nil
+	}
 	rc, err := s.openStoredFile(ctx, m)
 	if err != nil {
 		return store.Media{}, nil, err

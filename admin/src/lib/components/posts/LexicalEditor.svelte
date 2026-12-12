@@ -1,6 +1,7 @@
 <script lang="ts" module>
 	/** Image supplied to the editor — by URL prompt today, by the media browser later. */
 	export interface InsertedImage {
+		unsplash?: import('$lib/api').UnsplashPhoto;
 		src: string;
 		alt?: string;
 	}
@@ -49,6 +50,7 @@
 		$isRangeSelection as isRangeSelection,
 		$setSelection as setSelection,
 		$createParagraphNode as createParagraphNode,
+		$createTextNode as createTextNode,
 		$insertNodes as insertNodes,
 		$getNodeByKey as getNodeByKey,
 		FORMAT_TEXT_COMMAND,
@@ -92,6 +94,7 @@
 	import {
 		TOGGLE_LINK_COMMAND,
 		$toggleLink as toggleLinkNodes,
+		$createLinkNode as createLinkNode,
 		$isLinkNode as isLinkNode
 	} from '@lexical/link';
 	import {
@@ -199,7 +202,7 @@
 	let isLink = $state(false);
 	let contentEmpty = $state(true);
 	let editorFocused = $state(false);
-	let selectedImage = $state<{ key: string; alt: string; width?: number; alignment: ImageAlignment } | null>(null);
+	let selectedImage = $state<{ key: string; src: string; alt: string; width?: number; alignment: ImageAlignment } | null>(null);
 	let imageWidthInput = $state<HTMLInputElement>();
 	let imageToolbarTop = $state(0);
 	let cancelImageResize: (() => void) | null = null;
@@ -314,7 +317,7 @@
 			const key = selectedImage.key;
 			const node = getNodeByKey(key);
 			if (isImageNode(node)) {
-				selectedImage = { key, alt: node.getAltText(), ...node.getLayout() };
+				selectedImage = { key, src: node.getSource(), alt: node.getAltText(), ...node.getLayout() };
 				activeBlockKey = key;
 				return;
 			}
@@ -685,7 +688,7 @@
 			if (!isImageNode(node)) return;
 			clearImageSelection();
 			const key = node.getKey();
-			selectedImage = { key, alt: node.getAltText(), ...node.getLayout() };
+			selectedImage = { key, src: node.getSource(), alt: node.getAltText(), ...node.getLayout() };
 			image.setAttribute('data-selected', '');
 			closeBlockMenu();
 			const selection = createNodeSelection();
@@ -998,7 +1001,19 @@
 		const result = await provider();
 		if (!result || !result.src) return;
 		editor.update(() => {
-			insertNodes([createImageNode({ src: result.src, alt: result.alt ?? '' })]);
+			const image = createImageNode({ src: result.src, alt: result.alt ?? '' });
+			const credit = result.unsplash;
+			if (!credit) {
+				insertNodes([image]);
+				return;
+			}
+			const caption = createParagraphNode().append(
+				createTextNode('Photo by '),
+				createLinkNode(credit.profile).append(createTextNode(credit.photographer)),
+				createTextNode(' on '),
+				createLinkNode('https://unsplash.com/?utm_source=pocketpress&utm_medium=referral').append(createTextNode('Unsplash'))
+			);
+			insertNodes([image, caption]);
 		});
 	}
 
@@ -1319,7 +1334,9 @@
 				<span aria-hidden="true">px</span>
 			</label>
 			<Button variant="ghost" size="sm" class="h-7" disabled={selectedImage.width === undefined} onclick={() => updateImage({ width: undefined })}>Reset</Button>
-			<Button variant="ghost" size="sm" class="h-7" onclick={openCrop}><Icon name="crop" /> Crop</Button>
+			{#if !selectedImage.src.startsWith('https://images.unsplash.com/')}
+					<Button variant="ghost" size="sm" class="h-7" onclick={openCrop}><Icon name="crop" /> Crop</Button>
+				{/if}
 			<label class="flex items-center gap-1.5 px-1">
 				<span>Alt text</span>
 				<input data-image-alt type="text" value={selectedImage.alt}

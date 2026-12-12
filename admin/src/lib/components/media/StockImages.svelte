@@ -5,27 +5,34 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 
-	type Photo = { id: number; alt: string; url: string; photographer: string; src: { medium: string } };
+	type Photo = { id: number | string; alt: string; url: string; photographer: string; src: { medium: string } };
 	type Results = { photos: Photo[]; total_results: number };
-	const path = '/integrations/pexels';
-	let { folder, onClose, onImport }: {
+	type Provider = 'pexels' | 'unsplash';
+	const sources: Provider[] = ['pexels', 'unsplash'];
+	const names = { pexels: 'Pexels', unsplash: 'Unsplash' };
+	let { folder, onClose, onImport, initialProvider = 'pexels' }: {
+		initialProvider?: Provider;
 		folder: string;
 		onClose: () => void;
 		onImport: (media: Media) => void;
 	} = $props();
 
+	let provider = $state<Provider>('pexels');
+	const name = $derived(names[provider]);
+	const path = $derived('/integrations/' + provider);
 	let input = $state('');
 	let query = $state('');
 	let page = $state(1);
 	let results = $state<Results>();
 	let busy = $state(false);
-	let importing = $state<number>();
+	let importing = $state<number | string>();
 	let disabled = $state(false);
 	let error = $state('');
 
 	async function search(q: string, next: number) {
 		if (busy || importing) return;
 		busy = true;
+		disabled = false;
 		error = '';
 		try {
 			const params = new URLSearchParams({ q, page: String(next) });
@@ -40,7 +47,7 @@
 		}
 	}
 
-	async function add(id: number) {
+	async function add(id: number | string) {
 		if (busy || importing) return;
 		error = '';
 		importing = id;
@@ -56,23 +63,39 @@
 		}
 	}
 
-	onMount(() => { void search('', 1); });
+	function switchProvider(value: Provider) {
+		provider = value;
+		results = undefined;
+		void search(input.trim(), 1);
+	}
+
+	onMount(() => {
+		provider = initialProvider;
+		void search('', 1).then(() => {
+			if (disabled && provider === 'pexels') switchProvider('unsplash');
+		});
+	});
 </script>
 
 <section class="space-y-4 p-4 text-[13px]" aria-label="Stock images">
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<Button size="sm" disabled={!!importing} onclick={onClose}>← Media library</Button>
-		<a class="underline" href="https://www.pexels.com/" target="_blank" rel="noreferrer">Photos provided by Pexels</a>
+		<div class="flex items-center gap-1" role="group" aria-label="Photo provider">
+			{#each sources as id}
+				<Button size="sm" variant={provider === id ? 'primary' : 'ghost'} aria-pressed={provider === id}
+					disabled={busy || !!importing} onclick={() => { if (provider !== id) switchProvider(id); }}>{names[id]}</Button>
+			{/each}
+		</div>
 	</div>
 	{#if disabled}
 		{#if auth.user?.role === 'owner'}
-			<Button size="sm" href="/integrations">Connect Pexels in Integrations</Button>
+			<Button size="sm" href="/integrations">Connect {name} in Integrations</Button>
 		{:else}
-			<p>The site owner can enable Pexels in Integrations.</p>
+			<p>The site owner can enable {name} in Integrations.</p>
 		{/if}
 	{:else}
 		<div class="flex items-center gap-2">
-			<Input bind:value={input} aria-label="Search Pexels" maxlength={200} placeholder="Search Pexels photos…"
+			<Input bind:value={input} aria-label={"Search " + name} maxlength={200} placeholder={"Search " + name + " photos…"}
 				onkeydown={event => { if (event.key === 'Enter') { event.preventDefault(); void search(input.trim(), 1); } }} />
 			<Button variant="primary" disabled={busy || !!importing} onclick={() => search(input.trim(), 1)}>Search</Button>
 		</div>
@@ -87,7 +110,11 @@
 							<img src={photo.src.medium} alt={photo.alt} referrerpolicy="no-referrer" loading="lazy" class="size-full object-cover" />
 							<span class="absolute right-2 bottom-2 rounded-md bg-black/75 px-2 py-1 text-xs text-white group-hover:bg-black">{importing === photo.id ? 'Importing…' : 'Import'}</span>
 						</button>
-						<a href={photo.url} class="mt-1 block truncate text-xs text-muted-foreground hover:underline" target="_blank" rel="noreferrer">{photo.photographer}</a>
+						<p class="mt-1 truncate text-xs text-muted-foreground">
+							<a href={photo.url} class="hover:underline" target="_blank" rel="noreferrer">{photo.photographer}</a>
+							on <a class="hover:underline" target="_blank" rel="noreferrer"
+								href={provider === 'unsplash' ? 'https://unsplash.com/?utm_source=pocketpress&utm_medium=referral' : 'https://www.pexels.com/'}>{name}</a>
+						</p>
 					</div>
 				{:else}
 					<p class="col-span-full">No photos found.</p>

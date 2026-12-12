@@ -12,7 +12,7 @@ import (
 )
 
 var (
-	ErrStockDisabled = errors.New("connect Pexels in Integrations to search stock images")
+	ErrStockDisabled = errors.New("Connect the stock photo provider in Integrations first.")
 	ErrStock         = errors.New("Pexels request failed. Check your API key and quota, then try again")
 )
 

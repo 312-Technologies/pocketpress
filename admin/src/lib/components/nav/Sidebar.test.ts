@@ -54,6 +54,7 @@ describe('Sidebar', () => {
 		render(Sidebar, { pathname: '/settings/webhooks' });
 		expect(screen.getByRole('link', { name: 'Users' })).toHaveAttribute('href', '/settings/users');
 		expect(screen.getByRole('link', { name: 'General' })).toHaveAttribute('href', '/settings/general');
+		expect(screen.getByRole('link', { name: 'Email' })).toHaveAttribute('href', '/settings/email');
 		expect(screen.getByRole('link', { name: 'Webhooks' })).toHaveAttribute('aria-current', 'page');
 	});
 

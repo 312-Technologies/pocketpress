@@ -34,23 +34,25 @@ const multipartMemory = 10 << 20 // 10 MiB
 
 // mediaDTO is the frozen MEDIA shape.
 type mediaDTO struct {
-	FolderID  string    `json:"folder_id,omitempty"`
-	ID        string    `json:"id"`
-	URL       string    `json:"url"`
-	Filename  string    `json:"filename"`
-	Mime      string    `json:"mime"`
-	Size      int64     `json:"size"`
-	Width     *int      `json:"width"`
-	Height    *int      `json:"height"`
-	Alt       string    `json:"alt"`
-	CreatedAt time.Time `json:"created_at"`
+	Unsplash  *store.UnsplashPhoto `json:"unsplash,omitempty"`
+	FolderID  string               `json:"folder_id,omitempty"`
+	ID        string               `json:"id"`
+	URL       string               `json:"url"`
+	Filename  string               `json:"filename"`
+	Mime      string               `json:"mime"`
+	Size      int64                `json:"size"`
+	Width     *int                 `json:"width"`
+	Height    *int                 `json:"height"`
+	Alt       string               `json:"alt"`
+	CreatedAt time.Time            `json:"created_at"`
 }
 
 func toMediaDTO(m store.Media) mediaDTO {
 	return mediaDTO{
+		Unsplash:  m.Unsplash,
 		FolderID:  m.FolderID,
 		ID:        m.ID,
-		URL:       mediaFileURL(m.ID, m.OriginalName),
+		URL:       m.PublicURL(),
 		Filename:  m.OriginalName,
 		Mime:      m.Mime,
 		Size:      m.Size,
@@ -243,6 +245,10 @@ func (h *Handler) serveFile(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		h.serverError(w, err)
+		return
+	}
+	if m.Unsplash != nil {
+		http.Redirect(w, r, m.PublicURL(), http.StatusFound)
 		return
 	}
 	defer rc.Close()

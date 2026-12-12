@@ -2,7 +2,6 @@ package publicapi
 
 import (
 	"encoding/json"
-	"net/url"
 	"time"
 
 	"github.com/pocketpress/pocketpress/internal/content"
@@ -40,10 +39,11 @@ type termDTO struct {
 // coverImageDTO is a post's cover image. A nil *coverImageDTO serializes as
 // JSON null (no cover image set).
 type coverImageDTO struct {
-	URL    string `json:"url"`
-	Width  *int   `json:"width"`
-	Height *int   `json:"height"`
-	Alt    string `json:"alt"`
+	Unsplash *store.UnsplashPhoto `json:"unsplash,omitempty"`
+	URL      string               `json:"url"`
+	Width    *int                 `json:"width"`
+	Height   *int                 `json:"height"`
+	Alt      string               `json:"alt"`
 }
 
 // seoDTO holds a post's SEO metadata. Each field is null when the
@@ -152,10 +152,11 @@ func toCoverImageDTO(m *store.Media) *coverImageDTO {
 		return nil
 	}
 	return &coverImageDTO{
-		URL:    fileURL(m.ID, m.OriginalName),
-		Width:  m.Width,
-		Height: m.Height,
-		Alt:    m.Alt,
+		Unsplash: m.Unsplash,
+		URL:      m.PublicURL(),
+		Width:    m.Width,
+		Height:   m.Height,
+		Alt:      m.Alt,
 	}
 }
 
@@ -198,21 +199,12 @@ func toTagDTO(t store.Tag) tagDTO {
 	return tagDTO{ID: t.ID, Name: t.Name, Slug: t.Slug}
 }
 
-// fileURL builds the relative public URL for a stored media object, e.g.
-// "/api/files/{id}/{name}" — the same GET /api/files/{id}/{name...} route
-// the admin API's media serving uses. The url-escaped original name riding
-// along after the id is purely cosmetic (a human- and
-// browser-download-friendly filename); only the id resolves the file.
-func fileURL(id, originalName string) string {
-	return "/api/files/" + id + "/" + url.PathEscape(originalName)
-}
-
 // mediaURLOrNil returns m's public file URL, or nil when m is unset.
 func mediaURLOrNil(m *store.Media) *string {
 	if m == nil {
 		return nil
 	}
-	u := fileURL(m.ID, m.OriginalName)
+	u := m.PublicURL()
 	return &u
 }
 

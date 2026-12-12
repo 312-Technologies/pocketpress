@@ -32,11 +32,12 @@ type termRefDTO struct {
 // og_image: just enough to render an <img> without a second round trip to
 // GET /media/{id}. A nil *mediaRefDTO serializes as JSON null.
 type mediaRefDTO struct {
-	ID     string `json:"id"`
-	URL    string `json:"url"`
-	Alt    string `json:"alt"`
-	Width  *int   `json:"width"`
-	Height *int   `json:"height"`
+	Unsplash *store.UnsplashPhoto `json:"unsplash,omitempty"`
+	ID       string               `json:"id"`
+	URL      string               `json:"url"`
+	Alt      string               `json:"alt"`
+	Width    *int                 `json:"width"`
+	Height   *int                 `json:"height"`
 }
 
 // toMediaRefDTO builds the embedded post cover_image/og_image shape from a
@@ -47,11 +48,12 @@ func toMediaRefDTO(m *store.Media) *mediaRefDTO {
 		return nil
 	}
 	return &mediaRefDTO{
-		ID:     m.ID,
-		URL:    mediaFileURL(m.ID, m.OriginalName),
-		Alt:    m.Alt,
-		Width:  m.Width,
-		Height: m.Height,
+		Unsplash: m.Unsplash,
+		ID:       m.ID,
+		URL:      m.PublicURL(),
+		Alt:      m.Alt,
+		Width:    m.Width,
+		Height:   m.Height,
 	}
 }
 

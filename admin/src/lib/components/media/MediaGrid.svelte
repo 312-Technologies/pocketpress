@@ -36,6 +36,7 @@
 	 */
 	import { onMount, untrack } from 'svelte';
 	import MediaFolders from './MediaFolders.svelte';
+	import UnsplashCredit from '$lib/components/media/UnsplashCredit.svelte';
 	import StockImages from './StockImages.svelte';
 	import MediaTree from './MediaTree.svelte';
 	import { allMedia, folderDrop, folderPath, isMediaCollection, mediaDragType, mediaFolderFilter, moveMedia, unfiledMedia } from '$lib/media-folders';
@@ -110,9 +111,9 @@
 	});
 	const showDetails = $derived(manageFolders && view === 'details');
 
-	let stock = $state(false);
+	let stock = $state<'pexels' | 'unsplash' | null>(null);
 	function imported(item: Media) {
-		stock = false;
+		stock = null;
 		if (manageFolders) void load();
 		onSelect?.(item);
 	}
@@ -203,7 +204,8 @@
 	});
 
 	onMount(() => {
-		if (manageFolders && new URLSearchParams(location.search).get('stock') === 'pexels') stock = true;
+		const source = new URLSearchParams(location.search).get('stock');
+		if (manageFolders && (source === 'pexels' || source === 'unsplash')) stock = source;
 		if (autofocusSearch) searchInputEl?.focus();
 		if (typeof matchMedia === 'function' && matchMedia('(max-width: 639px)').matches) showTree = false;
 		return () => { clearTimeout(searchTimeout); requestVersion++; };
@@ -294,9 +296,9 @@
 
 <div class="overflow-hidden rounded-lg border border-border bg-card">
 	{#if stock}
-		<StockImages folder={isMediaCollection(folderId) ? '' : folderId} onClose={() => stock = false} onImport={imported} />
+		<StockImages initialProvider={stock} folder={isMediaCollection(folderId) ? '' : folderId} onClose={() => stock = null} onImport={imported} />
 	{/if}
-	<div hidden={stock}>
+	<div hidden={!!stock}>
 	<div class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2.5 compact:py-2">
 		{#if manageFolders}
 			<Button variant="outline" size="icon" aria-label="Folder navigation" aria-expanded={showTree} title="Toggle folder navigation"
@@ -323,7 +325,7 @@
 						onclick={() => onViewChange?.('grid')}><Icon name="grid" /></Button>
 				</div>
 			{/if}
-			<Button size="sm" disabled={uploading} onclick={() => stock = true}>Stock images</Button>
+			<Button size="sm" disabled={uploading} onclick={() => stock = 'pexels'}>Stock images</Button>
 			<input
 				bind:this={fileInputEl}
 				type="file"
@@ -418,11 +420,12 @@
 										{#if !showFileLocation}<span class="text-[10px] font-normal text-muted-foreground">{item.width}×{item.height}</span>{/if}
 									</span>
 								</button>
+								{#if item.unsplash}<UnsplashCredit photo={item.unsplash} />{/if}
 								{#if showFileLocation}
 									<button type="button" class="file-location" title={containingFolder(item)}
 										aria-label={`Open containing folder for ${item.filename}`} onclick={() => navigateFolder(item.folder_id ?? '')}>{containingFolder(item)}</button>
 								{/if}</td>
-								<td>{imageType(item.mime)}</td><td>{formatBytes(item.size)}</td><td><time datetime={item.created_at}>{dateFormat.format(new Date(item.created_at))}</time></td>
+								<td>{imageType(item.mime)}</td><td>{item.unsplash ? 'Linked' : formatBytes(item.size)}</td><td><time datetime={item.created_at}>{dateFormat.format(new Date(item.created_at))}</time></td>
 							</tr>
 						{/each}
 					</tbody>
@@ -440,35 +443,38 @@
 					</button>
 				{/each}
 				{#each media as item (item.id)}
-					<button
-						type="button"
-						class={cn(
-							'min-w-0 overflow-hidden rounded-md border bg-card text-left transition-colors focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-primary',
-							item.id === selectedId
-								? 'border-primary bg-accent'
-								: 'border-border hover:border-foreground/40'
-						)}
-						draggable={manageFolders}
-						ondragstart={(event) => startMediaDrag(event, item)}
-						ondragend={() => { dragged = null; }}
-						aria-pressed={item.id === selectedId}
-						onclick={() => onSelect?.(item)}
-					>
-						<img
-							src={item.url}
-							draggable="false"
-							alt={item.alt}
-							loading="lazy"
-							class="aspect-[4/3] w-full border-b border-border bg-muted object-cover"
-						/>
-						<div class="space-y-0.5 px-2.5 py-2">
-							<p class="truncate text-xs font-medium text-foreground">{item.filename}</p>
-								{#if showFileLocation}<p class="truncate text-[11px] text-muted-foreground" title={containingFolder(item)}>{containingFolder(item)}</p>{/if}
-							<p class="text-[11px] tabular-nums text-muted-foreground">
-								{item.width}&times;{item.height} &middot; {formatBytes(item.size)}
-							</p>
-						</div>
-					</button>
+					<div class="min-w-0 space-y-1">
+						<button
+							type="button"
+							class={cn(
+								'w-full min-w-0 overflow-hidden rounded-md border bg-card text-left transition-colors focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-primary',
+								item.id === selectedId
+									? 'border-primary bg-accent'
+									: 'border-border hover:border-foreground/40'
+							)}
+							draggable={manageFolders}
+							ondragstart={(event) => startMediaDrag(event, item)}
+							ondragend={() => { dragged = null; }}
+							aria-pressed={item.id === selectedId}
+							onclick={() => onSelect?.(item)}
+						>
+							<img
+								src={item.url}
+								draggable="false"
+								alt={item.alt}
+								loading="lazy"
+								class="aspect-[4/3] w-full border-b border-border bg-muted object-cover"
+							/>
+							<div class="space-y-0.5 px-2.5 py-2">
+								<p class="truncate text-xs font-medium text-foreground">{item.filename}</p>
+									{#if showFileLocation}<p class="truncate text-[11px] text-muted-foreground" title={containingFolder(item)}>{containingFolder(item)}</p>{/if}
+								<p class="text-[11px] tabular-nums text-muted-foreground">
+									{item.width}&times;{item.height} &middot; {item.unsplash ? 'Linked' : formatBytes(item.size)}
+								</p>
+							</div>
+						</button>
+						{#if item.unsplash}<UnsplashCredit photo={item.unsplash} />{/if}
+					</div>
 				{/each}
 			</div>
 		{/if}

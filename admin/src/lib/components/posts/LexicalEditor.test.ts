@@ -106,6 +106,23 @@ describe('LexicalEditor', () => {
 		await waitFor(() => expect(onChange.mock.lastCall?.[1]).toContain('/api/files/demo/image.png'));
 	});
 
+	it('keeps the original Unsplash URL and linked photographer credit in published HTML', async () => {
+		const url = 'https://images.unsplash.com/photo-sky?ixid=test&w=1080';
+		const unsplash = { url, photographer: 'Ada', profile: 'https://unsplash.com/@ada?utm_source=pocketpress&utm_medium=referral' };
+		const onInsertImage = vi.fn().mockResolvedValue({ src: url, alt: 'Night sky', unsplash });
+		const onChange = vi.fn();
+		render(LexicalEditor, { props: { onInsertImage, onChange } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Add Media' }));
+		await waitFor(() => expect(onChange.mock.lastCall?.[1]).toContain('unsplash.com/@ada'));
+		const body = new DOMParser().parseFromString(onChange.mock.lastCall![1], 'text/html');
+		expect(body.querySelector('img')?.src).toBe(url);
+		expect(body.querySelector('a')?.href).toBe(unsplash.profile);
+		expect(body.body.textContent).toContain('Photo by Ada on Unsplash');
+		await fireEvent.click(screen.getByAltText('Night sky'));
+		expect(screen.getByRole('button', { name: 'Reset' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Crop' })).not.toBeInTheDocument();
+	});
+
 	it('filters published forms in the picker and embeds the live name and slug', async () => {
 		const forms = [
 			{ id: 'hidden', draft: { name: 'Staff questionnaire', slug: 'staff' }, published: null },
