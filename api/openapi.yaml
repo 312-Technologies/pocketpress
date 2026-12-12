@@ -5865,6 +5865,392 @@ paths:
             examples:
               sample:
                 $ref: examples.json#/put_api_admin_v1_settings_branding/request
+  /api/admin/v1/integrations:
+    get:
+      operationId: getIntegrations
+      summary: Read connection settings, notification rules and active storage without credentials
+      tags:
+      - Integrations
+      security:
+      - AdminSession: []
+      responses:
+        '200':
+          description: Read connection settings, notification rules and active storage without credentials
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  settings:
+                    type: object
+                    properties:
+                      smtp:
+                        type: object
+                        properties:
+                          provider:
+                            type: string
+                          from:
+                            type: string
+                          base_url:
+                            type: string
+                          region:
+                            type: string
+                      plunk_base_url:
+                        type: string
+                      system_from:
+                        type: string
+                      pexels:
+                        type: boolean
+                      failed:
+                        type: integer
+                      rules:
+                        type: object
+                        additionalProperties:
+                          type: object
+                          properties:
+                            recipient:
+                              type: string
+                            email_field:
+                              type: string
+                  storage:
+                    type: object
+                    properties:
+                      driver:
+                        type: string
+                        enum:
+                        - local
+                        - s3
+                      available:
+                        type: boolean
+                      max_upload_mb:
+                        type: integer
+              examples:
+                sample:
+                  $ref: examples.json#/get_api_admin_v1_integrations/response
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      x-examples:
+      - examples.json#/get_api_admin_v1_integrations
+  /api/admin/v1/integrations/smtp:
+    put:
+      operationId: saveFormEmailProvider
+      summary: Configure the form email provider
+      tags:
+      - Integrations
+      security:
+      - AdminSession: []
+      description: For self-hosted Plunk use a public HTTPS base URL or the server-pinned PP_PLUNK_BASE_URL.
+        SES requires region, access_key_id and the secret access key in token. Omit both credentials to retain
+        them for the same provider and endpoint. The system option uses the server SMTP configuration.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                provider:
+                  type: string
+                  enum:
+                  - plunk
+                  - ses
+                  - brevo
+                  - mailersend
+                  - smtp2go
+                  - resend
+                  - lettr
+                  - postmark
+                  - sendgrid
+                  - system
+                from:
+                  type: string
+                base_url:
+                  type: string
+                region:
+                  type: string
+                token:
+                  type: string
+                  writeOnly: true
+                access_key_id:
+                  type: string
+                  writeOnly: true
+              required:
+              - provider
+            examples:
+              sample:
+                $ref: examples.json#/put_api_admin_v1_integrations_smtp/request
+      responses:
+        '204':
+          description: Success with no response body.
+        '400':
+          $ref: '#/components/responses/AdminBadRequest'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      x-examples:
+      - examples.json#/put_api_admin_v1_integrations_smtp
+  /api/admin/v1/integrations/smtp/test:
+    post:
+      operationId: testFormEmailProvider
+      summary: Send a test email to the signed-in owner
+      tags:
+      - Integrations
+      security:
+      - AdminSession: []
+      responses:
+        '204':
+          description: Success with no response body.
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '502':
+          description: The provider did not accept the email.
+      x-examples:
+      - examples.json#/post_api_admin_v1_integrations_smtp_test
+  /api/admin/v1/integrations/smtp/retry:
+    post:
+      operationId: retryFormEmail
+      summary: Requeue deliveries that exhausted their retries
+      tags:
+      - Integrations
+      security:
+      - AdminSession: []
+      responses:
+        '204':
+          description: Success with no response body.
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      x-examples:
+      - examples.json#/post_api_admin_v1_integrations_smtp_retry
+  /api/admin/v1/integrations/forms/{id}:
+    put:
+      operationId: saveFormEmailRules
+      summary: Set team notifications and visitor confirmations independently
+      tags:
+      - Integrations
+      security:
+      - AdminSession: []
+      description: Use the visitor email field key for email_field. An omitted or empty value disables the
+        corresponding notification.
+      parameters:
+      - $ref: '#/components/parameters/AdminResourceID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                recipient:
+                  type: string
+                email_field:
+                  type: string
+            examples:
+              sample:
+                $ref: examples.json#/put_api_admin_v1_integrations_forms_id/request
+      responses:
+        '204':
+          description: Success with no response body.
+        '400':
+          $ref: '#/components/responses/AdminBadRequest'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/AdminNotFound'
+      x-examples:
+      - examples.json#/put_api_admin_v1_integrations_forms_id
+  /api/admin/v1/integrations/{service}:
+    delete:
+      operationId: disconnectIntegration
+      summary: Disconnect a provider
+      tags:
+      - Integrations
+      security:
+      - AdminSession: []
+      description: Disconnecting smtp removes notification rules and queued emails. Imported images remain
+        in the media library after disconnecting Pexels.
+      parameters:
+      - name: service
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - smtp
+          - pexels
+      responses:
+        '204':
+          description: Success with no response body.
+        '400':
+          $ref: '#/components/responses/AdminBadRequest'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      x-examples:
+      - examples.json#/delete_api_admin_v1_integrations_service
+  /api/admin/v1/integrations/pexels:
+    put:
+      operationId: savePexelsKey
+      summary: Validate and save a Pexels API key
+      tags:
+      - Integrations
+      security:
+      - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  writeOnly: true
+              required:
+              - token
+            examples:
+              sample:
+                $ref: examples.json#/put_api_admin_v1_integrations_pexels/request
+      responses:
+        '204':
+          description: Success with no response body.
+        '400':
+          $ref: '#/components/responses/AdminBadRequest'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '502':
+          description: Pexels could not complete the request.
+      x-examples:
+      - examples.json#/put_api_admin_v1_integrations_pexels
+  /api/admin/v1/integrations/pexels/photos:
+    get:
+      operationId: searchStockPhotos
+      summary: Search Pexels or omit the query for curated images
+      tags:
+      - Integrations
+      security:
+      - AdminSession: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 200
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 1
+      responses:
+        '200':
+          description: Search Pexels or omit the query for curated images
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  photos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        alt:
+                          type: string
+                        url:
+                          type: string
+                        photographer:
+                          type: string
+                        src:
+                          type: object
+                          properties:
+                            medium:
+                              type: string
+                            large2x:
+                              type: string
+                  total_results:
+                    type: integer
+              examples:
+                sample:
+                  $ref: examples.json#/get_api_admin_v1_integrations_pexels_photos/response
+        '400':
+          $ref: '#/components/responses/AdminBadRequest'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Pexels is disconnected.
+        '502':
+          description: Pexels could not complete the request.
+      x-examples:
+      - examples.json#/get_api_admin_v1_integrations_pexels_photos
+  /api/admin/v1/integrations/pexels/import:
+    post:
+      operationId: importStockPhoto
+      summary: Import a Pexels photo into the media library
+      tags:
+      - Integrations
+      security:
+      - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: integer
+                  minimum: 1
+                folder_id:
+                  type: string
+              required:
+              - id
+            examples:
+              sample:
+                $ref: examples.json#/post_api_admin_v1_integrations_pexels_import/request
+      responses:
+        '201':
+          description: Import a Pexels photo into the media library
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  media:
+                    $ref: '#/components/schemas/LibraryMedia'
+              examples:
+                sample:
+                  $ref: examples.json#/post_api_admin_v1_integrations_pexels_import/response
+        '400':
+          $ref: '#/components/responses/AdminBadRequest'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Pexels is disconnected.
+        '502':
+          description: Pexels could not complete the request.
+      x-examples:
+      - examples.json#/post_api_admin_v1_integrations_pexels_import
 components:
   securitySchemes:
     AdminSession:

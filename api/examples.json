@@ -1,4 +1,196 @@
 {
+  "get_api_admin_v1_integrations": {
+    "method": "GET",
+    "path": "/api/admin/v1/integrations",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "summary": "Read connection settings, notification rules and active storage without credentials",
+    "response": {
+      "value": {
+        "settings": {
+          "smtp": {
+            "provider": "plunk",
+            "from": "forms@example.org",
+            "base_url": "https://api.example.org"
+          },
+          "system_from": "",
+          "pexels": false,
+          "failed": 0,
+          "rules": {}
+        },
+        "storage": {
+          "driver": "local",
+          "available": true,
+          "max_upload_mb": 10
+        }
+      }
+    }
+  },
+  "put_api_admin_v1_integrations_smtp": {
+    "method": "PUT",
+    "path": "/api/admin/v1/integrations/smtp",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "Configure the form email provider",
+    "request": {
+      "value": {
+        "provider": "plunk",
+        "from": "forms@example.org",
+        "base_url": "https://api.example.org",
+        "token": "sk_EXAMPLE"
+      }
+    }
+  },
+  "post_api_admin_v1_integrations_smtp_test": {
+    "method": "POST",
+    "path": "/api/admin/v1/integrations/smtp/test",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "Send a test email to the signed-in owner"
+  },
+  "post_api_admin_v1_integrations_smtp_retry": {
+    "method": "POST",
+    "path": "/api/admin/v1/integrations/smtp/retry",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "Requeue deliveries that exhausted their retries"
+  },
+  "put_api_admin_v1_integrations_forms_id": {
+    "method": "PUT",
+    "path": "/api/admin/v1/integrations/forms/{id}",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "Set team notifications and visitor confirmations independently",
+    "request": {
+      "value": {
+        "recipient": "team@example.org",
+        "email_field": "email"
+      }
+    }
+  },
+  "delete_api_admin_v1_integrations_service": {
+    "method": "DELETE",
+    "path": "/api/admin/v1/integrations/{service}",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "Disconnect a provider"
+  },
+  "put_api_admin_v1_integrations_pexels": {
+    "method": "PUT",
+    "path": "/api/admin/v1/integrations/pexels",
+    "access": "Owner session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 204,
+    "responseType": "",
+    "summary": "Validate and save a Pexels API key",
+    "request": {
+      "value": {
+        "token": "EXAMPLE_PEXELS_KEY"
+      }
+    }
+  },
+  "get_api_admin_v1_integrations_pexels_photos": {
+    "method": "GET",
+    "path": "/api/admin/v1/integrations/pexels/photos",
+    "access": "Admin session",
+    "query": {
+      "q": "lake",
+      "page": 1
+    },
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "summary": "Search Pexels or omit the query for curated images",
+    "response": {
+      "value": {
+        "photos": [
+          {
+            "id": 42,
+            "alt": "Lake",
+            "url": "https://www.pexels.com/photo/42/",
+            "photographer": "Ada",
+            "src": {
+              "medium": "https://images.pexels.com/photos/42/preview.jpg",
+              "large2x": "https://images.pexels.com/photos/42/large.jpg"
+            }
+          }
+        ],
+        "total_results": 1
+      }
+    }
+  },
+  "post_api_admin_v1_integrations_pexels_import": {
+    "method": "POST",
+    "path": "/api/admin/v1/integrations/pexels/import",
+    "access": "Admin session",
+    "query": {},
+    "headers": {
+      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Content-Type": "application/json"
+    },
+    "status": 201,
+    "responseType": "application/json",
+    "summary": "Import a Pexels photo into the media library",
+    "request": {
+      "value": {
+        "id": 42,
+        "folder_id": ""
+      }
+    },
+    "response": {
+      "value": {
+        "media": {
+          "id": "01a2639a-4b5c-7052-b6f5-162fe9ba1b77",
+          "url": "/api/files/01a2639a-4b5c-7052-b6f5-162fe9ba1b77/pexels-42.png",
+          "filename": "pexels-42.png",
+          "mime": "image/png",
+          "size": 84,
+          "width": 4,
+          "height": 3,
+          "alt": "Lake",
+          "created_at": "2026-12-11T05:36:25.948257Z"
+        }
+      }
+    }
+  },
   "put_api_admin_v1_categories_id_template": {
     "method": "PUT",
     "path": "/api/admin/v1/categories/{id}/template",
