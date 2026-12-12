@@ -6,6 +6,7 @@
 	import crop from 'iconoir/icons/crop.svg';
 	import database from 'iconoir/icons/regular/database.svg';
 	import calendar from 'iconoir/icons/regular/calendar.svg';
+	import send from 'iconoir/icons/regular/send-diagonal.svg';
 	import eye from 'iconoir/icons/regular/eye.svg';
 	import check from 'iconoir/icons/check.svg';
 	import palette from 'iconoir/icons/palette.svg';
@@ -49,7 +50,7 @@
 	import { cn } from '$lib/utils.js';
 
 	const icons = {
-		alignCenter, alignLeft, alignRight, archive, bold, calendar, eye, check, code, copy, crop, database, folder, form, grid, journal, pages, settings, users, italic, key, layout, link, list, logOut, palette, profile,
+		alignCenter, alignLeft, alignRight, archive, bold, calendar, eye, send, check, code, copy, crop, database, folder, form, grid, journal, pages, settings, users, italic, key, layout, link, list, logOut, palette, profile,
 		mediaImage, menu, minus, moonSat, moreHoriz, navArrowDown, navArrowRight, numberedList, page, pageDown,
 		plus, quote, redo, shieldCheck, strikethrough, sunLight, text, trash, underline, undo
 	};

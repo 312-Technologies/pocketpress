@@ -271,6 +271,13 @@ func (s *Service) SubmitVerified(ctx context.Context, slug string, values map[st
 	if err != nil {
 		return Submission{}, err
 	}
+	// Capture enabled rules with the response. Deleted rules cancel pending mail.
+	_, err = tx.ExecContext(ctx, `INSERT INTO form_email_queue(submission_id,rule_id,due_at)
+		SELECT ?,id,? FROM form_email_rules WHERE form_id=?
+		AND EXISTS (SELECT 1 FROM integration_settings WHERE service='smtp')`, sub.ID, sub.CreatedAt.Unix(), id)
+	if err != nil {
+		return Submission{}, err
+	}
 	if err := tx.Commit(); err != nil {
 		return Submission{}, err
 	}

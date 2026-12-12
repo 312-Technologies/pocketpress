@@ -11,6 +11,7 @@
 	import type { FormDefinition } from '$lib/public-forms';
 	import { slugify } from '$lib/slugify';
 	import { ApiError } from '$lib/api';
+	import { auth } from '$lib/auth.svelte';
 	import FormPreview from './FormPreview.svelte';
 	import FieldDesigner from './FieldDesigner.svelte';
 	import FormTemplates from './FormTemplates.svelte';
@@ -176,6 +177,9 @@
 				<h2 class={heading}>Submission settings</h2>
 				<div class="space-y-3 p-4">
 					<div class="space-y-1.5"><Label for="submit-label">Submit button label</Label><Input id="submit-label" maxlength={80} aria-invalid={!!invalid.submit_label} bind:value={draft.submit_label} /></div>
+					{#if entry && auth.user?.role === 'owner'}
+						<a href={'/integrations?form=' + encodeURIComponent(entry.id)} class="block text-[13px] underline">Email notifications and confirmations</a>
+					{/if}
 					<div class="space-y-1.5"><Label for="success-message">Success message</Label><Textarea id="success-message" rows={2} maxlength={500} aria-invalid={!!invalid.success_message} bind:value={draft.success_message} /></div>
 				</div>
 			</section>

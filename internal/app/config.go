@@ -34,6 +34,7 @@ type Config struct {
 	PublicURL string
 
 	InvitationSMTP invitemail.Config
+	PlunkBaseURL   string
 	FormCaptcha    captcha.Config
 
 	// LogLevel is the minimum slog level to emit, e.g. "debug", "info",
@@ -176,6 +177,7 @@ func LoadConfig(getenv func(string) string) Config {
 			Turnstile: captcha.Keys{SiteKey: strings.TrimSpace(getenv("PP_TURNSTILE_SITE_KEY")), SecretKey: strings.TrimSpace(getenv("PP_TURNSTILE_SECRET_KEY"))},
 			HCaptcha:  captcha.Keys{SiteKey: strings.TrimSpace(getenv("PP_HCAPTCHA_SITE_KEY")), SecretKey: strings.TrimSpace(getenv("PP_HCAPTCHA_SECRET_KEY"))},
 		},
+		PlunkBaseURL: strings.TrimSpace(getenv("PP_PLUNK_BASE_URL")),
 		InvitationSMTP: invitemail.Config{
 			Address: getenv("PP_SMTP_ADDR"), From: getenv("PP_SMTP_FROM"), TLSMode: getenv("PP_SMTP_TLS"),
 			Username: getenv("PP_SMTP_USERNAME"), Password: getenv("PP_SMTP_PASSWORD"),

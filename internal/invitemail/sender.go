@@ -6,6 +6,7 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"mime/quotedprintable"
 	"net"
 	"net/mail"
 	"net/smtp"
@@ -43,6 +44,23 @@ func New(cfg Config, publicURL string) (Mailer, error) {
 	if cfg == (Config{}) {
 		return nil, nil
 	}
+	relay, err := NewRelay(cfg)
+	if err != nil {
+		return nil, err
+	}
+	base, err := parseBase(publicURL)
+	if err != nil {
+		return nil, err
+	}
+	if base.Scheme == "http" && base.Hostname() != "localhost" && !net.ParseIP(base.Hostname()).IsLoopback() {
+		return nil, errors.New("invitation email requires an HTTPS PP_PUBLIC_URL or a loopback development URL")
+	}
+	relay.publicURL = publicURL
+	return relay, nil
+}
+
+// NewRelay validates a TLS relay independently of the invitation URL.
+func NewRelay(cfg Config) (*sender, error) {
 	host, port, err := net.SplitHostPort(cfg.Address)
 	n, portErr := strconv.Atoi(port)
 	if err != nil || host == "" || strings.ContainsAny(host, "/@\r\n\t ") || portErr != nil || n < 1 || n > 65535 {
@@ -63,14 +81,7 @@ func New(cfg Config, publicURL string) (Mailer, error) {
 	if cfg.TLSMode != "starttls" && cfg.TLSMode != "implicit" {
 		return nil, errors.New("PP_SMTP_TLS must be starttls or implicit")
 	}
-	base, err := parseBase(publicURL)
-	if err != nil {
-		return nil, err
-	}
-	if base.Scheme == "http" && base.Hostname() != "localhost" && !net.ParseIP(base.Hostname()).IsLoopback() {
-		return nil, errors.New("invitation email requires an HTTPS PP_PUBLIC_URL or a loopback development URL")
-	}
-	return &sender{config: cfg, publicURL: publicURL, tlsConfig: &tls.Config{ServerName: host, MinVersion: tls.VersionTLS12}}, nil
+	return &sender{config: cfg, tlsConfig: &tls.Config{ServerName: host, MinVersion: tls.VersionTLS12}}, nil
 }
 
 func parseBase(publicURL string) (*url.URL, error) {
@@ -106,11 +117,30 @@ func (s *sender) SendInvitation(ctx context.Context, recipient, invitePath strin
 	if err != nil {
 		return err
 	}
+	return s.send(ctx, recipient, "Your PocketPress invitation", "You have been invited to PocketPress. Open this link to create your account.\r\n\r\n"+link, "")
+}
+
+func (s *sender) SendText(ctx context.Context, recipient, subject, text string) error {
+	if !validMailbox(recipient) || strings.ContainsAny(subject, "\r\n") {
+		return errors.New("invalid email header")
+	}
+	var encoded strings.Builder
+	writer := quotedprintable.NewWriter(&encoded)
+	if _, err := writer.Write([]byte(text)); err != nil {
+		return err
+	}
+	if err := writer.Close(); err != nil {
+		return err
+	}
+	return s.send(ctx, recipient, subject, encoded.String(), "Content-Transfer-Encoding: quoted-printable\r\n")
+}
+
+func (s *sender) send(ctx context.Context, recipient, subject, text, encoding string) error {
 	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
 	conn, err := new(net.Dialer).DialContext(ctx, "tcp", s.config.Address)
 	if err != nil {
-		return errors.New("cannot reach invitation SMTP relay")
+		return errors.New("cannot reach SMTP relay")
 	}
 	defer conn.Close()
 	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
@@ -147,11 +177,11 @@ func (s *sender) SendInvitation(ctx context.Context, recipient, invitePath strin
 	}
 	body, err := client.Data()
 	if err != nil {
-		return errors.New("SMTP relay refused invitation")
+		return errors.New("SMTP relay refused message")
 	}
 	_, err = fmt.Fprintf(body,
-		"From: %s\r\nTo: %s\r\nDate: %s\r\nSubject: Your PocketPress invitation\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nYou have been invited to PocketPress. Open this link to create your account.\r\n\r\n%s\r\n",
-		(&mail.Address{Name: "PocketPress", Address: s.config.From}).String(), (&mail.Address{Address: recipient}).String(), time.Now().UTC().Format(time.RFC1123Z), link)
+		"From: %s\r\nTo: %s\r\nDate: %s\r\nSubject: %s\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n%s\r\n%s\r\n",
+		(&mail.Address{Name: "PocketPress", Address: s.config.From}).String(), (&mail.Address{Address: recipient}).String(), time.Now().UTC().Format(time.RFC1123Z), subject, encoding, text)
 	if err != nil || body.Close() != nil {
 		return errors.New("SMTP delivery was not confirmed")
 	}

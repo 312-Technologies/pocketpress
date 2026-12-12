@@ -36,6 +36,7 @@
 	 */
 	import { onMount, untrack } from 'svelte';
 	import MediaFolders from './MediaFolders.svelte';
+	import StockImages from './StockImages.svelte';
 	import MediaTree from './MediaTree.svelte';
 	import { allMedia, folderDrop, folderPath, isMediaCollection, mediaDragType, mediaFolderFilter, moveMedia, unfiledMedia } from '$lib/media-folders';
 	import { ApiError, listMedia, uploadMedia, type MediaListMeta } from '$lib/api';
@@ -108,6 +109,13 @@
 			folder.name.toLocaleLowerCase().includes(query)).sort((a, b) => a.name.localeCompare(b.name) * (sortField === 'name' && direction === 'desc' ? -1 : 1));
 	});
 	const showDetails = $derived(manageFolders && view === 'details');
+
+	let stock = $state(false);
+	function imported(item: Media) {
+		stock = false;
+		if (manageFolders) void load();
+		onSelect?.(item);
+	}
 
 	let uploading = $state(false);
 	let uploadError = $state('');
@@ -195,6 +203,7 @@
 	});
 
 	onMount(() => {
+		if (manageFolders && new URLSearchParams(location.search).get('stock') === 'pexels') stock = true;
 		if (autofocusSearch) searchInputEl?.focus();
 		if (typeof matchMedia === 'function' && matchMedia('(max-width: 639px)').matches) showTree = false;
 		return () => { clearTimeout(searchTimeout); requestVersion++; };
@@ -284,6 +293,10 @@
 </script>
 
 <div class="overflow-hidden rounded-lg border border-border bg-card">
+	{#if stock}
+		<StockImages folder={isMediaCollection(folderId) ? '' : folderId} onClose={() => stock = false} onImport={imported} />
+	{/if}
+	<div hidden={stock}>
 	<div class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2.5 compact:py-2">
 		{#if manageFolders}
 			<Button variant="outline" size="icon" aria-label="Folder navigation" aria-expanded={showTree} title="Toggle folder navigation"
@@ -310,6 +323,7 @@
 						onclick={() => onViewChange?.('grid')}><Icon name="grid" /></Button>
 				</div>
 			{/if}
+			<Button size="sm" disabled={uploading} onclick={() => stock = true}>Stock images</Button>
 			<input
 				bind:this={fileInputEl}
 				type="file"
@@ -486,6 +500,7 @@
 		</div>
 	{/if}
 	</section>
+	</div>
 	</div>
 </div>
 

@@ -25,6 +25,7 @@ import (
 	"github.com/pocketpress/pocketpress/internal/content"
 	"github.com/pocketpress/pocketpress/internal/forms"
 	"github.com/pocketpress/pocketpress/internal/http/middleware"
+	"github.com/pocketpress/pocketpress/internal/integrations"
 	"github.com/pocketpress/pocketpress/internal/invitemail"
 	"github.com/pocketpress/pocketpress/internal/media"
 	"github.com/pocketpress/pocketpress/internal/preview"
@@ -68,6 +69,7 @@ type Handler struct {
 	accountAttempts  *middleware.RateLimiter
 	publicURL        string
 	invitationMailer invitemail.Mailer
+	integrations     *integrations.Service
 }
 
 // New builds an admin API Handler. db backs the settings and preview-token
@@ -124,6 +126,7 @@ func (h *Handler) Register(mux middleware.RouteRegistrar) {
 	}
 	h.registerAgent(mux)
 	h.registerForms(mux, user)
+	h.registerIntegrations(mux, owner, user)
 	h.registerWorkingDrafts(mux, user)
 	h.registerReview(mux, user)
 	mux.Handle("GET /api/admin/v1/agent-keys", owner(h.listAgentKeys))

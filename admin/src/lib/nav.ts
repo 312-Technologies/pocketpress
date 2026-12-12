@@ -14,6 +14,7 @@ export type NavKey =
 	| 'media'
 	| 'forms'
 	| 'users'
+	| 'integrations'
 	| 'settings'
 	| 'general'
 	| 'backups'
@@ -25,7 +26,7 @@ export type NavKey =
 type NavLink = { key: NavKey; href: string; label: string };
 
 export interface NavItem extends NavLink {
-	key: 'analytics' | 'calendar' | 'templates' | 'profile' | 'dashboard' | 'posts' | 'pages' | 'reviews' | 'media' | 'forms' | 'users' | 'settings';
+	key: 'analytics' | 'calendar' | 'templates' | 'profile' | 'dashboard' | 'posts' | 'pages' | 'reviews' | 'media' | 'forms' | 'users' | 'integrations' | 'settings';
 	ownerOnly?: boolean;
 	children?: NavLink[];
 }
@@ -56,6 +57,7 @@ export const NAV_ITEMS: NavItem[] = [
 	{ key: 'media', href: '/media', label: 'Media' },
 	{ key: 'forms', href: '/forms', label: 'Forms' },
 	{ key: 'users', href: '/settings/users', label: 'Users', ownerOnly: true },
+	{ key: 'integrations', href: '/integrations', label: 'Integrations', ownerOnly: true },
 	{
 		key: 'settings', href: '/settings/general', label: 'Settings', ownerOnly: true,
 		children: [

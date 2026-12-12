@@ -20,6 +20,7 @@ import (
 	"github.com/pocketpress/pocketpress/internal/http/adminapi"
 	"github.com/pocketpress/pocketpress/internal/http/middleware"
 	"github.com/pocketpress/pocketpress/internal/http/publicapi"
+	"github.com/pocketpress/pocketpress/internal/integrations"
 	"github.com/pocketpress/pocketpress/internal/invitemail"
 	"github.com/pocketpress/pocketpress/internal/media"
 	"github.com/pocketpress/pocketpress/internal/preview"
@@ -92,6 +93,8 @@ type Config struct {
 	PublicURL string
 
 	InvitationMailer invitemail.Mailer
+	SystemSMTP       invitemail.Config
+	PlunkBaseURL     string
 
 	// TrustedProxies is the reverse-proxy allowlist (PP_TRUSTED_PROXIES) whose
 	// X-Forwarded-For header the login rate limiter honors when resolving the
@@ -105,9 +108,10 @@ type Config struct {
 // request handlers use) and the webhook delivery worker. cmd maps this to
 // app.Components.
 type Server struct {
-	Handler http.Handler
-	Content *content.Service
-	Worker  *webhook.Worker
+	Handler      http.Handler
+	Content      *content.Service
+	Worker       *webhook.Worker
+	Integrations *integrations.Service
 }
 
 // NewRouter builds the complete PocketPress HTTP handler.
@@ -165,6 +169,8 @@ func Build(cfg Config) *Server {
 	formService := forms.NewService(cfg.DB)
 	trustedProxies := middleware.ParseTrustedProxies(cfg.TrustedProxies)
 	admin := adminapi.New(authService, contentService, formService, mediaService, webhookService, cfg.DB, previewTokens, cfg.Logger, cfg.SecureCookies)
+	connections := integrations.New(cfg.DB, cipher, cfg.SystemSMTP, cfg.PlunkBaseURL)
+	admin.SetIntegrations(connections)
 	admin.SetAPIKeys(keyService)
 	admin.SetFormCaptcha(cfg.FormCaptcha)
 	admin.SetSetupDatabase(cfg.SetupDatabase)
@@ -219,7 +225,7 @@ func Build(cfg Config) *Server {
 	handler = middleware.Recovery(cfg.Logger)(handler)
 	handler = middleware.RequestLogger(cfg.Logger)(handler)
 
-	return &Server{Handler: handler, Content: contentService, Worker: worker}
+	return &Server{Handler: handler, Content: contentService, Worker: worker, Integrations: connections}
 }
 
 // Body-size caps enforced by the global BodyLimit backstop. Most routes get

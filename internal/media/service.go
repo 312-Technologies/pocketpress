@@ -67,6 +67,15 @@ func (s *Service) SetSetupDrivers(drivers map[string]Driver) {
 	s.setupDrivers = drivers
 }
 
+// ActiveStorage resolves the installer choice using the runtime default for older sites.
+func (s *Service) ActiveStorage(ctx context.Context) (string, error) {
+	name, err := store.GetSetupStorageDriver(ctx, s.db)
+	if name == "" {
+		name = s.storageName
+	}
+	return name, err
+}
+
 func (s *Service) SetupStorageOptions() (string, []string) {
 	available := make([]string, 0, 2)
 	for _, name := range []string{DriverLocal, DriverS3} {
@@ -119,6 +128,7 @@ func (s *Service) MaxUploadMB() int {
 // UploadInput is the resolved multipart upload the HTTP layer hands to
 // Upload after extracting the "file" form field.
 type UploadInput struct {
+	Alt      string
 	FolderID string
 	// Filename is the client-supplied original filename (used for the
 	// extension check and stored verbatim as media.original_name).
@@ -174,12 +184,9 @@ func (s *Service) Upload(ctx context.Context, in UploadInput) (store.Media, erro
 	}
 	key := storageKey(id, ext)
 
-	name, err := store.GetSetupStorageDriver(ctx, s.db)
+	name, err := s.ActiveStorage(ctx)
 	if err != nil {
 		return store.Media{}, err
-	}
-	if name == "" {
-		name = s.storageName
 	}
 	driver := s.storageDriver(name)
 	if driver == nil {
@@ -198,7 +205,7 @@ func (s *Service) Upload(ctx context.Context, in UploadInput) (store.Media, erro
 		Size:         int64(len(data)),
 		Width:        &width,
 		Height:       &height,
-		Alt:          "",
+		Alt:          in.Alt,
 		Storage:      name,
 		UploadedBy:   in.UploaderID,
 	})

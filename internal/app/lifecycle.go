@@ -42,9 +42,10 @@ type Runner interface {
 // worker. Content and Worker may be nil (e.g. in tests that only exercise the
 // HTTP lifecycle), in which case Serve simply does not start that goroutine.
 type Components struct {
-	Handler http.Handler
-	Content *content.Service
-	Worker  Runner
+	Handler   http.Handler
+	Content   *content.Service
+	Worker    Runner
+	FormEmail func(context.Context, *slog.Logger)
 }
 
 const (

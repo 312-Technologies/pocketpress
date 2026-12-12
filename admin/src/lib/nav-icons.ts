@@ -7,6 +7,7 @@ import {
 	GalleryHorizontalIcon,
 	LayoutDashboardIcon,
 	PanelLeftIcon,
+	PlugIcon,
 	PencilEdit02Icon,
 	Settings02Icon,
 	ShieldCheckIcon,
@@ -131,6 +132,10 @@ export const NAV_ICONS: Record<NavItem['key'], NavIcon> = {
 			vertical(2, [0, 2, -2, 0], 600),
 			vertical(3, [0, 4, -2, 0], 600)
 		]
+	},
+	integrations: {
+		icon: PlugIcon,
+		motion: [transforms('icon', ['translateY(0)', 'translateY(-2px)', 'translateY(0)'], 450)]
 	},
 	settings: {
 		icon: Settings02Icon,

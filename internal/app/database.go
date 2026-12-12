@@ -144,6 +144,9 @@ func (r *databaseRuntime) install(st *store.Store) {
 	if comps.Worker != nil {
 		r.workers = append(r.workers, runBackground(r.ctx, comps.Worker.Run))
 	}
+	if comps.FormEmail != nil {
+		r.workers = append(r.workers, runBackground(r.ctx, func(ctx context.Context) { comps.FormEmail(ctx, r.logger) }))
+	}
 	if r.cfg.BackupAuto && store.Dialect(st.DB()) == store.SQLite {
 		driver := r.cfg.StorageDriver
 		if chosen, err := store.GetSetupStorageDriver(r.ctx, st.DB()); err == nil && chosen != "" {

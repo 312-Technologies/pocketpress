@@ -153,8 +153,10 @@ func newServeCmd() *cobra.Command {
 					TrustedProxies:    cfg.TrustedProxies,
 					FormCaptcha:       captcha.New(cfg.FormCaptcha, nil),
 					InvitationMailer:  invitationMailer,
+					SystemSMTP:        cfg.InvitationSMTP,
+					PlunkBaseURL:      cfg.PlunkBaseURL,
 				})
-				return app.Components{Handler: srv.Handler, Content: srv.Content, Worker: srv.Worker}
+				return app.Components{Handler: srv.Handler, Content: srv.Content, Worker: srv.Worker, FormEmail: srv.Integrations.Run}
 			}
 
 			ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
