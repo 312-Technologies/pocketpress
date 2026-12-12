@@ -6,7 +6,7 @@ import { LinkNode } from '@lexical/link';
 import { CodeNode, CodeHighlightNode } from '@lexical/code';
 import { ImageNode } from './components/posts/lexical/image-node';
 import { HorizontalRuleNode } from './components/posts/lexical/hr-node';
-import { convertMarkdown, markdownBody, safeImportURL } from './markdown-import';
+import { convertMarkdown, markdownBody, readMarkdownFile, safeImportURL } from './markdown-import';
 
 describe('Markdown import conversion', () => {
 	it('removes only initial frontmatter, preserving body rules and fenced text', () => {
@@ -63,5 +63,22 @@ describe('import URL policy', () => {
 	it('accepts ordinary links and relative references, rejecting executable URLs and credentials', () => {
 		for (const value of ['https://example.com/a', '/api/files/image/photo.png', './image.png', 'mailto:hello@example.com']) expect(safeImportURL(value)).toBe(true);
 		for (const value of ['', 'javascript:alert(1)', 'data:text/html,bad', 'https://user:pass@example.com', 'java\nscript:alert(1)']) expect(safeImportURL(value)).toBe(false);
+	});
+});
+
+describe('Markdown file validation', () => {
+	it('accepts UTF-8 files with either extension and a BOM', async () => {
+		for (const name of ['article.MD', 'article.markdown']) {
+			expect(await readMarkdownFile(new File(['\uFEFF# İstanbul'], name))).toBe('# İstanbul');
+		}
+	});
+
+	it('rejects invalid files and documents without a body', async () => {
+		await expect(readMarkdownFile(new File(['text'], 'image.png'))).rejects.toThrow(/\.md/);
+		await expect(readMarkdownFile(new File([new Uint8Array(1048577)], 'large.md'))).rejects.toThrow(/1 MiB/);
+		for (const bytes of [[0xff], [0]]) {
+			await expect(readMarkdownFile(new File([new Uint8Array(bytes)], 'bad.md'))).rejects.toThrow(/UTF-8/);
+		}
+		expect(() => convertMarkdown('---\ntitle: Empty\n---\n  ')).toThrow(/empty/);
 	});
 });

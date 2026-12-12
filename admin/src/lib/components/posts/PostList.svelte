@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MarkdownDrop from './MarkdownDrop.svelte';
 	import { languageName } from '$lib/language-name';
 	import { languageFlag } from '$lib/language-flag';
 	import { goto } from '$app/navigation';
@@ -403,6 +404,8 @@
 		</span>
 	</div>
 {/snippet}
+
+<MarkdownDrop {kind} />
 
 <header class="mb-5 flex flex-wrap items-center justify-between gap-3 compact:mb-3">
 	<h1 class="pp-page-title">{collection}</h1>

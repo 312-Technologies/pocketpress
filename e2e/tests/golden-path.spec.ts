@@ -529,3 +529,55 @@ test('WordPress export: choose and import a post as an editable draft', async ({
   expect(posts).toHaveLength(0);
   expect((await request.get('/api/v1/posts/wordpress-launch')).status()).toBe(404);
 });
+
+test('Markdown drop opens an unsaved post or page and appends in the editor', async ({ page, request }) => {
+  const status = await (await request.get('/api/admin/v1/setup/status')).json();
+  if (!status.initialized) {
+    const setup = await request.post('/api/admin/v1/setup', { data: {
+      site_name: SITE_NAME, site_url: SITE_URL, owner_name: OWNER_NAME,
+      owner_email: OWNER_EMAIL, password: OWNER_PASSWORD, timezone: SETUP_TIMEZONE,
+    } });
+    expect(setup.ok()).toBe(true);
+  }
+  await page.goto('/login');
+  await page.getByLabel('Email', { exact: true }).fill(OWNER_EMAIL);
+  await page.getByLabel('Password', { exact: true }).fill(OWNER_PASSWORD);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.waitForURL(/\/$/);
+
+  async function drop(target: import('@playwright/test').Locator, source: string) {
+    const dataTransfer = await page.evaluateHandle(text => {
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([text], 'notes.md', { type: 'text/markdown' }));
+      return transfer;
+    }, source);
+    await target.dispatchEvent('dragover', { dataTransfer });
+    await expect(page.getByText(/^Drop Markdown/)).toBeVisible();
+    await target.dispatchEvent('drop', { dataTransfer });
+    await dataTransfer.dispose();
+  }
+
+  for (const kind of ['post', 'page']) {
+    const collection = kind === 'post' ? 'Posts' : 'Pages';
+    await page.getByRole('link', { name: collection, exact: true }).click();
+    const title = 'Dropped ' + kind;
+    await drop(page.getByRole('heading', { name: collection, exact: true }),
+      '---\ntitle: ' + title + '\nslug: dropped-' + kind + '\nstatus: published\n---\n## Start\n\nFirst **paragraph**');
+    await page.waitForURL('/' + kind + 's/new');
+    await expect(page.getByLabel('Title', { exact: true })).toHaveValue(title);
+    const content = page.getByRole('textbox', { name: 'Content', exact: true });
+    await expect(content.locator('h2')).toHaveText('Start');
+    await drop(content, '# More\n\n- [x] Done');
+    await expect(content.locator('.pp-markdown')).toContainText('Done');
+    await expect(content.locator('h2')).toHaveText('Start');
+    await expect(page.getByLabel('Title', { exact: true })).toHaveValue(title);
+    await page.getByRole('button', { name: 'Save draft', exact: true }).click();
+    await page.waitForURL(new RegExp('/' + kind + 's/(?!new$)[^/]+$'));
+    const id = page.url().split('/').pop();
+    const { post } = await (await page.request.get('/api/admin/v1/posts/' + id)).json();
+    expect(post.kind ?? 'post').toBe(kind);
+    expect(post.status).toBe('draft');
+    expect(post.content_html).toContain('paragraph');
+    expect(post.content_html).toContain('Done');
+  }
+});

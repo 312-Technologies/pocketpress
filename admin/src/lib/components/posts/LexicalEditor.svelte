@@ -29,6 +29,7 @@
 		language?: string;
 		direction?: 'auto' | 'ltr' | 'rtl';
 		compactField?: boolean;
+		allowMarkdownDrop?: boolean;
 	}
 </script>
 
@@ -42,6 +43,8 @@
 	import {
 		createEditor,
 		$getRoot as getRoot,
+		$parseSerializedNode as parseSerializedNode,
+		type SerializedEditorState,
 		$getSelection as getSelection,
 		$getNearestNodeFromDOMNode as getNearestNodeFromDOMNode,
 		$createNodeSelection as createNodeSelection,
@@ -162,7 +165,7 @@
 		onInsertImage,
 		invalid = false,
 		ariaLabel = 'Content', language, direction,
-		compactField = false
+		compactField = false, allowMarkdownDrop = false
 	}: LexicalEditorProps = $props();
 
 	let rootEl: HTMLDivElement;
@@ -294,6 +297,23 @@
 		clearTimeout(changeTimer);
 		changeTimer = undefined;
 		onChange?.(...serialize());
+	}
+
+	// Insert into the live editor so text entered during conversion survives
+	// and the whole file can be undone in one step.
+	export function appendDocument(json: string): boolean {
+		const { root: incoming } = JSON.parse(json) as SerializedEditorState;
+		let wasEmpty = false;
+		editor.update(() => {
+			const root = getRoot();
+			const first = root.getFirstChild();
+			wasEmpty = !first || (root.getChildrenSize() === 1 && isParagraphNode(first) && first.isEmpty());
+			const nodes = incoming.children.map(child => parseSerializedNode(child));
+			if (wasEmpty) root.clear();
+			root.append(...nodes);
+		}, { discrete: true, tag: [HISTORY_PUSH_TAG, SKIP_DOM_SELECTION_TAG] });
+		flushChanges();
+		return wasEmpty;
 	}
 
 	function scheduleChange() {
@@ -1361,7 +1381,7 @@
 				<!-- my-2 matches the .pp-p (0.5rem) margin so the text lands on the first caret line. -->
 				{#if inheritedText}
 					<p class="my-2 max-h-full overflow-auto whitespace-pre-wrap" dir={direction}>{inheritedText}</p>
-				{:else}<p class="my-2">Start typing, or press <span class="font-mono">/</span> for commands…</p>{/if}
+				{:else}<p class="my-2">Start typing, {allowMarkdownDrop ? 'drop a Markdown file, ' : ''}or press <span class="font-mono">/</span> for commands…</p>{/if}
 			</div>
 		{/if}
 	</div>

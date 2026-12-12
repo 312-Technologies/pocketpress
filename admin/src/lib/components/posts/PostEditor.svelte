@@ -57,6 +57,7 @@
 		type Category,
 		type PostFull,
 		type PostKind,
+		type MarkdownImportPreview,
 		type PostRevision,
 		type Tag
 	} from '$lib/api';
@@ -66,6 +67,7 @@
 	import MediaPicker from '$lib/components/media/MediaPicker.svelte';
 	import LexicalEditor, { type InsertedImage } from './LexicalEditor.svelte';
 	import EditorLayout from './EditorLayout.svelte';
+	import MarkdownDrop from './MarkdownDrop.svelte';
 	import FieldDefinitions from './FieldDefinitions.svelte';
 	import PostTemplatePanel from './PostTemplatePanel.svelte';
 	import CustomFields from './CustomFields.svelte';
@@ -530,7 +532,7 @@
 	// distinguishes the initial mount (which sets the dirty baseline) from a
 	// post-restore remount (which must keep the form dirty).
 	let editorReady = $state(false);
-	let bodyEditor = $state<{ flushChanges: () => void }>();
+	let bodyEditor = $state<ReturnType<typeof LexicalEditor>>();
 	let moreActionsTrigger = $state<HTMLButtonElement | null>(null);
 	let titleInput = $state<HTMLInputElement>();
 	let revisionHistoryOpen = $state(false);
@@ -594,6 +596,35 @@
 
 	function handleEditorChange(json: string, html: string) {
 		formState.setContent(json, html);
+	}
+
+	function applyMarkdownFile(preview: MarkdownImportPreview): string {
+		if (!bodyEditor) throw new Error('Wait for the editor to load and try again.');
+		const empty = bodyEditor.appendDocument(preview.content_json);
+		if (!empty) return 'Markdown added at the end of the document.';
+
+		const untitled = !formState.title.trim();
+		if (untitled) formState.setTitle(preview.title);
+		if (!formState.isNew) return 'Markdown added to the ' + kind + '.';
+
+		const useSlug = untitled && !formState.slugTouched;
+		if (useSlug && preview.slug && preview.slug !== formState.slug) {
+			formState.setSlug(preview.slug);
+		}
+		if (!formState.excerpt.trim()) formState.excerpt = preview.excerpt;
+		if (!isPage) {
+			formState.featured ||= preview.featured;
+			if (!formState.categoryIds.length) formState.categoryIds = preview.categories.map(c => c.existing_id).filter(Boolean);
+			if (!formState.tagIds.length) formState.tagIds = preview.tags.map(t => t.existing_id).filter(Boolean);
+		}
+		if (useSlug && preview.errors.slug) {
+			fieldErrors = { ...fieldErrors, slug: preview.errors.slug };
+			return 'Markdown added. Check the slug before saving.';
+		}
+		if (!isPage && [...preview.categories, ...preview.tags].some(term => !term.existing_id)) {
+			return 'Markdown added. New categories and tags were skipped.';
+		}
+		return 'Markdown added. Review your ' + kind + ' before saving.';
 	}
 
 	function openRevisionHistory() {
@@ -759,7 +790,8 @@
 		loadReferenceData();
 	});
 
-	$effect(() => {
+	// Initialize the form before Lexical mounts and commits its dirty baseline.
+	$effect.pre(() => {
 		if (designing) return;
 		const currentPostId = postId;
 		groupID = null; siblings = []; translationError = '';
@@ -1051,6 +1083,12 @@
 		<p class="text-[13px] text-destructive">{loadError}</p>
 	</div>
 {:else}
+	{#if !designing}
+		{#key `${kind}-${activePostId ?? 'new'}-${currentLanguage}`}
+			<MarkdownDrop {kind} apply={applyMarkdownFile} restoring={!!restoreCandidate}
+				disabled={!editorReady || !bodyEditor || saving || statusBusy || creatingTranslation || formState.status === 'archived'} />
+		{/key}
+	{/if}
 	<div class="mx-auto max-w-[1320px]">
 		<header class="mb-5 compact:mb-3">
 			<nav aria-label="Breadcrumb" class="mb-1 text-xs">
@@ -1140,6 +1178,7 @@
 						{#key `${postId ?? 'new'}-${editorReloadToken}`}
 							<LexicalEditor
 								bind:this={bodyEditor}
+								allowMarkdownDrop={!designing && formState.status !== 'archived'}
 								language={currentLanguage} {direction} inheritedText={sourceBody}
 								initialJson={formState.contentJson}
 								onReady={handleEditorReady}

@@ -10,6 +10,7 @@ vi.mock('$app/navigation', () => ({
 import { auth } from '$lib/auth.svelte';
 import { draftKey, writeDraft } from '$lib/post-draft';
 import PostEditor from './PostEditor.svelte';
+import PostList from './PostList.svelte';
 
 const OWNER = {
 	id: 'author-1',
@@ -112,7 +113,7 @@ const ARCHIVED_POST = {
 
 /** Routes fetch requests by "METHOD /path" so multiple endpoints (fired
  * concurrently by loadReferenceData) can be mocked from one fetch stub. */
-function routedFetch(routes: Record<string, () => ReturnType<typeof jsonResponse>>) {
+function routedFetch(routes: Record<string, (init?: RequestInit) => ReturnType<typeof jsonResponse>>) {
 	return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
 		const url = typeof input === 'string' ? input : input.toString();
 		const method = (init?.method ?? 'GET').toUpperCase();
@@ -121,11 +122,11 @@ function routedFetch(routes: Record<string, () => ReturnType<typeof jsonResponse
 		if (!handler) {
 			throw new Error(`Unhandled request in test: ${key}`);
 		}
-		return handler();
+		return handler(init);
 	});
 }
 
-function withReferenceRoutes(routes: Record<string, () => ReturnType<typeof jsonResponse>>) {
+function withReferenceRoutes(routes: Record<string, (init?: RequestInit) => ReturnType<typeof jsonResponse>>) {
 	return {
 		'GET /api/admin/v1/posts/post-3/working-draft': () => jsonResponse(404, false, { error: { code: 'not_found' } }),
 		'GET /api/admin/v1/posts/post-1/review': () => jsonResponse(200, true, { review: null }),
@@ -1411,5 +1412,100 @@ describe('PostEditor — dirty guard on status actions', () => {
 		expect((screen.getByRole('button', { name: 'Preview' }) as HTMLButtonElement).disabled).toBe(
 			false
 		);
+	});
+});
+
+describe('Markdown drops', () => {
+	beforeEach(() => {
+		auth.user = OWNER;
+	});
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		auth.user = null;
+	});
+
+	function setup() {
+		const fetch = routedFetch(withReferenceRoutes({
+			'GET /api/admin/v1/posts/post-1': () => jsonResponse(200, true, { post: EXISTING_POST }),
+			'POST /api/admin/v1/posts/import/markdown/preview': (init) => {
+				const body = JSON.parse(String(init?.body));
+				return jsonResponse(200, true, { preview: {
+					...body, title: 'Release notes', slug: 'release-v1', excerpt: 'Changes', featured: true,
+					categories: [{ existing_id: 'cat-1' }], tags: [{ existing_id: 'tag-1' }], errors: {}
+				} });
+			}
+		}));
+		vi.stubGlobal('fetch', fetch);
+		return fetch;
+	}
+
+	it.each(['post', 'page'] as const)('fills a new %s without creating a record', async (kind) => {
+		const fetch = setup();
+		render(PostEditor, { props: { kind } });
+		const editor = await screen.findByRole('textbox', { name: 'Content' });
+		const dataTransfer = { types: ['Files'], files: [new File(['---\ntitle: Release notes\n---\n## Details\n\n**Hello**'], 'release.md')] };
+		await fireEvent.dragOver(editor, { dataTransfer });
+		expect(screen.getByText('Drop Markdown to add content')).toBeVisible();
+		await fireEvent.drop(editor, { dataTransfer });
+		await waitFor(() => expect(screen.getByLabelText('Title')).toHaveValue('Release notes'));
+		expect(screen.getByLabelText('Slug')).toHaveValue('release-v1');
+		expect(editor.querySelector('h2')).toHaveTextContent('Details');
+		expect(editor.querySelector('strong, b')).toHaveTextContent('Hello');
+		expect(editor).not.toHaveTextContent('title:');
+		expect(fetch.mock.calls.filter(([, init]) => init?.method === 'POST').map(([url]) => url))
+			.toEqual(['/api/admin/v1/posts/import/markdown/preview']);
+	});
+
+	it('appends a source block to existing text without changing its title and allows undo', async () => {
+		setup();
+		render(PostEditor, { props: { postId: EXISTING_POST.id } });
+		const editor = await screen.findByRole('textbox', { name: 'Content' });
+		await fireEvent.drop(editor, { dataTransfer: { files: [new File(['- [x] Done'], 'tasks.markdown')] } });
+		await waitFor(() => expect(editor).toHaveTextContent('Done'));
+		expect(editor.firstElementChild).toHaveTextContent('Body text');
+		expect(screen.getByLabelText('Title')).toHaveValue('Existing Post');
+		expect(screen.getByLabelText('Slug')).toHaveValue('existing-post');
+		await fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+		await waitFor(() => expect(editor).toHaveTextContent(/^Body text$/));
+	});
+
+	it.each(['post', 'page'] as const)('hands off the list drop to the new %s editor once', async (kind) => {
+		setup();
+		const list = render(PostList, { props: { kind } });
+		gotoMock.mockImplementationOnce(() => {
+			list.unmount();
+			render(PostEditor, { props: { kind } });
+		});
+		const heading = screen.getByRole('heading', { name: kind === 'post' ? 'Posts' : 'Pages' });
+		await fireEvent.drop(heading, { dataTransfer: { files: [new File(['First paragraph'], 'first.md')] } });
+		await waitFor(() => expect(screen.getByLabelText('Title')).toHaveValue('Release notes'));
+		expect(gotoMock).toHaveBeenLastCalledWith('/' + kind + 's/new');
+		expect(screen.getByRole('textbox', { name: 'Content' })).toHaveTextContent(/^First paragraph$/);
+	});
+
+	it('waits for the local draft decision and appends after restore', async () => {
+		setup();
+		writeDraft(localStorage, draftKey(), {
+			title: 'Unsaved title', slug: 'unsaved', excerpt: '', contentJson: EXISTING_POST.content_json,
+			contentHtml: EXISTING_POST.content_html, authorId: OWNER.id, categoryIds: [], tagIds: [],
+			featured: false, status: 'draft', seoTitle: '', seoDescription: '', canonicalUrl: '', savedAt: new Date().toISOString()
+		});
+		render(PostEditor);
+		await fireEvent.drop(screen.getByLabelText('Title'), { dataTransfer: { files: [new File(['More text'], 'more.md')] } });
+		await screen.findByText(/Restore or discard the local draft/);
+		await fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
+		await waitFor(() => expect(screen.getByRole('textbox', { name: 'Content' })).toHaveTextContent(/Body text.*More text/));
+		expect(screen.getByLabelText('Title')).toHaveValue('Unsaved title');
+	});
+
+	it('ignores panel drags and rejects multiple files before reading them', async () => {
+		const fetch = setup();
+		render(PostEditor);
+		const title = screen.getByLabelText('Title');
+		expect(await fireEvent.dragOver(title, { dataTransfer: { types: ['text/plain'] } })).toBe(true);
+		const file = new File(['# Test'], 'test.md');
+		await fireEvent.drop(title, { dataTransfer: { files: [file, file] } });
+		expect(await screen.findByRole('alert')).toHaveTextContent('Drop one Markdown file');
+		expect(fetch.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
 	});
 });

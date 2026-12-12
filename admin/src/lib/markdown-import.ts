@@ -14,6 +14,17 @@ import { POST_NODES } from './components/posts/lexical/post-nodes';
 
 export { MAX_MARKDOWN_BYTES, safeImportURL } from './markdown';
 
+export async function readMarkdownFile(file: File): Promise<string> {
+	if (!/\.(md|markdown)$/i.test(file.name)) throw new Error('Choose a .md or .markdown file.');
+	if (file.size > MAX_MARKDOWN_BYTES) throw new Error('Markdown files must be at most 1 MiB.');
+	const bytes = await file.arrayBuffer();
+	try {
+		const source = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+		if (!source.includes('\0')) return source;
+	} catch { /* Invalid UTF-8. */ }
+	throw new Error('Markdown must be UTF-8 text without null bytes.');
+}
+
 /** Mirrors only the server's frontmatter delimiters. YAML is parsed and
  * validated by the server, never interpreted here. */
 export function markdownBody(source: string): string {
@@ -69,6 +80,7 @@ export function convertMarkdown(source: string): { content_json: string; content
 	});
 	editor.update(() => {
 		const body = markdownBody(source);
+		if (!body.trim()) throw new Error('The Markdown body is empty.');
 		if (needsMarkdownBlock(body)) {
 			$getRoot().append(new MarkdownNode(body));
 			return;

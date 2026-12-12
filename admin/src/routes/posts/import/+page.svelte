@@ -8,7 +8,7 @@
 		ApiError, previewMarkdownImport, importMarkdown,
 		type MarkdownImportPayload, type MarkdownImportPreview
 	} from '$lib/api';
-	import { convertMarkdown, MAX_MARKDOWN_BYTES } from '$lib/markdown-import';
+	import { convertMarkdown, readMarkdownFile } from '$lib/markdown-import';
 
 	let filename = $state('');
 	let source = $state('');
@@ -74,11 +74,8 @@
 		fieldErrors = {};
 		busy = true;
 		try {
-			if (!/\.(md|markdown)$/i.test(file.name)) throw new Error('Choose a .md or .markdown file.');
-			if (file.size > MAX_MARKDOWN_BYTES) throw new Error('Markdown files must be at most 1 MiB.');
 			filename = file.name;
-			try { source = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()); }
-			catch { throw new Error('Markdown must be UTF-8 text.'); }
+			source = await readMarkdownFile(file);
 			converted = convertMarkdown(source);
 			await review(false);
 		} catch (error) { showError(error); }

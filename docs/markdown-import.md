@@ -71,6 +71,23 @@ Mermaid configuration directives and click actions are disabled. The renderer
 limits diagrams to 50,000 characters and equations to 10,000 characters.
 KaTeX runs with trust disabled. No external diagram service is used.
 
+## Drop a Markdown file
+
+Drag one UTF-8 `.md` or `.markdown` file (up to 1 MiB) onto **Posts** or
+**Pages** to open a new post or page. You can also drop it directly into
+an open editor. PocketPress validates the file using the import preview API.
+Choose **Save draft** when you are ready. Dropping a file never publishes it.
+
+- In a blank new entry, PocketPress fills the title from YAML, the first
+  top-level heading or the filename. It also fills an empty excerpt and
+  suggests a slug. Posts can use Featured and existing categories and tags.
+- If the editor already contains blocks, the file is appended. The entry
+  keeps its title and settings. Use **Undo** to remove the added blocks.
+- If a local draft exists, restore or discard it before the file is inserted.
+  Restoring puts the imported content after the recovered text.
+
+To create missing categories and tags, use the reviewed post import below.
+
 ## Importing a file
 
 Open **Posts → Import Markdown**, choose a UTF-8 `.md` or `.markdown` file
@@ -133,7 +150,7 @@ removed during conversion; generated HTML is also sanitized by the server.
 
 ## Saving and conflicts
 
-An import always creates a **new draft**, attributed to the signed-in owner or
+**Create draft** in the import review creates a **new draft**, attributed to the signed-in owner or
 editor. It never publishes, schedules, replaces or merges an existing post.
 If a slug already exists, choose another one. Confirmation rechecks the slug
 and all validation, so a collision introduced after preview is also rejected.
