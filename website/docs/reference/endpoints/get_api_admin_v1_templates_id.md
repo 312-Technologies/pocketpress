@@ -1,6 +1,6 @@
 # GET /api/admin/v1/templates/{id}
 
-GET /api/admin/v1/templates/{id}
+Read a template including its content kind
 
 Access: Admin session
 
@@ -46,7 +46,8 @@ Cookie: pp_session=EXAMPLE_SESSION
     "locale": "en",
     "created_by": "01a2639a-5a34-75c8-a8bb-7d472a445479",
     "created_at": "2026-12-11T05:36:29Z",
-    "updated_at": "2026-12-11T05:36:29Z"
+    "updated_at": "2026-12-11T05:36:29Z",
+    "kind": "post"
   }
 }
 ```

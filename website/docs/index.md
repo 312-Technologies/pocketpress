@@ -1,4 +1,4 @@
-Developer documentation · v0.1.0-beta.11
+Developer documentation · v0.1.0-beta.11+5aae990
 
 # Content API
 
@@ -53,6 +53,25 @@ Every post and page detail includes the complete plain-text body in `data.conten
 
 Read the entry’s `kind`, title, slug, author, cover image, categories, tags and featured flag alongside `created_at`, `published_at` and `updated_at`. `seo` holds the title, description, canonical URL, Open Graph image and optional `noindex` flag. Use `locale` and `translations` for language navigation, `metadata` for arbitrary page data and `custom_fields` for fields configured for public delivery.
 
+## Choose a language
+
+Start with [GET /api/v1/locales](https://pocketpress.312.sh/docs/reference/#get_api_v1_locales). Read `data.default_locale` and build a language switcher from `data.languages`. Each entry has a code, display label and text direction. Use its site title and description when present. A single-language blog returns only the default language.
+
+```javascript
+const res = await fetch(new URL("/api/v1/locales", base));
+if (!res.ok) throw new Error("Cannot load languages");
+const { data } = await res.json();
+const locale = data.languages.find(item => item.code === "tr")?.code
+  ?? data.default_locale;
+const url = new URL("/api/v1/posts", base);
+url.searchParams.set("locale", locale);
+const page = await fetch(url);
+if (!page.ok) throw new Error("Cannot load posts");
+const { data: entries } = await page.json();
+```
+
+Use the same filter for pages. To switch languages on a detail page, follow the published `translations` for that entry. A translation can have a different slug. Owners can change the default, available languages and localized site settings in [site settings](https://pocketpress.312.sh/docs/reference/#patch_api_admin_v1_settings).
+
 ## Render content blocks
 
 PocketPress uses Lexical to power its post and page editor. A heading, a paragraph, or an image is a block you can render with your own frontend components.
@@ -98,6 +117,57 @@ Use `type` to render text, textarea, email, telephone (`tel`), URL, number, date
 
 For multi-step forms, follow `steps` in order and match each field’s `step_id`. Use `submit_label` on the button and `success_message` after submission. When configured, `captcha_provider` and `captcha_site_key` identify the public widget. Send answers keyed by `field.key` to the form’s submissions endpoint. [See the complete ten-field example →](https://pocketpress.312.sh/docs/reference/#get_api_v1_forms_slug)
 
+## Measure reader traffic
+
+Analytics is off by default. In **Analytics → Settings**, the site owner can enable collection and set the exact public origin, such as `https://example.com`. Add this script once to the shared head of your reader site. Replace the host with your PocketPress instance.
+
+```html
+<script defer crossorigin="anonymous" src="https://press.example.com/analytics.js"></script>
+```
+
+The tracker follows browser navigation, including client-side route changes. Content API requests alone never count as visits. For custom routes, set `data-pp-content-id` on the article to the published entry ID. Omit the script on private pages.
+
+The [collector](https://pocketpress.312.sh/docs/reference/#post_api_v1_analytics_collect) checks the frontend origin. A 204 response can also mean the event was filtered or already counted. Admin reports require a signed-in session. Keep session cookies out of frontend code.
+
+```http
+GET /api/admin/v1/analytics/overview?range=7d&path=%2Fblog%2Fhello HTTP/1.1
+Cookie: pp_session=EXAMPLE_SESSION
+```
+
+Choose `24h`, `7d` or `30d`. Compare `current` and `previous`, chart `points` and use the exact keys in `panels` to filter both [overview](https://pocketpress.312.sh/docs/reference/#get_api_admin_v1_analytics_overview) and [realtime](https://pocketpress.312.sh/docs/reference/#get_api_admin_v1_analytics_realtime). Online counts cover the last five minutes. See the [Analytics guide](https://pocketpress.312.sh/docs/guides/docs/analytics.md) for visitor estimates, retention and proxy configuration.
+
+## Publish or save a draft
+
+Review is optional and off by default. In the editor, **Publish** saves and publishes a new entry in one click. **Update** publishes edits to a live entry. **Save draft** keeps the public version unchanged.
+
+When using the Admin API, first save the post or page. Then call [POST /api/admin/v1/posts/{id}/publish](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_posts_id_publish). For an already published entry, [save a working draft](https://pocketpress.312.sh/docs/reference/#patch_api_admin_v1_posts_id_working_draft) and pass its latest `ETag` in `If-Match` when you [publish the changes](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_posts_id_working_draft_publish). On 412, fetch the current version and reconcile the edits.
+
+Owners can enable `require_review_before_publish` in **Settings → General**. With this option enabled, [submit the saved version for review](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_posts_id_review_submit). A reviewer can [approve and publish](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_posts_id_review_publish) that version.
+
+## Start from a template
+
+Choose `post` or `page` when you [create a template](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_templates). Use `from_post` to start from an existing entry. The [create-post action](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_templates_id_create_post) creates a draft of the template’s kind, including pages.
+
+Owners can define a `field_group` with typed fields and associate a post template with categories. This example sets the default template for one category.
+
+```http
+PUT /api/admin/v1/categories/{id}/template HTTP/1.1
+Cookie: pp_session=EXAMPLE_SESSION
+Content-Type: application/json
+
+{"template_id":"YOUR_POST_TEMPLATE_ID"}
+```
+
+Send an empty `template_id` to [clear the assignment](https://pocketpress.312.sh/docs/reference/#put_api_admin_v1_categories_id_template). Match `template_id` in the [field groups](https://pocketpress.312.sh/docs/reference/#get_api_admin_v1_custom_field_groups) to inspect definitions. Read `data.custom_fields` on the published entry for public values.
+
+## Connect email and media
+
+In **Settings → Email**, owners can [configure a provider](https://pocketpress.312.sh/docs/reference/#put_api_admin_v1_integrations_smtp), [send a test](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_integrations_smtp_test) and [choose recipients for each form](https://pocketpress.312.sh/docs/reference/#put_api_admin_v1_integrations_forms_id). Team notifications and visitor confirmations are independent. For self-hosted Plunk, use your deployment’s API base URL. Keep provider credentials in PocketPress.
+
+Read the active storage driver and upload limit from [GET /api/admin/v1/integrations](https://pocketpress.312.sh/docs/reference/#get_api_admin_v1_integrations). Choose [Pexels](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_integrations_pexels_import) to import a file or [Unsplash](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_integrations_unsplash_import) to link a credited photo.
+
+Resolve `cover_image.url` with `new URL(image.url, base)`. For an Unsplash image, preserve the complete CDN URL and query string. Use `image.unsplash.photographer` and `image.unsplash.profile` to credit the photographer and link to Unsplash.
+
 ## Access and previews
 
 Public reads work without a key. For browser requests from a different origin, add your frontend origin to the CORS allowlist. For a private blog, create a `content:read` key in **Settings → API keys** and use it in your frontend’s server environment.
@@ -113,7 +183,7 @@ A `404` with `error.code` set to `api_disabled` means the public API is off or s
 
 ## Use the TypeScript SDK
 
-From a checkout of [v0.1.0-beta.11](https://github.com/312-Technologies/pocketpress/tree/v0.1.0-beta.11), build and pack the SDK. Then install the resulting tarball in your frontend project.
+From a checkout of [the documented revision](https://github.com/312-Technologies/pocketpress/tree/5aae99038ea6331d4af59e89fcc5ed4f5b180560), build and pack the SDK. Then install the resulting tarball in your frontend project.
 
 ```bash
 npm ci --prefix sdk
@@ -128,13 +198,19 @@ const blog = createPocketPressClient({ baseUrl: process.env.POCKETPRESS_URL! });
 const { data: posts } = await blog.posts.list({ page: 1 });
 ```
 
-Follow the [frontend integration guide](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.11/docs/integration.md) for framework examples.
+Follow the [frontend integration guide](https://pocketpress.312.sh/docs/guides/docs/integration.md) for framework examples.
 
 ## Endpoint reference
 
 [Browse all endpoints with request and response examples ↗](https://pocketpress.312.sh/docs/reference/).
 
-Append these paths to `/api/v1` on your instance. Use the [OpenAPI specification ↗](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.11/api/openapi.yaml) for request schemas and response fields.
+Append these paths to `/api/v1` on your instance. Use the [OpenAPI specification ↗](https://pocketpress.312.sh/docs/reference/openapi.yaml) for request schemas and response fields.
+
+GET /locales
+:   Read the default language and public language profiles.
+
+POST /analytics/collect
+:   Record a view from the configured frontend origin when collection is enabled.
 
 GET /posts · /pages
 :   List published content. Append `/{slug}` to read one entry.

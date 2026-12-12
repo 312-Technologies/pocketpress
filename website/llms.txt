@@ -13,6 +13,7 @@
 - [`@pocketpress/sdk`](https://pocketpress.312.sh/docs/guides/sdk/README.md)
 - [PocketPress e2e](https://pocketpress.312.sh/docs/guides/e2e/README.md)
 - [Agent API and MCP](https://pocketpress.312.sh/docs/guides/docs/agent-api.md)
+- [PocketPress Analytics](https://pocketpress.312.sh/docs/guides/docs/analytics.md)
 - [Import a Ghost or WordPress blog](https://pocketpress.312.sh/docs/guides/docs/blog-export-import.md)
 - [Hello, world](https://pocketpress.312.sh/docs/guides/docs/examples/import-post.md)
 - [Connecting your frontend to PocketPress](https://pocketpress.312.sh/docs/guides/docs/integration.md)

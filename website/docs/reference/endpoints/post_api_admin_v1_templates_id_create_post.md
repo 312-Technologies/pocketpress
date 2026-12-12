@@ -1,6 +1,6 @@
 # POST /api/admin/v1/templates/{id}/create-post
 
-POST /api/admin/v1/templates/{id}/create-post
+Create a draft of the template’s kind, including standalone pages
 
 Access: Admin session
 

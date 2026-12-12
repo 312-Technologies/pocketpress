@@ -214,17 +214,17 @@ SOFTWARE.
   <a class="skip" href="#content">Skip to endpoints</a>
   <header><div class="bar"><a class="brand" href="/"><img src="/assets/pocketpress.svg" width="30" height="30" alt="">PocketPress</a><span class="divider">/</span><a href="/docs/">Docs</a><span class="install">API reference</span></div></header>
   <main>
-    <aside><nav aria-label="Endpoint groups"><p>API reference</p><a href="#content-api">Content and delivery</a><a href="#admin">Administration</a><a href="#agent">Agent API</a><a href="/docs/">Integration guide ↗</a></nav></aside>
+    <aside><nav aria-label="Endpoint groups"><p>API reference</p><a href="#content-api">Content and delivery</a><a href="#analytics">Analytics</a><a href="#integrations">Integrations</a><a href="#admin">Administration</a><a href="#agent">Agent API</a><a href="/docs/">Integration guide ↗</a></nav></aside>
     <article id="content">
-      <div class="intro"><small>API v1 · v0.1.0-beta.11</small><h1>API Reference</h1>
+      <div class="intro"><small>API v1 · v0.1.0-beta.11+5aae990</small><h1>API Reference</h1>
         <p>Find a route, its access requirements and an example exchange. Replace path parameters and example credentials with values from your instance.</p>
-        <p><a href="./openapi.yaml" download>OpenAPI 3.1</a> · <a href="./examples.json" download>Example data</a> · <a href="https://github.com/312-Technologies/pocketpress/pull/25">API changes ↗</a></p>
+        <p><a href="./openapi.yaml" download>OpenAPI 3.1</a> · <a href="./examples.json" download>Example data</a> · <a href="https://github.com/312-Technologies/pocketpress/tree/5aae99038ea6331d4af59e89fcc5ed4f5b180560/api">API source ↗</a></p>
         <p class="doc-formats"><a href="/docs/reference/index.md">View as Markdown</a> · <a href="/llms.txt">LLM docs index</a> · <a href="/llms-full.txt">Full text</a></p>
       </div>
       <section><h2>Reading the examples</h2>
         <p>Content reads return published entries. With the public API switched off, send a server-side <code>Authorization: Bearer</code> credential with <code>content:read</code>. Admin operations use the session cookie from login. Agent operations use an agent key with the scope shown for each route.</p>
         <p>For a lightweight archive use <code>?view=summary&amp;page=1&amp;per_page=20</code>. Post, page and scoped post lists accept both <code>search</code> and <code>q</code>. On author, category and tag collections, add <code>page</code> or <code>per_page</code> to opt into pagination.</p>
-        <p>A failed request returns an HTTP status and a machine-readable error. For example, an anonymous request for posts on a private instance returns <code>404</code>.</p>
+        <p>Most API errors include a machine-readable code. The Analytics collector returns empty 400 and 403 responses. For example, an anonymous request for posts on a private instance returns <code>404</code>.</p>
         <pre><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;error&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nt">&quot;code&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;api_disabled&quot;</span><span class="p">,</span>
@@ -654,6 +654,27 @@ SOFTWARE.
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
       <small><a href="#post_api_v1_forms_slug_submissions">Link to this endpoint</a> · <a href="./endpoints/post_api_v1_forms_slug_submissions.md">Markdown</a></small>
+    </details>
+<details class="endpoint" id="get_api_v1_locales" data-search="get /api/v1/locales public when enabled, or api key · content:read get publishing languages and localized site settings">
+      <summary><span class="method">GET</span><span>/api/v1/locales</span></summary>
+      <p>Get publishing languages and localized site settings</p><p>Public when enabled, or API key · content:read</p>
+      <h3>Request</h3><pre><code><span class="k">GET</span> <span class="s">/api/v1/locales</span></code></pre>
+<small>No request body.</small>
+      <h3>Response · 200 · application/json</h3><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;data&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;multilingual_enabled&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;default_locale&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;en&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;languages&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;code&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;en&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;en&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;direction&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;auto&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;site_title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;My Blog&quot;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre>
+      <small><a href="#get_api_v1_locales">Link to this endpoint</a> · <a href="./endpoints/get_api_v1_locales.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_v1_pages" data-search="get /api/v1/pages public when enabled, or api key · content:read list published standalone pages">
       <summary><span class="method">GET</span><span>/api/v1/pages</span></summary>
@@ -1159,6 +1180,438 @@ SOFTWARE.
 <span class="p">}</span></code></pre>
       <small><a href="#get_healthz">Link to this endpoint</a> · <a href="./endpoints/get_healthz.md">Markdown</a></small>
     </details></section>
+<section class="route-group" id="analytics"><h2>Analytics</h2><details class="endpoint" id="get_api_admin_v1_analytics_overview" data-search="get /api/admin/v1/analytics/overview?range=7d&amp;path=%2fblog%2fhello admin session read visitor totals, chart points and traffic breakdowns">
+      <summary><span class="method">GET</span><span>/api/admin/v1/analytics/overview</span></summary>
+      <p>Read visitor totals, chart points and traffic breakdowns</p><p>Admin session</p>
+      <h3>Request</h3><pre><code><span class="k">GET</span> <span class="s">/api/admin/v1/analytics/overview?range=7d&amp;path=%2Fblog%2Fhello</span>
+<span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
+<small>No request body.</small>
+      <h3>Response · 200 · application/json</h3><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;current&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;sessions&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;bounces&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;previous&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;sessions&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;bounces&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;online&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;points&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;sessions&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;bounces&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;at&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1796515200000</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;sessions&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;bounces&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;at&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1796601600000</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;sessions&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;bounces&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;at&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1796688000000</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;sessions&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;bounces&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;at&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1796774400000</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;sessions&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;bounces&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;at&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1796860800000</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;sessions&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;bounces&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;at&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1796947200000</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;sessions&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;bounces&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;at&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1797033600000</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">&quot;panels&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;path&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/blog/hello&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/blog/hello&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;referrer&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;search.example&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;search.example&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;country&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Unknown&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Unknown&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;device&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Desktop&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Desktop&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;browser&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Chrome&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Chrome&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;os&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Other&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Other&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;content&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;01a2639a-5a37-755b-a03f-e90ea3d4367c&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Hello&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;post&quot;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;post&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;post&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;language&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;en&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;en&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;views&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;visitors&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre>
+      <small><a href="#get_api_admin_v1_analytics_overview">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_analytics_overview.md">Markdown</a></small>
+    </details>
+<details class="endpoint" id="get_api_admin_v1_analytics_realtime" data-search="get /api/admin/v1/analytics/realtime?path=%2fblog%2fhello admin session count visitors active in the last five minutes">
+      <summary><span class="method">GET</span><span>/api/admin/v1/analytics/realtime</span></summary>
+      <p>Count visitors active in the last five minutes</p><p>Admin session</p>
+      <h3>Request</h3><pre><code><span class="k">GET</span> <span class="s">/api/admin/v1/analytics/realtime?path=%2Fblog%2Fhello</span>
+<span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
+<small>No request body.</small>
+      <h3>Response · 200 · application/json</h3><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;online&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="p">}</span></code></pre>
+      <small><a href="#get_api_admin_v1_analytics_realtime">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_analytics_realtime.md">Markdown</a></small>
+    </details>
+<details class="endpoint" id="get_api_admin_v1_analytics_settings" data-search="get /api/admin/v1/analytics/settings admin session read analytics settings and last activity">
+      <summary><span class="method">GET</span><span>/api/admin/v1/analytics/settings</span></summary>
+      <p>Read Analytics settings and last activity</p><p>Admin session</p>
+      <h3>Request</h3><pre><code><span class="k">GET</span> <span class="s">/api/admin/v1/analytics/settings</span>
+<span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
+<small>No request body.</small>
+      <h3>Response · 200 · application/json</h3><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;settings&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;enabled&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;origin&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://example.com&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;country_header&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;last_view&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1797076800000</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;proxy_configured&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="p">}</span></code></pre>
+      <small><a href="#get_api_admin_v1_analytics_settings">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_analytics_settings.md">Markdown</a></small>
+    </details>
+<details class="endpoint" id="put_api_admin_v1_analytics_settings" data-search="put /api/admin/v1/analytics/settings owner session replace analytics settings as the site owner">
+      <summary><span class="method">PUT</span><span>/api/admin/v1/analytics/settings</span></summary>
+      <p>Replace Analytics settings as the site owner</p><p>Owner session</p>
+      <h3>Request</h3><pre><code><span class="k">PUT</span> <span class="s">/api/admin/v1/analytics/settings</span>
+<span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span>
+<span class="nt">Content-Type</span>: <span class="s">application/json</span>
+
+<span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;enabled&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;origin&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://example.com&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;country_header&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="p">}</span></code></pre>
+
+      <h3>Response · 200 · application/json</h3><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;settings&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;enabled&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;origin&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://example.com&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;country_header&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;last_view&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;proxy_configured&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="p">}</span></code></pre>
+      <small><a href="#put_api_admin_v1_analytics_settings">Link to this endpoint</a> · <a href="./endpoints/put_api_admin_v1_analytics_settings.md">Markdown</a></small>
+    </details>
+<details class="endpoint" id="post_api_v1_analytics_collect" data-search="post /api/v1/analytics/collect configured frontend origin record a page view from the configured frontend">
+      <summary><span class="method">POST</span><span>/api/v1/analytics/collect</span></summary>
+      <p>Record a page view from the configured frontend</p><p>Configured frontend origin</p>
+      <h3>Request</h3><pre><code><span class="k">POST</span> <span class="s">/api/v1/analytics/collect</span>
+<span class="nt">Origin</span>: <span class="s">https://example.com</span>
+<span class="nt">User-Agent</span>: <span class="s">Mozilla/5.0 Chrome/131.0</span>
+<span class="nt">Content-Type</span>: <span class="s">text/plain</span>
+
+<span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="s2">&quot;0ca7924bd01541688ebdf12ecb6eb764&quot;</span><span class="p">,</span><span class="nt">&quot;path&quot;</span><span class="p">:</span><span class="s2">&quot;/blog/hello&quot;</span><span class="p">,</span><span class="nt">&quot;referrer&quot;</span><span class="p">:</span><span class="s2">&quot;search.example&quot;</span><span class="p">,</span><span class="nt">&quot;content_id&quot;</span><span class="p">:</span><span class="s2">&quot;01a2639a-5a37-755b-a03f-e90ea3d4367c&quot;</span><span class="p">}</span></code></pre>
+
+      <h3>Response · 204</h3><pre><code>No response body.</code></pre>
+      <small><a href="#post_api_v1_analytics_collect">Link to this endpoint</a> · <a href="./endpoints/post_api_v1_analytics_collect.md">Markdown</a></small>
+    </details></section>
+<section class="route-group" id="integrations"><h2>Integrations</h2><details class="endpoint" id="get_api_admin_v1_integrations" data-search="get /api/admin/v1/integrations owner session read connection settings, notification rules and active storage without credentials">
+      <summary><span class="method">GET</span><span>/api/admin/v1/integrations</span></summary>
+      <p>Read connection settings, notification rules and active storage without credentials</p><p>Owner session</p>
+      <h3>Request</h3><pre><code><span class="k">GET</span> <span class="s">/api/admin/v1/integrations</span>
+<span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
+<small>No request body.</small>
+      <h3>Response · 200 · application/json</h3><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;settings&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;smtp&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;provider&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;plunk&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;from&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;forms@example.org&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;base_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://api.example.org&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;system_from&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;pexels&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;unsplash&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;failed&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;rules&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;storage&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;driver&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;local&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;available&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;max_upload_mb&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre>
+      <small><a href="#get_api_admin_v1_integrations">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_integrations.md">Markdown</a></small>
+    </details>
+<details class="endpoint" id="put_api_admin_v1_integrations_forms_id" data-search="put /api/admin/v1/integrations/forms/{id} owner session set team notifications and visitor confirmations independently">
+      <summary><span class="method">PUT</span><span>/api/admin/v1/integrations/forms/{id}</span></summary>
+      <p>Set team notifications and visitor confirmations independently</p><p>Owner session</p>
+      <h3>Request</h3><pre><code><span class="k">PUT</span> <span class="s">/api/admin/v1/integrations/forms/{id}</span>
+<span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span>
+<span class="nt">Content-Type</span>: <span class="s">application/json</span>
+
+<span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;recipient&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;team@example.org&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;email_field&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;email&quot;</span>
+<span class="p">}</span></code></pre>
+
+      <h3>Response · 204</h3><pre><code>No response body.</code></pre>
+      <small><a href="#put_api_admin_v1_integrations_forms_id">Link to this endpoint</a> · <a href="./endpoints/put_api_admin_v1_integrations_forms_id.md">Markdown</a></small>
+    </details>
+<details class="endpoint" id="put_api_admin_v1_integrations_pexels" data-search="put /api/admin/v1/integrations/pexels owner session validate and save a pexels api key">
+      <summary><span class="method">PUT</span><span>/api/admin/v1/integrations/pexels</span></summary>
+      <p>Validate and save a Pexels API key</p><p>Owner session</p>
+      <h3>Request</h3><pre><code><span class="k">PUT</span> <span class="s">/api/admin/v1/integrations/pexels</span>
+<span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span>
+<span class="nt">Content-Type</span>: <span class="s">application/json</span>
+
+<span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;token&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;EXAMPLE_PEXELS_KEY&quot;</span>
+<span class="p">}</span></code></pre>
+
+      <h3>Response · 204</h3><pre><code>No response body.</code></pre>
+      <small><a href="#put_api_admin_v1_integrations_pexels">Link to this endpoint</a> · <a href="./endpoints/put_api_admin_v1_integrations_pexels.md">Markdown</a></small>
+    </details>
+<details class="endpoint" id="post_api_admin_v1_integrations_pexels_import" data-search="post /api/admin/v1/integrations/pexels/import admin session import a pexels photo into the media library">
+      <summary><span class="method">POST</span><span>/api/admin/v1/integrations/pexels/import</span></summary>
+      <p>Import a Pexels photo into the media library</p><p>Admin session</p>
+      <h3>Request</h3><pre><code><span class="k">POST</span> <span class="s">/api/admin/v1/integrations/pexels/import</span>
+<span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span>
+<span class="nt">Content-Type</span>: <span class="s">application/json</span>
+
+<span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;folder_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
+<span class="p">}</span></code></pre>
+
+      <h3>Response · 201 · application/json</h3><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;media&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;01a2639a-4b5c-7052-b6f5-162fe9ba1b77&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/api/files/01a2639a-4b5c-7052-b6f5-162fe9ba1b77/pexels-42.png&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;filename&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;pexels-42.png&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;mime&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;image/png&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;size&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">84</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;width&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;height&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;alt&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Lake&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:25.948257Z&quot;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre>
+      <small><a href="#post_api_admin_v1_integrations_pexels_import">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_integrations_pexels_import.md">Markdown</a></small>
+    </details>
+<details class="endpoint" id="get_api_admin_v1_integrations_pexels_photos" data-search="get /api/admin/v1/integrations/pexels/photos?q=lake&amp;page=1 admin session search pexels or omit the query for curated images">
+      <summary><span class="method">GET</span><span>/api/admin/v1/integrations/pexels/photos</span></summary>
+      <p>Search Pexels or omit the query for curated images</p><p>Admin session</p>
+      <h3>Request</h3><pre><code><span class="k">GET</span> <span class="s">/api/admin/v1/integrations/pexels/photos?q=lake&amp;page=1</span>
+<span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
+<small>No request body.</small>
+      <h3>Response · 200 · application/json</h3><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;photos&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;alt&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Lake&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://www.pexels.com/photo/42/&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;photographer&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Ada&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;src&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;medium&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://images.pexels.com/photos/42/preview.jpg&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;large2x&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://images.pexels.com/photos/42/large.jpg&quot;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">&quot;total_results&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="p">}</span></code></pre>
+      <small><a href="#get_api_admin_v1_integrations_pexels_photos">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_integrations_pexels_photos.md">Markdown</a></small>
+    </details>
+<details class="endpoint" id="put_api_admin_v1_integrations_smtp" data-search="put /api/admin/v1/integrations/smtp owner session configure the form email provider">
+      <summary><span class="method">PUT</span><span>/api/admin/v1/integrations/smtp</span></summary>
+      <p>Configure the form email provider</p><p>Owner session</p>
+      <h3>Request</h3><pre><code><span class="k">PUT</span> <span class="s">/api/admin/v1/integrations/smtp</span>
+<span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span>
+<span class="nt">Content-Type</span>: <span class="s">application/json</span>
+
+<span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;provider&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;plunk&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;from&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;forms@example.org&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;base_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://api.example.org&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;token&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sk_EXAMPLE&quot;</span>
+<span class="p">}</span></code></pre>
+
+      <h3>Response · 204</h3><pre><code>No response body.</code></pre>
+      <small><a href="#put_api_admin_v1_integrations_smtp">Link to this endpoint</a> · <a href="./endpoints/put_api_admin_v1_integrations_smtp.md">Markdown</a></small>
+    </details>
+<details class="endpoint" id="post_api_admin_v1_integrations_smtp_retry" data-search="post /api/admin/v1/integrations/smtp/retry owner session requeue deliveries that exhausted their retries">
+      <summary><span class="method">POST</span><span>/api/admin/v1/integrations/smtp/retry</span></summary>
+      <p>Requeue deliveries that exhausted their retries</p><p>Owner session</p>
+      <h3>Request</h3><pre><code><span class="k">POST</span> <span class="s">/api/admin/v1/integrations/smtp/retry</span>
+<span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
+<small>No request body.</small>
+      <h3>Response · 204</h3><pre><code>No response body.</code></pre>
+      <small><a href="#post_api_admin_v1_integrations_smtp_retry">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_integrations_smtp_retry.md">Markdown</a></small>
+    </details>
+<details class="endpoint" id="post_api_admin_v1_integrations_smtp_test" data-search="post /api/admin/v1/integrations/smtp/test owner session send a test email to the signed-in owner">
+      <summary><span class="method">POST</span><span>/api/admin/v1/integrations/smtp/test</span></summary>
+      <p>Send a test email to the signed-in owner</p><p>Owner session</p>
+      <h3>Request</h3><pre><code><span class="k">POST</span> <span class="s">/api/admin/v1/integrations/smtp/test</span>
+<span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
+<small>No request body.</small>
+      <h3>Response · 204</h3><pre><code>No response body.</code></pre>
+      <small><a href="#post_api_admin_v1_integrations_smtp_test">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_integrations_smtp_test.md">Markdown</a></small>
+    </details>
+<details class="endpoint" id="put_api_admin_v1_integrations_unsplash" data-search="put /api/admin/v1/integrations/unsplash owner session validate and save an unsplash access key">
+      <summary><span class="method">PUT</span><span>/api/admin/v1/integrations/unsplash</span></summary>
+      <p>Validate and save an Unsplash access key</p><p>Owner session</p>
+      <h3>Request</h3><pre><code><span class="k">PUT</span> <span class="s">/api/admin/v1/integrations/unsplash</span>
+<span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span>
+<span class="nt">Content-Type</span>: <span class="s">application/json</span>
+
+<span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;token&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;EXAMPLE_UNSPLASH_KEY&quot;</span>
+<span class="p">}</span></code></pre>
+
+      <h3>Response · 204</h3><pre><code>No response body.</code></pre>
+      <small><a href="#put_api_admin_v1_integrations_unsplash">Link to this endpoint</a> · <a href="./endpoints/put_api_admin_v1_integrations_unsplash.md">Markdown</a></small>
+    </details>
+<details class="endpoint" id="post_api_admin_v1_integrations_unsplash_import" data-search="post /api/admin/v1/integrations/unsplash/import admin session link an unsplash photo into the media library">
+      <summary><span class="method">POST</span><span>/api/admin/v1/integrations/unsplash/import</span></summary>
+      <p>Link an Unsplash photo into the media library</p><p>Admin session</p>
+      <h3>Request</h3><pre><code><span class="k">POST</span> <span class="s">/api/admin/v1/integrations/unsplash/import</span>
+<span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span>
+<span class="nt">Content-Type</span>: <span class="s">application/json</span>
+
+<span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;aX-24&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;folder_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
+<span class="p">}</span></code></pre>
+
+      <h3>Response · 201 · application/json</h3><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;media&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;01a2639a-4b5c-7052-b6f5-162fe9ba1b77&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://images.unsplash.com/photo-example?ixid=sample&amp;w=1080&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;filename&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;unsplash-aX-24.jpg&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;mime&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;image/jpeg&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;size&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;width&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;height&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;alt&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Lake&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:25.948257Z&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;unsplash&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;profile&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://unsplash.com/@ada?utm_source=pocketpress&amp;utm_medium=referral&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;photographer&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Ada&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://images.unsplash.com/photo-example?ixid=sample&amp;w=1080&quot;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span></code></pre>
+      <small><a href="#post_api_admin_v1_integrations_unsplash_import">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_integrations_unsplash_import.md">Markdown</a></small>
+    </details>
+<details class="endpoint" id="get_api_admin_v1_integrations_unsplash_photos" data-search="get /api/admin/v1/integrations/unsplash/photos?q=lake&amp;page=1 admin session search unsplash or omit the query for recent photos">
+      <summary><span class="method">GET</span><span>/api/admin/v1/integrations/unsplash/photos</span></summary>
+      <p>Search Unsplash or omit the query for recent photos</p><p>Admin session</p>
+      <h3>Request</h3><pre><code><span class="k">GET</span> <span class="s">/api/admin/v1/integrations/unsplash/photos?q=lake&amp;page=1</span>
+<span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
+<small>No request body.</small>
+      <h3>Response · 200 · application/json</h3><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;photos&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;aX-24&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;alt&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Lake&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://unsplash.com/@ada?utm_source=pocketpress&amp;utm_medium=referral&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;photographer&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Ada&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;src&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;medium&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://images.unsplash.com/photo-example?ixid=sample&amp;w=400&quot;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">&quot;total_results&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="p">}</span></code></pre>
+      <small><a href="#get_api_admin_v1_integrations_unsplash_photos">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_integrations_unsplash_photos.md">Markdown</a></small>
+    </details>
+<details class="endpoint" id="delete_api_admin_v1_integrations_service" data-search="delete /api/admin/v1/integrations/{service} owner session disconnect a provider">
+      <summary><span class="method">DELETE</span><span>/api/admin/v1/integrations/{service}</span></summary>
+      <p>Disconnect a provider</p><p>Owner session</p>
+      <h3>Request</h3><pre><code><span class="k">DELETE</span> <span class="s">/api/admin/v1/integrations/{service}</span>
+<span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
+<small>No request body.</small>
+      <h3>Response · 204</h3><pre><code>No response body.</code></pre>
+      <small><a href="#delete_api_admin_v1_integrations_service">Link to this endpoint</a> · <a href="./endpoints/delete_api_admin_v1_integrations_service.md">Markdown</a></small>
+    </details></section>
 <section class="route-group" id="admin"><h2>Administration</h2><details class="endpoint" id="get_api_admin_v1_agent_keys" data-search="get /api/admin/v1/agent-keys owner session get /api/admin/v1/agent-keys">
       <summary><span class="method">GET</span><span>/api/admin/v1/agent-keys</span></summary>
       <p>Owner session</p>
@@ -1574,6 +2027,20 @@ SOFTWARE.
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
       <small><a href="#patch_api_admin_v1_categories_id">Link to this endpoint</a> · <a href="./endpoints/patch_api_admin_v1_categories_id.md">Markdown</a></small>
+    </details>
+<details class="endpoint" id="put_api_admin_v1_categories_id_template" data-search="put /api/admin/v1/categories/{id}/template owner session set the default post template for a category. send an empty template_id to clear it.">
+      <summary><span class="method">PUT</span><span>/api/admin/v1/categories/{id}/template</span></summary>
+      <p>Set the default post template for a category. Send an empty template_id to clear it.</p><p>Owner session</p>
+      <h3>Request</h3><pre><code><span class="k">PUT</span> <span class="s">/api/admin/v1/categories/{id}/template</span>
+<span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span>
+<span class="nt">Content-Type</span>: <span class="s">application/json</span>
+
+<span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;template_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;01a2639a-5a37-755b-a03f-e90ea3d4367c&quot;</span>
+<span class="p">}</span></code></pre>
+
+      <h3>Response · 204</h3><pre><code>No response body.</code></pre>
+      <small><a href="#put_api_admin_v1_categories_id_template">Link to this endpoint</a> · <a href="./endpoints/put_api_admin_v1_categories_id_template.md">Markdown</a></small>
     </details>
 <details class="endpoint" id="get_api_admin_v1_custom_field_groups" data-search="get /api/admin/v1/custom-field-groups?kind=page admin session get /api/admin/v1/custom-field-groups">
       <summary><span class="method">GET</span><span>/api/admin/v1/custom-field-groups</span></summary>
@@ -3420,9 +3887,9 @@ file = @export.xml</code></pre>
 <span class="p">}</span></code></pre>
       <small><a href="#post_api_admin_v1_posts_id_preview_token">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_preview_token.md">Markdown</a></small>
     </details>
-<details class="endpoint" id="post_api_admin_v1_posts_id_publish" data-search="post /api/admin/v1/posts/{id}/publish admin session post /api/admin/v1/posts/{id}/publish">
+<details class="endpoint" id="post_api_admin_v1_posts_id_publish" data-search="post /api/admin/v1/posts/{id}/publish admin session publish a saved draft when review policy allows it">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/publish</span></summary>
-      <p>Admin session</p>
+      <p>Publish a saved draft when review policy allows it</p><p>Admin session</p>
       <h3>Request</h3><pre><code><span class="k">POST</span> <span class="s">/api/admin/v1/posts/{id}/publish</span>
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
@@ -3941,9 +4408,9 @@ file = @export.xml</code></pre>
 <span class="p">}</span></code></pre>
       <small><a href="#get_api_admin_v1_posts_id_working_draft">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_posts_id_working_draft.md">Markdown</a></small>
     </details>
-<details class="endpoint" id="patch_api_admin_v1_posts_id_working_draft" data-search="patch /api/admin/v1/posts/{id}/working-draft admin session patch /api/admin/v1/posts/{id}/working-draft">
+<details class="endpoint" id="patch_api_admin_v1_posts_id_working_draft" data-search="patch /api/admin/v1/posts/{id}/working-draft admin session save changes without changing the published entry. use if-none-match: * for the first copy or if-match for an existing copy.">
       <summary><span class="method">PATCH</span><span>/api/admin/v1/posts/{id}/working-draft</span></summary>
-      <p>Admin session</p>
+      <p>Save changes without changing the published entry. Use If-None-Match: * for the first copy or If-Match for an existing copy.</p><p>Admin session</p>
       <h3>Request</h3><pre><code><span class="k">PATCH</span> <span class="s">/api/admin/v1/posts/{id}/working-draft</span>
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span>
 <span class="nt">Content-Type</span>: <span class="s">application/json</span>
@@ -4013,9 +4480,9 @@ file = @export.xml</code></pre>
 <span class="p">}</span></code></pre>
       <small><a href="#post_api_admin_v1_posts_id_working_draft_preview_token">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_posts_id_working_draft_preview_token.md">Markdown</a></small>
     </details>
-<details class="endpoint" id="post_api_admin_v1_posts_id_working_draft_publish" data-search="post /api/admin/v1/posts/{id}/working-draft/publish admin session post /api/admin/v1/posts/{id}/working-draft/publish">
+<details class="endpoint" id="post_api_admin_v1_posts_id_working_draft_publish" data-search="post /api/admin/v1/posts/{id}/working-draft/publish admin session publish the saved changes to a live entry. use if-match with the latest working draft etag.">
       <summary><span class="method">POST</span><span>/api/admin/v1/posts/{id}/working-draft/publish</span></summary>
-      <p>Admin session</p>
+      <p>Publish the saved changes to a live entry. Use If-Match with the latest working draft ETag.</p><p>Admin session</p>
       <h3>Request</h3><pre><code><span class="k">POST</span> <span class="s">/api/admin/v1/posts/{id}/working-draft/publish</span>
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span>
 <span class="nt">If-Match</span>: <span class="s">&quot;&lt;current-draft-etag&gt;&quot;</span></code></pre>
@@ -4144,9 +4611,9 @@ file = @export.xml</code></pre>
 <span class="p">}</span></code></pre>
       <small><a href="#get_api_admin_v1_reviews">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_reviews.md">Markdown</a></small>
     </details>
-<details class="endpoint" id="get_api_admin_v1_settings" data-search="get /api/admin/v1/settings admin session get /api/admin/v1/settings">
+<details class="endpoint" id="get_api_admin_v1_settings" data-search="get /api/admin/v1/settings admin session read site settings, language profiles and review policy">
       <summary><span class="method">GET</span><span>/api/admin/v1/settings</span></summary>
-      <p>Admin session</p>
+      <p>Read site settings, language profiles and review policy</p><p>Admin session</p>
       <h3>Request</h3><pre><code><span class="k">GET</span> <span class="s">/api/admin/v1/settings</span>
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
@@ -4167,31 +4634,51 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;preview_url_template&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;post_url_template&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;page_url_template&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;webhook_user_agent&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;PocketPress&quot;</span>
+<span class="w">    </span><span class="nt">&quot;webhook_user_agent&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;PocketPress&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;multilingual_enabled&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;locale_profiles&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
       <small><a href="#get_api_admin_v1_settings">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_settings.md">Markdown</a></small>
     </details>
-<details class="endpoint" id="patch_api_admin_v1_settings" data-search="patch /api/admin/v1/settings owner session patch /api/admin/v1/settings">
+<details class="endpoint" id="patch_api_admin_v1_settings" data-search="patch /api/admin/v1/settings owner session update site settings, publishing languages or review policy">
       <summary><span class="method">PATCH</span><span>/api/admin/v1/settings</span></summary>
-      <p>Owner session</p>
+      <p>Update site settings, publishing languages or review policy</p><p>Owner session</p>
       <h3>Request</h3><pre><code><span class="k">PATCH</span> <span class="s">/api/admin/v1/settings</span>
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span>
 <span class="nt">Content-Type</span>: <span class="s">application/json</span>
 
 <span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;admin_title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Studio Desk&quot;</span>
+<span class="w">  </span><span class="nt">&quot;locale&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;en&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;available_locales&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">&quot;en&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">&quot;tr&quot;</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">&quot;multilingual_enabled&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;locale_profiles&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;en&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;English&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;direction&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ltr&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;tr&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Türkçe&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;site_title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Günlük&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;direction&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ltr&quot;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;require_review_before_publish&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
 <span class="p">}</span></code></pre>
 
       <h3>Response · 200 · application/json</h3><pre><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;settings&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nt">&quot;available_locales&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">      </span><span class="s2">&quot;en&quot;</span>
+<span class="w">      </span><span class="s2">&quot;en&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">&quot;tr&quot;</span>
 <span class="w">    </span><span class="p">],</span>
 <span class="w">    </span><span class="nt">&quot;require_review_before_publish&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;site_name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;My Blog&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;site_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://example.com&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;admin_title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Studio Desk&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;admin_title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;PocketPress&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;locale&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;en&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;timezone&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;UTC&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;default_author&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
@@ -4200,7 +4687,19 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;preview_url_template&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;post_url_template&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;page_url_template&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;webhook_user_agent&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;PocketPress&quot;</span>
+<span class="w">    </span><span class="nt">&quot;webhook_user_agent&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;PocketPress&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;multilingual_enabled&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;locale_profiles&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;en&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;English&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;direction&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ltr&quot;</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">&quot;tr&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Türkçe&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;site_title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Günlük&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;direction&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ltr&quot;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
       <small><a href="#patch_api_admin_v1_settings">Link to this endpoint</a> · <a href="./endpoints/patch_api_admin_v1_settings.md">Markdown</a></small>
@@ -4363,9 +4862,9 @@ file = @export.xml</code></pre>
 <span class="p">}</span></code></pre>
       <small><a href="#patch_api_admin_v1_tags_id">Link to this endpoint</a> · <a href="./endpoints/patch_api_admin_v1_tags_id.md">Markdown</a></small>
     </details>
-<details class="endpoint" id="get_api_admin_v1_templates" data-search="get /api/admin/v1/templates admin session get /api/admin/v1/templates">
+<details class="endpoint" id="get_api_admin_v1_templates" data-search="get /api/admin/v1/templates admin session list post and page templates. filter the returned templates by kind.">
       <summary><span class="method">GET</span><span>/api/admin/v1/templates</span></summary>
-      <p>Admin session</p>
+      <p>List post and page templates. Filter the returned templates by kind.</p><p>Admin session</p>
       <h3>Request</h3><pre><code><span class="k">GET</span> <span class="s">/api/admin/v1/templates</span>
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
@@ -4402,15 +4901,16 @@ file = @export.xml</code></pre>
 <span class="w">      </span><span class="nt">&quot;locale&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;en&quot;</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">&quot;created_by&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;01a2639a-5a34-75c8-a8bb-7d472a445479&quot;</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:29Z&quot;</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:29Z&quot;</span>
+<span class="w">      </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:29Z&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;post&quot;</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span></code></pre>
       <small><a href="#get_api_admin_v1_templates">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_templates.md">Markdown</a></small>
     </details>
-<details class="endpoint" id="post_api_admin_v1_templates" data-search="post /api/admin/v1/templates admin session post /api/admin/v1/templates">
+<details class="endpoint" id="post_api_admin_v1_templates" data-search="post /api/admin/v1/templates admin session. including field_group requires an owner session. create a post or page template. only owners can include field_group.">
       <summary><span class="method">POST</span><span>/api/admin/v1/templates</span></summary>
-      <p>Admin session</p>
+      <p>Create a post or page template. Only owners can include field_group.</p><p>Admin session. Including field_group requires an owner session.</p>
       <h3>Request</h3><pre><code><span class="k">POST</span> <span class="s">/api/admin/v1/templates</span>
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span>
 <span class="nt">Content-Type</span>: <span class="s">application/json</span>
@@ -4428,7 +4928,21 @@ file = @export.xml</code></pre>
 <span class="w">  </span><span class="nt">&quot;tags&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="s2">&quot;01a2639a-5a36-7226-9b6d-6b4b92924a4a&quot;</span>
 <span class="w">  </span><span class="p">],</span>
-<span class="w">  </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Changelog entry&quot;</span>
+<span class="w">  </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Changelog entry&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;post&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;field_group&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;category_ids&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="s2">&quot;01a2639a-5a35-7557-8d41-45b9e3346d90&quot;</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;fields&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;version&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Version&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;text&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
 
       <h3>Response · 201 · application/json</h3><pre><code><span class="p">{</span>
@@ -4463,7 +4977,8 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;locale&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;en&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;created_by&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;01a2639a-5a34-75c8-a8bb-7d472a445479&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:29Z&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:29Z&quot;</span>
+<span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:29Z&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;post&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
       <small><a href="#post_api_admin_v1_templates">Link to this endpoint</a> · <a href="./endpoints/post_api_admin_v1_templates.md">Markdown</a></small>
@@ -4477,9 +4992,9 @@ file = @export.xml</code></pre>
       <h3>Response · 204</h3><pre><code>No response body.</code></pre>
       <small><a href="#delete_api_admin_v1_templates_id">Link to this endpoint</a> · <a href="./endpoints/delete_api_admin_v1_templates_id.md">Markdown</a></small>
     </details>
-<details class="endpoint" id="get_api_admin_v1_templates_id" data-search="get /api/admin/v1/templates/{id} admin session get /api/admin/v1/templates/{id}">
+<details class="endpoint" id="get_api_admin_v1_templates_id" data-search="get /api/admin/v1/templates/{id} admin session read a template including its content kind">
       <summary><span class="method">GET</span><span>/api/admin/v1/templates/{id}</span></summary>
-      <p>Admin session</p>
+      <p>Read a template including its content kind</p><p>Admin session</p>
       <h3>Request</h3><pre><code><span class="k">GET</span> <span class="s">/api/admin/v1/templates/{id}</span>
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>
@@ -4515,14 +5030,15 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;locale&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;en&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;created_by&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;01a2639a-5a34-75c8-a8bb-7d472a445479&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:29Z&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:29Z&quot;</span>
+<span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:29Z&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;post&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
       <small><a href="#get_api_admin_v1_templates_id">Link to this endpoint</a> · <a href="./endpoints/get_api_admin_v1_templates_id.md">Markdown</a></small>
     </details>
-<details class="endpoint" id="patch_api_admin_v1_templates_id" data-search="patch /api/admin/v1/templates/{id} admin session patch /api/admin/v1/templates/{id}">
+<details class="endpoint" id="patch_api_admin_v1_templates_id" data-search="patch /api/admin/v1/templates/{id} admin session edit template content or field rules without changing its kind">
       <summary><span class="method">PATCH</span><span>/api/admin/v1/templates/{id}</span></summary>
-      <p>Admin session</p>
+      <p>Edit template content or field rules without changing its kind</p><p>Admin session</p>
       <h3>Request</h3><pre><code><span class="k">PATCH</span> <span class="s">/api/admin/v1/templates/{id}</span>
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span>
 <span class="nt">Content-Type</span>: <span class="s">application/json</span>
@@ -4563,14 +5079,15 @@ file = @export.xml</code></pre>
 <span class="w">    </span><span class="nt">&quot;locale&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;en&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;created_by&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;01a2639a-5a34-75c8-a8bb-7d472a445479&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;created_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:29Z&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:29Z&quot;</span>
+<span class="w">    </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-11T05:36:29Z&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;post&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span></code></pre>
       <small><a href="#patch_api_admin_v1_templates_id">Link to this endpoint</a> · <a href="./endpoints/patch_api_admin_v1_templates_id.md">Markdown</a></small>
     </details>
-<details class="endpoint" id="post_api_admin_v1_templates_id_create_post" data-search="post /api/admin/v1/templates/{id}/create-post admin session post /api/admin/v1/templates/{id}/create-post">
+<details class="endpoint" id="post_api_admin_v1_templates_id_create_post" data-search="post /api/admin/v1/templates/{id}/create-post admin session create a draft of the template’s kind, including standalone pages">
       <summary><span class="method">POST</span><span>/api/admin/v1/templates/{id}/create-post</span></summary>
-      <p>Admin session</p>
+      <p>Create a draft of the template’s kind, including standalone pages</p><p>Admin session</p>
       <h3>Request</h3><pre><code><span class="k">POST</span> <span class="s">/api/admin/v1/templates/{id}/create-post</span>
 <span class="nt">Cookie</span>: <span class="s">pp_session=EXAMPLE_SESSION</span></code></pre>
 <small>No request body.</small>

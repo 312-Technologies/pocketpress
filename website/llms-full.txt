@@ -2,7 +2,7 @@
 
 ---
 
-Developer documentation · v0.1.0-beta.11
+Developer documentation · v0.1.0-beta.11+5aae990
 
 # Content API
 
@@ -57,6 +57,25 @@ Every post and page detail includes the complete plain-text body in `data.conten
 
 Read the entry’s `kind`, title, slug, author, cover image, categories, tags and featured flag alongside `created_at`, `published_at` and `updated_at`. `seo` holds the title, description, canonical URL, Open Graph image and optional `noindex` flag. Use `locale` and `translations` for language navigation, `metadata` for arbitrary page data and `custom_fields` for fields configured for public delivery.
 
+## Choose a language
+
+Start with [GET /api/v1/locales](https://pocketpress.312.sh/docs/reference/#get_api_v1_locales). Read `data.default_locale` and build a language switcher from `data.languages`. Each entry has a code, display label and text direction. Use its site title and description when present. A single-language blog returns only the default language.
+
+```javascript
+const res = await fetch(new URL("/api/v1/locales", base));
+if (!res.ok) throw new Error("Cannot load languages");
+const { data } = await res.json();
+const locale = data.languages.find(item => item.code === "tr")?.code
+  ?? data.default_locale;
+const url = new URL("/api/v1/posts", base);
+url.searchParams.set("locale", locale);
+const page = await fetch(url);
+if (!page.ok) throw new Error("Cannot load posts");
+const { data: entries } = await page.json();
+```
+
+Use the same filter for pages. To switch languages on a detail page, follow the published `translations` for that entry. A translation can have a different slug. Owners can change the default, available languages and localized site settings in [site settings](https://pocketpress.312.sh/docs/reference/#patch_api_admin_v1_settings).
+
 ## Render content blocks
 
 PocketPress uses Lexical to power its post and page editor. A heading, a paragraph, or an image is a block you can render with your own frontend components.
@@ -102,6 +121,57 @@ Use `type` to render text, textarea, email, telephone (`tel`), URL, number, date
 
 For multi-step forms, follow `steps` in order and match each field’s `step_id`. Use `submit_label` on the button and `success_message` after submission. When configured, `captcha_provider` and `captcha_site_key` identify the public widget. Send answers keyed by `field.key` to the form’s submissions endpoint. [See the complete ten-field example →](https://pocketpress.312.sh/docs/reference/#get_api_v1_forms_slug)
 
+## Measure reader traffic
+
+Analytics is off by default. In **Analytics → Settings**, the site owner can enable collection and set the exact public origin, such as `https://example.com`. Add this script once to the shared head of your reader site. Replace the host with your PocketPress instance.
+
+```html
+<script defer crossorigin="anonymous" src="https://press.example.com/analytics.js"></script>
+```
+
+The tracker follows browser navigation, including client-side route changes. Content API requests alone never count as visits. For custom routes, set `data-pp-content-id` on the article to the published entry ID. Omit the script on private pages.
+
+The [collector](https://pocketpress.312.sh/docs/reference/#post_api_v1_analytics_collect) checks the frontend origin. A 204 response can also mean the event was filtered or already counted. Admin reports require a signed-in session. Keep session cookies out of frontend code.
+
+```http
+GET /api/admin/v1/analytics/overview?range=7d&path=%2Fblog%2Fhello HTTP/1.1
+Cookie: pp_session=EXAMPLE_SESSION
+```
+
+Choose `24h`, `7d` or `30d`. Compare `current` and `previous`, chart `points` and use the exact keys in `panels` to filter both [overview](https://pocketpress.312.sh/docs/reference/#get_api_admin_v1_analytics_overview) and [realtime](https://pocketpress.312.sh/docs/reference/#get_api_admin_v1_analytics_realtime). Online counts cover the last five minutes. See the [Analytics guide](https://pocketpress.312.sh/docs/guides/docs/analytics.md) for visitor estimates, retention and proxy configuration.
+
+## Publish or save a draft
+
+Review is optional and off by default. In the editor, **Publish** saves and publishes a new entry in one click. **Update** publishes edits to a live entry. **Save draft** keeps the public version unchanged.
+
+When using the Admin API, first save the post or page. Then call [POST /api/admin/v1/posts/{id}/publish](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_posts_id_publish). For an already published entry, [save a working draft](https://pocketpress.312.sh/docs/reference/#patch_api_admin_v1_posts_id_working_draft) and pass its latest `ETag` in `If-Match` when you [publish the changes](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_posts_id_working_draft_publish). On 412, fetch the current version and reconcile the edits.
+
+Owners can enable `require_review_before_publish` in **Settings → General**. With this option enabled, [submit the saved version for review](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_posts_id_review_submit). A reviewer can [approve and publish](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_posts_id_review_publish) that version.
+
+## Start from a template
+
+Choose `post` or `page` when you [create a template](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_templates). Use `from_post` to start from an existing entry. The [create-post action](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_templates_id_create_post) creates a draft of the template’s kind, including pages.
+
+Owners can define a `field_group` with typed fields and associate a post template with categories. This example sets the default template for one category.
+
+```http
+PUT /api/admin/v1/categories/{id}/template HTTP/1.1
+Cookie: pp_session=EXAMPLE_SESSION
+Content-Type: application/json
+
+{"template_id":"YOUR_POST_TEMPLATE_ID"}
+```
+
+Send an empty `template_id` to [clear the assignment](https://pocketpress.312.sh/docs/reference/#put_api_admin_v1_categories_id_template). Match `template_id` in the [field groups](https://pocketpress.312.sh/docs/reference/#get_api_admin_v1_custom_field_groups) to inspect definitions. Read `data.custom_fields` on the published entry for public values.
+
+## Connect email and media
+
+In **Settings → Email**, owners can [configure a provider](https://pocketpress.312.sh/docs/reference/#put_api_admin_v1_integrations_smtp), [send a test](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_integrations_smtp_test) and [choose recipients for each form](https://pocketpress.312.sh/docs/reference/#put_api_admin_v1_integrations_forms_id). Team notifications and visitor confirmations are independent. For self-hosted Plunk, use your deployment’s API base URL. Keep provider credentials in PocketPress.
+
+Read the active storage driver and upload limit from [GET /api/admin/v1/integrations](https://pocketpress.312.sh/docs/reference/#get_api_admin_v1_integrations). Choose [Pexels](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_integrations_pexels_import) to import a file or [Unsplash](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_integrations_unsplash_import) to link a credited photo.
+
+Resolve `cover_image.url` with `new URL(image.url, base)`. For an Unsplash image, preserve the complete CDN URL and query string. Use `image.unsplash.photographer` and `image.unsplash.profile` to credit the photographer and link to Unsplash.
+
 ## Access and previews
 
 Public reads work without a key. For browser requests from a different origin, add your frontend origin to the CORS allowlist. For a private blog, create a `content:read` key in **Settings → API keys** and use it in your frontend’s server environment.
@@ -117,7 +187,7 @@ A `404` with `error.code` set to `api_disabled` means the public API is off or s
 
 ## Use the TypeScript SDK
 
-From a checkout of [v0.1.0-beta.11](https://github.com/312-Technologies/pocketpress/tree/v0.1.0-beta.11), build and pack the SDK. Then install the resulting tarball in your frontend project.
+From a checkout of [the documented revision](https://github.com/312-Technologies/pocketpress/tree/5aae99038ea6331d4af59e89fcc5ed4f5b180560), build and pack the SDK. Then install the resulting tarball in your frontend project.
 
 ```bash
 npm ci --prefix sdk
@@ -132,13 +202,19 @@ const blog = createPocketPressClient({ baseUrl: process.env.POCKETPRESS_URL! });
 const { data: posts } = await blog.posts.list({ page: 1 });
 ```
 
-Follow the [frontend integration guide](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.11/docs/integration.md) for framework examples.
+Follow the [frontend integration guide](https://pocketpress.312.sh/docs/guides/docs/integration.md) for framework examples.
 
 ## Endpoint reference
 
 [Browse all endpoints with request and response examples ↗](https://pocketpress.312.sh/docs/reference/).
 
-Append these paths to `/api/v1` on your instance. Use the [OpenAPI specification ↗](https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.11/api/openapi.yaml) for request schemas and response fields.
+Append these paths to `/api/v1` on your instance. Use the [OpenAPI specification ↗](https://pocketpress.312.sh/docs/reference/openapi.yaml) for request schemas and response fields.
+
+GET /locales
+:   Read the default language and public language profiles.
+
+POST /analytics/collect
+:   Record a view from the configured frontend origin when collection is enabled.
 
 GET /posts · /pages
 :   List published content. Append `/{slug}` to read one entry.
@@ -435,6 +511,39 @@ relay in the server environment or the Compose `.env` file.
 Restart PocketPress after changing these settings. SMTP submission requires a
 verified TLS connection. If the relay is unavailable, use the copyable link
 shown when issuing the invitation. Reissuing an invitation replaces the old link.
+
+## Form email
+
+The site owner can select a provider in **Settings → Email**. Save the
+connection, use **Send test to me**, then enable team notifications and visitor
+confirmations independently for each form. Both are off by default.
+
+- **Plunk (self-hosted)** uses your installation's API base URL, a secret project
+  key and a verified sender. Enter a public HTTPS URL such as
+  `https://api.example.com`. PocketPress appends `/v1/send`.
+  For a shared private Docker network, set `PP_PLUNK_BASE_URL=http://plunk:8080`
+  on PocketPress if your Plunk API is reachable at that address. Restart or
+  recreate the PocketPress container. This locks the destination in the admin
+  panel. After changing the destination, save the new key before sending.
+- **Amazon SES** uses the SES v2 API. Supply the region, an AWS access key ID
+  and secret access key with `ses:SendEmail` permission, and a sender verified
+  in that region.
+- **Brevo**, **MailerSend** and **SMTP2GO** use API keys. **Resend**, **Lettr**,
+  **Postmark** and **SendGrid** use SMTP. **Server SMTP** reuses the relay above.
+
+## Stock images
+
+In **Integrations**, the site owner can connect Pexels and Unsplash independently.
+Use the Unsplash application's access key. PocketPress stores keys encrypted and
+contacts the providers from the server. Editors can search either source from
+**Media → Stock images** or from the editor's image picker.
+
+Pexels images are copied into the site's storage. For Unsplash, PocketPress
+records the selection with Unsplash and saves the original image URL and credit
+without copying the photo. The editor adds linked credits to inline photos.
+For cover images and image fields, display the returned `unsplash.photographer`
+as a link to `unsplash.profile` and credit [Unsplash](https://unsplash.com/?utm_source=pocketpress&utm_medium=referral).
+Keep the image URL and its query parameters intact.
 
 ## Form CAPTCHA
 
@@ -1031,6 +1140,68 @@ editor and `get_review` to check for feedback. A credential with
 
 ---
 
+# PocketPress Analytics
+
+Analytics is off by default. It counts visits on your public site, including static and cached pages. Reading the Content API does not generate a view.
+
+## Connect a site
+
+1. As the site owner, open **Analytics → Settings**. Enter the exact public origin, for example `https://example.com`. The scheme, hostname and non-default port must match. Select **Enable Analytics**.
+2. Copy the script from Settings into the shared `<head>` of public pages. Replace the example host with your PocketPress host. If you have a Content Security Policy, allow that host in both `script-src` and `connect-src`.
+3. Deploy the frontend and open a public page. The first view should appear in **Overview** within a few seconds. A script blocker, Global Privacy Control or Do Not Track can prevent this.
+
+```html
+<script defer crossorigin="anonymous" src="https://press.example.com/analytics.js"></script>
+```
+
+The script sends an initial view when the page becomes visible and tracks path changes through the History API. Query strings, hashes and trailing slashes alone do not trigger another view. It records only the referring hostname on entry. Direct visits and subsequent internal views appear as Direct.
+
+## Connect posts and pages
+
+Set public post and page URL templates under **Settings → API & Preview**, for example `https://example.com/blog/{slug}`. PocketPress matches the path against published content. On a custom route, place the published content ID from the API on the current article and update it on each client-side navigation.
+
+```html
+<article data-pp-content-id="YOUR_CONTENT_ID">…</article>
+```
+
+Unmatched paths still appear in Pages. Click a row to filter the chart, breakdowns and online count together. Combine filters, or choose **Clear filters** to start over.
+
+## Reading the numbers
+
+- Visitors are daily estimates. The same reader can count again on a different UTC day. Shared connections and similar browsers can cause undercounts.
+- Online counts visitors who viewed a page within the last five minutes. It refreshes every 15 seconds while the dashboard is visible.
+- A session ends at midnight UTC or after 30 minutes without a view. Bounce rate is the percentage of sessions with one view. Filtering to one article still considers other pages in each matching session.
+- The chart shows 24 hourly buckets or 7 or 30 daily buckets, including the current partial bucket. Comparisons use the same elapsed portion of the preceding period. Breakdowns include up to 100 rows per dimension, ranked by view count.
+
+## Data and deployment
+
+The browser sends a random event ID, a path, a referrer hostname and optionally a content ID. No analytics cookies or persistent browser identifiers are used. The server derives a daily, site-specific identifier from the client IP and browser user agent using a keyed hash. Analytics stores that pseudonym and coarse device, browser and OS categories. It does not store raw IP addresses or raw user agents in the analytics tables. Review reverse proxy logs and backups separately.
+
+Keep private information out of public paths. Omit the script from private pages or mark them with `data-pp-ignore` before the page is measured. The tracker skips common preview and authentication paths. Apply your site's consent preferences before loading the script.
+
+Behind a reverse proxy, set `PP_TRUSTED_PROXIES` to the actual trusted proxy addresses or CIDRs. Country defaults to Unknown. Only turn on the Cloudflare setting when a trusted proxy supplies `CF-IPCountry` and strips or replaces client-supplied values. No external geolocation lookup is made.
+
+Only the owner can change collection settings. Signed-in team members can view reports. **Disable** rejects new events and keeps history for the selected origin. An hourly cleanup removes events older than 60 days. Remove the script as well to stop browser requests. Browser origin checks, duplicate suppression, bot filtering and rate limits reduce noise. Treat reports as estimates, since a public collector cannot prove a visit came from a person.
+
+## HTTP API
+
+Use the [API reference](https://pocketpress.312.sh/docs/reference/#analytics) for complete requests and responses. The tracker loads from `GET /analytics.js`. It only needs the public origin configured for this site. Never embed an admin cookie or API key in the reader’s frontend.
+
+| Method | Path | Access and purpose |
+| --- | --- | --- |
+| POST | `/api/v1/analytics/collect` | Accept a page view from the configured origin. |
+| GET | `/api/admin/v1/analytics/settings` | A signed-in team member can check the origin, collection status, proxy configuration and last recorded view. |
+| PUT | `/api/admin/v1/analytics/settings` | The owner can replace the settings. Send all three fields, including the origin when pausing collection. |
+| GET | `/api/admin/v1/analytics/overview` | A signed-in team member can read totals, comparison data, the chart and breakdowns. |
+| GET | `/api/admin/v1/analytics/realtime` | A signed-in team member can read the number of active visitors in the last five minutes. |
+
+The browser sends a JSON string as `text/plain` with a maximum size of 2,048 bytes. Use a fresh 32-character lowercase hexadecimal `id` for each view. Reuse an ID only when retrying the same event. Send a public `path`, an optional `referrer` hostname and an optional `content_id`. The collector returns an empty 204 for accepted, duplicate and filtered events. A curl user agent triggers the bot filter, so test collection in a browser. An empty 400 indicates an invalid event, 403 indicates disabled tracking or a mismatched origin, and 429 asks the client to wait for the interval in `Retry-After`.
+
+For example, the dashboard requests `/api/admin/v1/analytics/overview?range=7d`. Choose `24h`, `7d` or `30d`. The response contains `current`, `previous`, `points`, `panels` and `online`. Both reports accept the exact panel keys as filters. Combine `path`, `referrer`, `country`, `device`, `browser`, `os`, `content`, `kind` and `language`. Use the entry ID for `content`. URL-encode values such as paths. Timestamps are Unix milliseconds. A `last_view` of zero means that the selected origin has no recorded views.
+
+
+---
+
 # Import a Ghost or WordPress blog
 
 Open **Posts → Import Ghost or WordPress** and choose an export file.
@@ -1113,6 +1284,8 @@ Visit [our website](https://example.com) for more.
 # Connecting your frontend to PocketPress
 
 PocketPress exposes all published content via a stable `/api/v1` REST API. This guide shows how to fetch and display PocketPress posts from your frontend.
+
+See [PocketPress Analytics](https://pocketpress.312.sh/docs/guides/docs/analytics.md) to measure visits on static or dynamic frontends.
 
 ## Fetching posts
 
@@ -1708,6 +1881,12 @@ Format references: [RSS 2.0](https://www.rssboard.org/rss-specification),
 [Atom (RFC 4287)](https://www.rfc-editor.org/rfc/rfc4287), and the
 [Sitemap protocol](https://www.sitemaps.org/protocol.html).
 
+## Multilingual publishing
+
+Owners can turn on **Multilingual publishing** under **Settings → General**. It starts off. Add language codes and set a display name, site title, description and writing direction for each language. Choose a language in the saved post or page editor to open its translation or start a linked draft. Empty title, body, excerpt, SEO title, SEO description, cover and social image fields use the original entry’s published values, even when its language differs from the site default. Metadata and custom fields inherit by key. Clearing an override restores the current default. Visitors can only inherit published content. Each translation keeps its own URL and canonical setting. A blank localized site title, description or writing direction uses the corresponding default-language setting. Each translation has its own title, body, slug, SEO fields and publication status.
+
+Read `GET /api/v1/locales` for the default language and effective language profiles. Filter posts or pages with `?locale=tr` and use the published siblings in a detail response to build a language switcher. Turning multilingual publishing off hides translation controls and returns only the default language in the language list. Existing content retains its language, links and publication status.
+
 
 ---
 
@@ -2066,13 +2245,13 @@ For SQLite, schedule backups and download a snapshot to store outside the server
 
 ---
 
-API v1 · v0.1.0-beta.11
+API v1 · v0.1.0-beta.11+5aae990
 
 # API Reference
 
 Find a route, its access requirements and an example exchange. Replace path parameters and example credentials with values from your instance.
 
-[OpenAPI 3.1](https://pocketpress.312.sh/docs/reference/openapi.yaml) · [Example data](https://pocketpress.312.sh/docs/reference/examples.json) · [API changes ↗](https://github.com/312-Technologies/pocketpress/pull/25)
+[OpenAPI 3.1](https://pocketpress.312.sh/docs/reference/openapi.yaml) · [Example data](https://pocketpress.312.sh/docs/reference/examples.json) · [API source ↗](https://github.com/312-Technologies/pocketpress/tree/5aae99038ea6331d4af59e89fcc5ed4f5b180560/api)
 
 ## Reading the examples
 
@@ -2080,7 +2259,7 @@ Content reads return published entries. With the public API switched off, send a
 
 For a lightweight archive use `?view=summary&page=1&per_page=20`. Post, page and scoped post lists accept both `search` and `q`. On author, category and tag collections, add `page` or `per_page` to opt into pagination.
 
-A failed request returns an HTTP status and a machine-readable error. For example, an anonymous request for posts on a private instance returns `404`.
+Most API errors include a machine-readable code. The Analytics collector returns empty 400 and 403 responses. For example, an anonymous request for posts on a private instance returns `404`.
 
 ```
 {
@@ -2120,6 +2299,8 @@ A failed request returns an HTTP status and a machine-readable error. For exampl
 
 [POST /api/v1/forms/{slug}/submissions](https://pocketpress.312.sh/docs/reference/endpoints/post_api_v1_forms_slug_submissions.md)
 
+[GET /api/v1/locales](https://pocketpress.312.sh/docs/reference/endpoints/get_api_v1_locales.md)
+
 [GET /api/v1/pages](https://pocketpress.312.sh/docs/reference/endpoints/get_api_v1_pages.md)
 
 [GET /api/v1/pages/{slug}](https://pocketpress.312.sh/docs/reference/endpoints/get_api_v1_pages_slug.md)
@@ -2145,6 +2326,44 @@ A failed request returns an HTTP status and a machine-readable error. For exampl
 [GET /api/v1/tags/{slug}/posts](https://pocketpress.312.sh/docs/reference/endpoints/get_api_v1_tags_slug_posts.md)
 
 [GET /healthz](https://pocketpress.312.sh/docs/reference/endpoints/get_healthz.md)
+
+## Analytics
+
+[GET /api/admin/v1/analytics/overview](https://pocketpress.312.sh/docs/reference/endpoints/get_api_admin_v1_analytics_overview.md)
+
+[GET /api/admin/v1/analytics/realtime](https://pocketpress.312.sh/docs/reference/endpoints/get_api_admin_v1_analytics_realtime.md)
+
+[GET /api/admin/v1/analytics/settings](https://pocketpress.312.sh/docs/reference/endpoints/get_api_admin_v1_analytics_settings.md)
+
+[PUT /api/admin/v1/analytics/settings](https://pocketpress.312.sh/docs/reference/endpoints/put_api_admin_v1_analytics_settings.md)
+
+[POST /api/v1/analytics/collect](https://pocketpress.312.sh/docs/reference/endpoints/post_api_v1_analytics_collect.md)
+
+## Integrations
+
+[GET /api/admin/v1/integrations](https://pocketpress.312.sh/docs/reference/endpoints/get_api_admin_v1_integrations.md)
+
+[PUT /api/admin/v1/integrations/forms/{id}](https://pocketpress.312.sh/docs/reference/endpoints/put_api_admin_v1_integrations_forms_id.md)
+
+[PUT /api/admin/v1/integrations/pexels](https://pocketpress.312.sh/docs/reference/endpoints/put_api_admin_v1_integrations_pexels.md)
+
+[POST /api/admin/v1/integrations/pexels/import](https://pocketpress.312.sh/docs/reference/endpoints/post_api_admin_v1_integrations_pexels_import.md)
+
+[GET /api/admin/v1/integrations/pexels/photos](https://pocketpress.312.sh/docs/reference/endpoints/get_api_admin_v1_integrations_pexels_photos.md)
+
+[PUT /api/admin/v1/integrations/smtp](https://pocketpress.312.sh/docs/reference/endpoints/put_api_admin_v1_integrations_smtp.md)
+
+[POST /api/admin/v1/integrations/smtp/retry](https://pocketpress.312.sh/docs/reference/endpoints/post_api_admin_v1_integrations_smtp_retry.md)
+
+[POST /api/admin/v1/integrations/smtp/test](https://pocketpress.312.sh/docs/reference/endpoints/post_api_admin_v1_integrations_smtp_test.md)
+
+[PUT /api/admin/v1/integrations/unsplash](https://pocketpress.312.sh/docs/reference/endpoints/put_api_admin_v1_integrations_unsplash.md)
+
+[POST /api/admin/v1/integrations/unsplash/import](https://pocketpress.312.sh/docs/reference/endpoints/post_api_admin_v1_integrations_unsplash_import.md)
+
+[GET /api/admin/v1/integrations/unsplash/photos](https://pocketpress.312.sh/docs/reference/endpoints/get_api_admin_v1_integrations_unsplash_photos.md)
+
+[DELETE /api/admin/v1/integrations/{service}](https://pocketpress.312.sh/docs/reference/endpoints/delete_api_admin_v1_integrations_service.md)
 
 ## Administration
 
@@ -2187,6 +2406,8 @@ A failed request returns an HTTP status and a machine-readable error. For exampl
 [DELETE /api/admin/v1/categories/{id}](https://pocketpress.312.sh/docs/reference/endpoints/delete_api_admin_v1_categories_id.md)
 
 [PATCH /api/admin/v1/categories/{id}](https://pocketpress.312.sh/docs/reference/endpoints/patch_api_admin_v1_categories_id.md)
+
+[PUT /api/admin/v1/categories/{id}/template](https://pocketpress.312.sh/docs/reference/endpoints/put_api_admin_v1_categories_id_template.md)
 
 [GET /api/admin/v1/custom-field-groups](https://pocketpress.312.sh/docs/reference/endpoints/get_api_admin_v1_custom_field_groups.md)
 
@@ -3116,6 +3337,43 @@ Documented response codes: 201, 400, 403, 404, 409, 413, 415, 429, 503, 401
 
 ---
 
+# GET /api/v1/locales
+
+Get publishing languages and localized site settings
+
+Access: Public when enabled, or API key · content:read
+
+## Request
+
+```http
+GET /api/v1/locales
+```
+
+## Response · 200 application/json
+
+```json
+{
+  "data": {
+    "multilingual_enabled": false,
+    "default_locale": "en",
+    "languages": [
+      {
+        "code": "en",
+        "label": "en",
+        "direction": "auto",
+        "site_title": "My Blog"
+      }
+    ]
+  }
+}
+```
+
+Documented response codes: 200
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
 # GET /api/v1/pages
 
 List published standalone pages
@@ -3914,6 +4172,767 @@ Documented response codes: 200
 
 ---
 
+# GET /api/admin/v1/analytics/overview
+
+Read visitor totals, chart points and traffic breakdowns
+
+Access: Admin session
+
+## Request
+
+```http
+GET /api/admin/v1/analytics/overview?range=7d&path=%2Fblog%2Fhello
+Cookie: pp_session=EXAMPLE_SESSION
+```
+
+## Response · 200 application/json
+
+```json
+{
+  "current": {
+    "views": 1,
+    "visitors": 1,
+    "sessions": 1,
+    "bounces": 1
+  },
+  "previous": {
+    "views": 0,
+    "visitors": 0,
+    "sessions": 0,
+    "bounces": 0
+  },
+  "online": 1,
+  "points": [
+    {
+      "views": 0,
+      "visitors": 0,
+      "sessions": 0,
+      "bounces": 0,
+      "at": 1796515200000
+    },
+    {
+      "views": 0,
+      "visitors": 0,
+      "sessions": 0,
+      "bounces": 0,
+      "at": 1796601600000
+    },
+    {
+      "views": 0,
+      "visitors": 0,
+      "sessions": 0,
+      "bounces": 0,
+      "at": 1796688000000
+    },
+    {
+      "views": 0,
+      "visitors": 0,
+      "sessions": 0,
+      "bounces": 0,
+      "at": 1796774400000
+    },
+    {
+      "views": 0,
+      "visitors": 0,
+      "sessions": 0,
+      "bounces": 0,
+      "at": 1796860800000
+    },
+    {
+      "views": 0,
+      "visitors": 0,
+      "sessions": 0,
+      "bounces": 0,
+      "at": 1796947200000
+    },
+    {
+      "views": 1,
+      "visitors": 1,
+      "sessions": 1,
+      "bounces": 1,
+      "at": 1797033600000
+    }
+  ],
+  "panels": {
+    "path": [
+      {
+        "key": "/blog/hello",
+        "label": "/blog/hello",
+        "views": 1,
+        "visitors": 1
+      }
+    ],
+    "referrer": [
+      {
+        "key": "search.example",
+        "label": "search.example",
+        "views": 1,
+        "visitors": 1
+      }
+    ],
+    "country": [
+      {
+        "key": "Unknown",
+        "label": "Unknown",
+        "views": 1,
+        "visitors": 1
+      }
+    ],
+    "device": [
+      {
+        "key": "Desktop",
+        "label": "Desktop",
+        "views": 1,
+        "visitors": 1
+      }
+    ],
+    "browser": [
+      {
+        "key": "Chrome",
+        "label": "Chrome",
+        "views": 1,
+        "visitors": 1
+      }
+    ],
+    "os": [
+      {
+        "key": "Other",
+        "label": "Other",
+        "views": 1,
+        "visitors": 1
+      }
+    ],
+    "content": [
+      {
+        "key": "01a2639a-5a37-755b-a03f-e90ea3d4367c",
+        "label": "Hello",
+        "views": 1,
+        "visitors": 1,
+        "kind": "post"
+      }
+    ],
+    "kind": [
+      {
+        "key": "post",
+        "label": "post",
+        "views": 1,
+        "visitors": 1
+      }
+    ],
+    "language": [
+      {
+        "key": "en",
+        "label": "en",
+        "views": 1,
+        "visitors": 1
+      }
+    ]
+  }
+}
+```
+
+Combine exact panel keys to filter all metrics. The previous window covers the same elapsed time. Visitors are daily estimates. Each panel returns at most 100 rows.
+
+## Parameters
+
+- `range` (query, optional). 24 hourly points or 7 or 30 daily points, including the current partial bucket.
+- `path` (query, optional). Normalized page path, such as /blog/hello. Use the exact panel key.
+- `referrer` (query, optional). Referring hostname or Direct. Use the exact panel key.
+- `country` (query, optional). Two-letter country code or Unknown. Use the exact panel key.
+- `device` (query, optional). Desktop, Mobile or Tablet. Use the exact panel key.
+- `browser` (query, optional). Browser family, such as Chrome. Use the exact panel key.
+- `os` (query, optional). Operating system, such as Android. Use the exact panel key.
+- `content` (query, optional). Published content ID. Use the exact panel key.
+- `kind` (query, optional). Content type, post or page. Use the exact panel key.
+- `language` (query, optional). Published entry locale, such as en. Use the exact panel key.
+
+Documented response codes: 200, 400, 500, 401
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# GET /api/admin/v1/analytics/realtime
+
+Count visitors active in the last five minutes
+
+Access: Admin session
+
+## Request
+
+```http
+GET /api/admin/v1/analytics/realtime?path=%2Fblog%2Fhello
+Cookie: pp_session=EXAMPLE_SESSION
+```
+
+## Response · 200 application/json
+
+```json
+{
+  "online": 1
+}
+```
+
+Use the same panel keys as overview. The time window is always five minutes.
+
+## Parameters
+
+- `path` (query, optional). Normalized page path, such as /blog/hello. Use the exact panel key.
+- `referrer` (query, optional). Referring hostname or Direct. Use the exact panel key.
+- `country` (query, optional). Two-letter country code or Unknown. Use the exact panel key.
+- `device` (query, optional). Desktop, Mobile or Tablet. Use the exact panel key.
+- `browser` (query, optional). Browser family, such as Chrome. Use the exact panel key.
+- `os` (query, optional). Operating system, such as Android. Use the exact panel key.
+- `content` (query, optional). Published content ID. Use the exact panel key.
+- `kind` (query, optional). Content type, post or page. Use the exact panel key.
+- `language` (query, optional). Published entry locale, such as en. Use the exact panel key.
+
+Documented response codes: 200, 500, 401
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# GET /api/admin/v1/analytics/settings
+
+Read Analytics settings and last activity
+
+Access: Admin session
+
+## Request
+
+```http
+GET /api/admin/v1/analytics/settings
+Cookie: pp_session=EXAMPLE_SESSION
+```
+
+## Response · 200 application/json
+
+```json
+{
+  "settings": {
+    "enabled": true,
+    "origin": "https://example.com",
+    "country_header": false
+  },
+  "last_view": 1797076800000,
+  "proxy_configured": false
+}
+```
+
+A zero last_view means no views for this origin.
+
+Documented response codes: 200, 500, 401
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# PUT /api/admin/v1/analytics/settings
+
+Replace Analytics settings as the site owner
+
+Access: Owner session
+
+## Request
+
+```http
+PUT /api/admin/v1/analytics/settings
+Cookie: pp_session=EXAMPLE_SESSION
+Content-Type: application/json
+
+{
+  "enabled": true,
+  "origin": "https://example.com",
+  "country_header": false
+}
+```
+
+## Response · 200 application/json
+
+```json
+{
+  "settings": {
+    "enabled": true,
+    "origin": "https://example.com",
+    "country_header": false
+  },
+  "last_view": 0,
+  "proxy_configured": false
+}
+```
+
+Send all three values. Omitted values reset to false or an empty string. Preserve origin while disabling to keep reports on the same site.
+
+Documented response codes: 200, 400, 403, 500, 401
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# POST /api/v1/analytics/collect
+
+Record a page view from the configured frontend
+
+Access: Configured frontend origin
+
+## Request
+
+```http
+POST /api/v1/analytics/collect
+Origin: https://example.com
+User-Agent: Mozilla/5.0 Chrome/131.0
+Content-Type: text/plain
+
+{"id":"0ca7924bd01541688ebdf12ecb6eb764","path":"/blog/hello","referrer":"search.example","content_id":"01a2639a-5a37-755b-a03f-e90ea3d4367c"}
+```
+
+## Response · 204
+
+```text
+No response body.
+```
+
+Load /analytics.js once per site. The tracker sends a JSON string as text/plain without cookies. Maximum body size is 2048 bytes. DNT, GPC, bots, prefetch and missing user agents are ignored. The origin must match even when the public Content API is enabled.
+
+## Parameters
+
+- `Origin` (header, required). Exact frontend origin from Analytics settings.
+
+Documented response codes: 204, 400, 403, 429, 500
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# GET /api/admin/v1/integrations
+
+Read connection settings, notification rules and active storage without credentials
+
+Access: Owner session
+
+## Request
+
+```http
+GET /api/admin/v1/integrations
+Cookie: pp_session=EXAMPLE_SESSION
+```
+
+## Response · 200 application/json
+
+```json
+{
+  "settings": {
+    "smtp": {
+      "provider": "plunk",
+      "from": "forms@example.org",
+      "base_url": "https://api.example.org"
+    },
+    "system_from": "",
+    "pexels": false,
+    "unsplash": false,
+    "failed": 0,
+    "rules": {}
+  },
+  "storage": {
+    "driver": "local",
+    "available": true,
+    "max_upload_mb": 10
+  }
+}
+```
+
+Documented response codes: 200, 401, 403
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# PUT /api/admin/v1/integrations/forms/{id}
+
+Set team notifications and visitor confirmations independently
+
+Access: Owner session
+
+## Request
+
+```http
+PUT /api/admin/v1/integrations/forms/{id}
+Cookie: pp_session=EXAMPLE_SESSION
+Content-Type: application/json
+
+{
+  "recipient": "team@example.org",
+  "email_field": "email"
+}
+```
+
+## Response · 204
+
+```text
+No response body.
+```
+
+## Parameters
+
+- `id` (path, required).
+
+Documented response codes: 204, 400, 401, 403, 404
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# PUT /api/admin/v1/integrations/pexels
+
+Validate and save a Pexels API key
+
+Access: Owner session
+
+## Request
+
+```http
+PUT /api/admin/v1/integrations/pexels
+Cookie: pp_session=EXAMPLE_SESSION
+Content-Type: application/json
+
+{
+  "token": "EXAMPLE_PEXELS_KEY"
+}
+```
+
+## Response · 204
+
+```text
+No response body.
+```
+
+Documented response codes: 204, 400, 401, 403, 502
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# POST /api/admin/v1/integrations/pexels/import
+
+Import a Pexels photo into the media library
+
+Access: Admin session
+
+## Request
+
+```http
+POST /api/admin/v1/integrations/pexels/import
+Cookie: pp_session=EXAMPLE_SESSION
+Content-Type: application/json
+
+{
+  "id": 42,
+  "folder_id": ""
+}
+```
+
+## Response · 201 application/json
+
+```json
+{
+  "media": {
+    "id": "01a2639a-4b5c-7052-b6f5-162fe9ba1b77",
+    "url": "/api/files/01a2639a-4b5c-7052-b6f5-162fe9ba1b77/pexels-42.png",
+    "filename": "pexels-42.png",
+    "mime": "image/png",
+    "size": 84,
+    "width": 4,
+    "height": 3,
+    "alt": "Lake",
+    "created_at": "2026-12-11T05:36:25.948257Z"
+  }
+}
+```
+
+Documented response codes: 201, 400, 401, 403, 409, 502
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# GET /api/admin/v1/integrations/pexels/photos
+
+Search Pexels or omit the query for curated images
+
+Access: Admin session
+
+## Request
+
+```http
+GET /api/admin/v1/integrations/pexels/photos?q=lake&page=1
+Cookie: pp_session=EXAMPLE_SESSION
+```
+
+## Response · 200 application/json
+
+```json
+{
+  "photos": [
+    {
+      "id": 42,
+      "alt": "Lake",
+      "url": "https://www.pexels.com/photo/42/",
+      "photographer": "Ada",
+      "src": {
+        "medium": "https://images.pexels.com/photos/42/preview.jpg",
+        "large2x": "https://images.pexels.com/photos/42/large.jpg"
+      }
+    }
+  ],
+  "total_results": 1
+}
+```
+
+## Parameters
+
+- `q` (query, optional).
+- `page` (query, optional).
+
+Documented response codes: 200, 400, 401, 403, 409, 502
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# PUT /api/admin/v1/integrations/smtp
+
+Configure the form email provider
+
+Access: Owner session
+
+## Request
+
+```http
+PUT /api/admin/v1/integrations/smtp
+Cookie: pp_session=EXAMPLE_SESSION
+Content-Type: application/json
+
+{
+  "provider": "plunk",
+  "from": "forms@example.org",
+  "base_url": "https://api.example.org",
+  "token": "sk_EXAMPLE"
+}
+```
+
+## Response · 204
+
+```text
+No response body.
+```
+
+Documented response codes: 204, 400, 401, 403
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# POST /api/admin/v1/integrations/smtp/retry
+
+Requeue deliveries that exhausted their retries
+
+Access: Owner session
+
+## Request
+
+```http
+POST /api/admin/v1/integrations/smtp/retry
+Cookie: pp_session=EXAMPLE_SESSION
+```
+
+## Response · 204
+
+```text
+No response body.
+```
+
+Documented response codes: 204, 401, 403
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# POST /api/admin/v1/integrations/smtp/test
+
+Send a test email to the signed-in owner
+
+Access: Owner session
+
+## Request
+
+```http
+POST /api/admin/v1/integrations/smtp/test
+Cookie: pp_session=EXAMPLE_SESSION
+```
+
+## Response · 204
+
+```text
+No response body.
+```
+
+Documented response codes: 204, 401, 403, 502
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# PUT /api/admin/v1/integrations/unsplash
+
+Validate and save an Unsplash access key
+
+Access: Owner session
+
+## Request
+
+```http
+PUT /api/admin/v1/integrations/unsplash
+Cookie: pp_session=EXAMPLE_SESSION
+Content-Type: application/json
+
+{
+  "token": "EXAMPLE_UNSPLASH_KEY"
+}
+```
+
+## Response · 204
+
+```text
+No response body.
+```
+
+Documented response codes: 204, 400, 401, 403, 502
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# POST /api/admin/v1/integrations/unsplash/import
+
+Link an Unsplash photo into the media library
+
+Access: Admin session
+
+## Request
+
+```http
+POST /api/admin/v1/integrations/unsplash/import
+Cookie: pp_session=EXAMPLE_SESSION
+Content-Type: application/json
+
+{
+  "id": "aX-24",
+  "folder_id": ""
+}
+```
+
+## Response · 201 application/json
+
+```json
+{
+  "media": {
+    "id": "01a2639a-4b5c-7052-b6f5-162fe9ba1b77",
+    "url": "https://images.unsplash.com/photo-example?ixid=sample&w=1080",
+    "filename": "unsplash-aX-24.jpg",
+    "mime": "image/jpeg",
+    "size": 0,
+    "width": 4,
+    "height": 3,
+    "alt": "Lake",
+    "created_at": "2026-12-11T05:36:25.948257Z",
+    "unsplash": {
+      "profile": "https://unsplash.com/@ada?utm_source=pocketpress&utm_medium=referral",
+      "photographer": "Ada",
+      "url": "https://images.unsplash.com/photo-example?ixid=sample&w=1080"
+    }
+  }
+}
+```
+
+Documented response codes: 201, 400, 401, 403, 409, 502
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# GET /api/admin/v1/integrations/unsplash/photos
+
+Search Unsplash or omit the query for recent photos
+
+Access: Admin session
+
+## Request
+
+```http
+GET /api/admin/v1/integrations/unsplash/photos?q=lake&page=1
+Cookie: pp_session=EXAMPLE_SESSION
+```
+
+## Response · 200 application/json
+
+```json
+{
+  "photos": [
+    {
+      "id": "aX-24",
+      "alt": "Lake",
+      "url": "https://unsplash.com/@ada?utm_source=pocketpress&utm_medium=referral",
+      "photographer": "Ada",
+      "src": {
+        "medium": "https://images.unsplash.com/photo-example?ixid=sample&w=400"
+      }
+    }
+  ],
+  "total_results": 1
+}
+```
+
+## Parameters
+
+- `q` (query, optional).
+- `page` (query, optional).
+
+Documented response codes: 200, 400, 401, 403, 409, 502
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# DELETE /api/admin/v1/integrations/{service}
+
+Disconnect a provider
+
+Access: Owner session
+
+## Request
+
+```http
+DELETE /api/admin/v1/integrations/{service}
+Cookie: pp_session=EXAMPLE_SESSION
+```
+
+## Response · 204
+
+```text
+No response body.
+```
+
+## Parameters
+
+- `service` (path, required).
+
+Documented response codes: 204, 400, 401, 403
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
 # GET /api/admin/v1/agent-keys
 
 GET /api/admin/v1/agent-keys
@@ -4669,6 +5688,40 @@ Content-Type: application/json
 - `id` (path, required).
 
 Documented response codes: 200, 401, 403
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# PUT /api/admin/v1/categories/{id}/template
+
+Set the default post template for a category. Send an empty template_id to clear it.
+
+Access: Owner session
+
+## Request
+
+```http
+PUT /api/admin/v1/categories/{id}/template
+Cookie: pp_session=EXAMPLE_SESSION
+Content-Type: application/json
+
+{
+  "template_id": "01a2639a-5a37-755b-a03f-e90ea3d4367c"
+}
+```
+
+## Response · 204
+
+```text
+No response body.
+```
+
+## Parameters
+
+- `id` (path, required).
+
+Documented response codes: 204, 401, 403
 
 [Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
 
@@ -7365,7 +8418,7 @@ Documented response codes: 200, 401, 403
 
 # POST /api/admin/v1/posts/{id}/publish
 
-POST /api/admin/v1/posts/{id}/publish
+Publish a saved draft when review policy allows it
 
 Access: Admin session
 
@@ -8168,7 +9221,7 @@ Documented response codes: 200, 401, 403
 
 # PATCH /api/admin/v1/posts/{id}/working-draft
 
-PATCH /api/admin/v1/posts/{id}/working-draft
+Save changes without changing the published entry. Use If-None-Match: * for the first copy or If-Match for an existing copy.
 
 Access: Admin session
 
@@ -8281,7 +9334,7 @@ Documented response codes: 200, 401, 403
 
 # POST /api/admin/v1/posts/{id}/working-draft/publish
 
-POST /api/admin/v1/posts/{id}/working-draft/publish
+Publish the saved changes to a live entry. Use If-Match with the latest working draft ETag.
 
 Access: Admin session
 
@@ -8470,7 +9523,7 @@ Documented response codes: 200, 401, 403
 
 # GET /api/admin/v1/settings
 
-GET /api/admin/v1/settings
+Read site settings, language profiles and review policy
 
 Access: Admin session
 
@@ -8501,7 +9554,9 @@ Cookie: pp_session=EXAMPLE_SESSION
     "preview_url_template": null,
     "post_url_template": null,
     "page_url_template": null,
-    "webhook_user_agent": "PocketPress"
+    "webhook_user_agent": "PocketPress",
+    "multilingual_enabled": false,
+    "locale_profiles": {}
   }
 }
 ```
@@ -8514,7 +9569,7 @@ Documented response codes: 200, 401, 403
 
 # PATCH /api/admin/v1/settings
 
-PATCH /api/admin/v1/settings
+Update site settings, publishing languages or review policy
 
 Access: Owner session
 
@@ -8526,7 +9581,24 @@ Cookie: pp_session=EXAMPLE_SESSION
 Content-Type: application/json
 
 {
-  "admin_title": "Studio Desk"
+  "locale": "en",
+  "available_locales": [
+    "en",
+    "tr"
+  ],
+  "multilingual_enabled": true,
+  "locale_profiles": {
+    "en": {
+      "label": "English",
+      "direction": "ltr"
+    },
+    "tr": {
+      "label": "Türkçe",
+      "site_title": "Günlük",
+      "direction": "ltr"
+    }
+  },
+  "require_review_before_publish": false
 }
 ```
 
@@ -8536,12 +9608,13 @@ Content-Type: application/json
 {
   "settings": {
     "available_locales": [
-      "en"
+      "en",
+      "tr"
     ],
     "require_review_before_publish": false,
     "site_name": "My Blog",
     "site_url": "https://example.com",
-    "admin_title": "Studio Desk",
+    "admin_title": "PocketPress",
     "locale": "en",
     "timezone": "UTC",
     "default_author": null,
@@ -8550,12 +9623,24 @@ Content-Type: application/json
     "preview_url_template": null,
     "post_url_template": null,
     "page_url_template": null,
-    "webhook_user_agent": "PocketPress"
+    "webhook_user_agent": "PocketPress",
+    "multilingual_enabled": true,
+    "locale_profiles": {
+      "en": {
+        "label": "English",
+        "direction": "ltr"
+      },
+      "tr": {
+        "label": "Türkçe",
+        "site_title": "Günlük",
+        "direction": "ltr"
+      }
+    }
   }
 }
 ```
 
-Documented response codes: 200, 401, 403
+Documented response codes: 200, 401, 403, 400
 
 [Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
 
@@ -8857,7 +9942,7 @@ Documented response codes: 200, 401, 403
 
 # GET /api/admin/v1/templates
 
-GET /api/admin/v1/templates
+List post and page templates. Filter the returned templates by kind.
 
 Access: Admin session
 
@@ -8904,7 +9989,8 @@ Cookie: pp_session=EXAMPLE_SESSION
       "locale": "en",
       "created_by": "01a2639a-5a34-75c8-a8bb-7d472a445479",
       "created_at": "2026-12-11T05:36:29Z",
-      "updated_at": "2026-12-11T05:36:29Z"
+      "updated_at": "2026-12-11T05:36:29Z",
+      "kind": "post"
     }
   ]
 }
@@ -8918,9 +10004,9 @@ Documented response codes: 200, 401, 403
 
 # POST /api/admin/v1/templates
 
-POST /api/admin/v1/templates
+Create a post or page template. Only owners can include field_group.
 
-Access: Admin session
+Access: Admin session. Including field_group requires an owner session.
 
 ## Request
 
@@ -8942,7 +10028,21 @@ Content-Type: application/json
   "tags": [
     "01a2639a-5a36-7226-9b6d-6b4b92924a4a"
   ],
-  "title": "Changelog entry"
+  "title": "Changelog entry",
+  "kind": "post",
+  "field_group": {
+    "category_ids": [
+      "01a2639a-5a35-7557-8d41-45b9e3346d90"
+    ],
+    "fields": [
+      {
+        "key": "version",
+        "label": "Version",
+        "type": "text",
+        "required": false
+      }
+    ]
+  }
 }
 ```
 
@@ -8981,7 +10081,8 @@ Content-Type: application/json
     "locale": "en",
     "created_by": "01a2639a-5a34-75c8-a8bb-7d472a445479",
     "created_at": "2026-12-11T05:36:29Z",
-    "updated_at": "2026-12-11T05:36:29Z"
+    "updated_at": "2026-12-11T05:36:29Z",
+    "kind": "post"
   }
 }
 ```
@@ -9023,7 +10124,7 @@ Documented response codes: 204, 401, 403
 
 # GET /api/admin/v1/templates/{id}
 
-GET /api/admin/v1/templates/{id}
+Read a template including its content kind
 
 Access: Admin session
 
@@ -9069,7 +10170,8 @@ Cookie: pp_session=EXAMPLE_SESSION
     "locale": "en",
     "created_by": "01a2639a-5a34-75c8-a8bb-7d472a445479",
     "created_at": "2026-12-11T05:36:29Z",
-    "updated_at": "2026-12-11T05:36:29Z"
+    "updated_at": "2026-12-11T05:36:29Z",
+    "kind": "post"
   }
 }
 ```
@@ -9086,7 +10188,7 @@ Documented response codes: 200, 401, 403
 
 # PATCH /api/admin/v1/templates/{id}
 
-PATCH /api/admin/v1/templates/{id}
+Edit template content or field rules without changing its kind
 
 Access: Admin session
 
@@ -9137,7 +10239,8 @@ Content-Type: application/json
     "locale": "en",
     "created_by": "01a2639a-5a34-75c8-a8bb-7d472a445479",
     "created_at": "2026-12-11T05:36:29Z",
-    "updated_at": "2026-12-11T05:36:29Z"
+    "updated_at": "2026-12-11T05:36:29Z",
+    "kind": "post"
   }
 }
 ```
@@ -9154,7 +10257,7 @@ Documented response codes: 200, 401, 403
 
 # POST /api/admin/v1/templates/{id}/create-post
 
-POST /api/admin/v1/templates/{id}/create-post
+Create a draft of the template’s kind, including standalone pages
 
 Access: Admin session
 

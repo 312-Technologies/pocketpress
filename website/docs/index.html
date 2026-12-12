@@ -218,14 +218,19 @@ SOFTWARE.
       <p>On this page</p>
       <a href="#quickstart">First request</a>
       <a href="#posts">Posts and pages</a>
+      <a href="#languages">Languages</a>
       <a href="#blocks">Content blocks</a>
       <a href="#forms">Form fields</a>
+      <a href="#analytics">Analytics</a>
+      <a href="#publishing">Publishing</a>
+      <a href="#templates">Templates and fields</a>
+      <a href="#integrations">Email and media</a>
       <a href="#access">Access and previews</a>
       <a href="#sdk">TypeScript SDK</a>
       <a href="/docs/reference/">API Reference</a>
     </nav></aside>
     <article id="content">
-      <div class="intro"><small>Developer documentation · v0.1.0-beta.11</small>
+      <div class="intro"><small>Developer documentation · v0.1.0-beta.11+5aae990</small>
         <h1>Content API</h1>
         <p>Write in PocketPress and render the result on your own site. Your frontend can read published content from any PocketPress instance over HTTP.</p>
         <a class="reference-cta" href="/docs/reference/">Browse API Reference <span aria-hidden="true">→</span></a>
@@ -262,6 +267,20 @@ curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;<
         <p>Every post and page detail includes the complete plain-text body in <code>data.content_text</code> and sanitized HTML in <code>data.content_html</code>. Paragraphs in plain text are separated by a blank line. Use <code>excerpt</code> for a short introduction.</p>
         <p>Read the entry’s <code>kind</code>, title, slug, author, cover image, categories, tags and featured flag alongside <code>created_at</code>, <code>published_at</code> and <code>updated_at</code>. <code>seo</code> holds the title, description, canonical URL, Open Graph image and optional <code>noindex</code> flag. Use <code>locale</code> and <code>translations</code> for language navigation, <code>metadata</code> for arbitrary page data and <code>custom_fields</code> for fields configured for public delivery.</p>
       </section>
+      <section id="languages"><h2>Choose a language</h2>
+        <p>Start with <a href="/docs/reference/#get_api_v1_locales">GET /api/v1/locales</a>. Read <code>data.default_locale</code> and build a language switcher from <code>data.languages</code>. Each entry has a code, display label and text direction. Use its site title and description when present. A single-language blog returns only the default language.</p>
+        <pre><code data-lang="javascript"><span class="kd">const</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nx">URL</span><span class="p">(</span><span class="s2">&quot;/api/v1/locales&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">base</span><span class="p">));</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">res</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="s2">&quot;Cannot load languages&quot;</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">locale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">data</span><span class="p">.</span><span class="nx">languages</span><span class="p">.</span><span class="nx">find</span><span class="p">(</span><span class="nx">item</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">code</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">&quot;tr&quot;</span><span class="p">)</span><span class="o">?</span><span class="p">.</span><span class="nx">code</span>
+<span class="w">  </span><span class="o">??</span><span class="w"> </span><span class="nx">data</span><span class="p">.</span><span class="nx">default_locale</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">URL</span><span class="p">(</span><span class="s2">&quot;/api/v1/posts&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">base</span><span class="p">);</span>
+<span class="nx">url</span><span class="p">.</span><span class="nx">searchParams</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="s2">&quot;locale&quot;</span><span class="p">,</span><span class="w"> </span><span class="nx">locale</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">page</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="nx">url</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">page</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="s2">&quot;Cannot load posts&quot;</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="nx">entries</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">page</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span></code></pre>
+        <p>Use the same filter for pages. To switch languages on a detail page, follow the published <code>translations</code> for that entry. A translation can have a different slug. Owners can change the default, available languages and localized site settings in <a href="/docs/reference/#patch_api_admin_v1_settings">site settings</a>.</p>
+      </section>
       <section id="blocks"><h2>Render content blocks</h2>
         <p>PocketPress uses Lexical to power its post and page editor. A heading, a paragraph, or an image is a block you can render with your own frontend components.</p>
         <p>Add <code>?include=blocks</code> to a post or page detail request. The <code>data.blocks</code> array follows the editor’s top-to-bottom order. Walk <code>children</code> to read formatted text, links and nested lists.</p>
@@ -290,6 +309,35 @@ curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;<
         <p>Use <code>type</code> to render text, textarea, email, telephone (<code>tel</code>), URL, number, date, checkbox, select or radio controls. Select and radio fields carry ordered <code>options</code>. Optional attributes include <code>placeholder</code>, <code>help_text</code>, numeric bounds (<code>min</code>, <code>max</code>), length limits (<code>min_length</code>, <code>max_length</code>) and layout (<code>width</code>, <code>new_row</code>).</p>
         <p>For multi-step forms, follow <code>steps</code> in order and match each field’s <code>step_id</code>. Use <code>submit_label</code> on the button and <code>success_message</code> after submission. When configured, <code>captcha_provider</code> and <code>captcha_site_key</code> identify the public widget. Send answers keyed by <code>field.key</code> to the form’s submissions endpoint. <a href="/docs/reference/#get_api_v1_forms_slug">See the complete ten-field example →</a></p>
       </section>
+      <section id="analytics"><h2>Measure reader traffic</h2>
+        <p>Analytics is off by default. In <strong>Analytics → Settings</strong>, the site owner can enable collection and set the exact public origin, such as <code>https://example.com</code>. Add this script once to the shared head of your reader site. Replace the host with your PocketPress instance.</p>
+        <pre><code data-lang="html"><span class="p">&lt;</span><span class="nt">script</span> <span class="na">defer</span> <span class="na">crossorigin</span><span class="o">=</span><span class="s">&quot;anonymous&quot;</span> <span class="na">src</span><span class="o">=</span><span class="s">&quot;https://press.example.com/analytics.js&quot;</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span></code></pre>
+        <p>The tracker follows browser navigation, including client-side route changes. Content API requests alone never count as visits. For custom routes, set <code>data-pp-content-id</code> on the article to the published entry ID. Omit the script on private pages.</p>
+        <p>The <a href="/docs/reference/#post_api_v1_analytics_collect">collector</a> checks the frontend origin. A 204 response can also mean the event was filtered or already counted. Admin reports require a signed-in session. Keep session cookies out of frontend code.</p>
+        <pre><code data-lang="http"><span class="nf">GET</span> <span class="nn">/api/admin/v1/analytics/overview?range=7d&amp;path=%2Fblog%2Fhello</span> <span class="kr">HTTP</span><span class="o">/</span><span class="m">1.1</span>
+<span class="na">Cookie</span><span class="o">:</span> <span class="l">pp_session=EXAMPLE_SESSION</span></code></pre>
+        <p>Choose <code>24h</code>, <code>7d</code> or <code>30d</code>. Compare <code>current</code> and <code>previous</code>, chart <code>points</code> and use the exact keys in <code>panels</code> to filter both <a href="/docs/reference/#get_api_admin_v1_analytics_overview">overview</a> and <a href="/docs/reference/#get_api_admin_v1_analytics_realtime">realtime</a>. Online counts cover the last five minutes. See the <a href="/docs/guides/docs/analytics.md">Analytics guide</a> for visitor estimates, retention and proxy configuration.</p>
+      </section>
+      <section id="publishing"><h2>Publish or save a draft</h2>
+        <p>Review is optional and off by default. In the editor, <strong>Publish</strong> saves and publishes a new entry in one click. <strong>Update</strong> publishes edits to a live entry. <strong>Save draft</strong> keeps the public version unchanged.</p>
+        <p>When using the Admin API, first save the post or page. Then call <a href="/docs/reference/#post_api_admin_v1_posts_id_publish">POST /api/admin/v1/posts/{id}/publish</a>. For an already published entry, <a href="/docs/reference/#patch_api_admin_v1_posts_id_working_draft">save a working draft</a> and pass its latest <code>ETag</code> in <code>If-Match</code> when you <a href="/docs/reference/#post_api_admin_v1_posts_id_working_draft_publish">publish the changes</a>. On 412, fetch the current version and reconcile the edits.</p>
+        <p>Owners can enable <code>require_review_before_publish</code> in <strong>Settings → General</strong>. With this option enabled, <a href="/docs/reference/#post_api_admin_v1_posts_id_review_submit">submit the saved version for review</a>. A reviewer can <a href="/docs/reference/#post_api_admin_v1_posts_id_review_publish">approve and publish</a> that version.</p>
+      </section>
+      <section id="templates"><h2>Start from a template</h2>
+        <p>Choose <code>post</code> or <code>page</code> when you <a href="/docs/reference/#post_api_admin_v1_templates">create a template</a>. Use <code>from_post</code> to start from an existing entry. The <a href="/docs/reference/#post_api_admin_v1_templates_id_create_post">create-post action</a> creates a draft of the template’s kind, including pages.</p>
+        <p>Owners can define a <code>field_group</code> with typed fields and associate a post template with categories. This example sets the default template for one category.</p>
+        <pre><code data-lang="http"><span class="nf">PUT</span> <span class="nn">/api/admin/v1/categories/{id}/template</span> <span class="kr">HTTP</span><span class="o">/</span><span class="m">1.1</span>
+<span class="na">Cookie</span><span class="o">:</span> <span class="l">pp_session=EXAMPLE_SESSION</span>
+<span class="na">Content-Type</span><span class="o">:</span> <span class="l">application/json</span>
+
+<span class="p">{</span><span class="nt">&quot;template_id&quot;</span><span class="p">:</span><span class="s2">&quot;YOUR_POST_TEMPLATE_ID&quot;</span><span class="p">}</span></code></pre>
+        <p>Send an empty <code>template_id</code> to <a href="/docs/reference/#put_api_admin_v1_categories_id_template">clear the assignment</a>. Match <code>template_id</code> in the <a href="/docs/reference/#get_api_admin_v1_custom_field_groups">field groups</a> to inspect definitions. Read <code>data.custom_fields</code> on the published entry for public values.</p>
+      </section>
+      <section id="integrations"><h2>Connect email and media</h2>
+        <p>In <strong>Settings → Email</strong>, owners can <a href="/docs/reference/#put_api_admin_v1_integrations_smtp">configure a provider</a>, <a href="/docs/reference/#post_api_admin_v1_integrations_smtp_test">send a test</a> and <a href="/docs/reference/#put_api_admin_v1_integrations_forms_id">choose recipients for each form</a>. Team notifications and visitor confirmations are independent. For self-hosted Plunk, use your deployment’s API base URL. Keep provider credentials in PocketPress.</p>
+        <p>Read the active storage driver and upload limit from <a href="/docs/reference/#get_api_admin_v1_integrations">GET /api/admin/v1/integrations</a>. Choose <a href="/docs/reference/#post_api_admin_v1_integrations_pexels_import">Pexels</a> to import a file or <a href="/docs/reference/#post_api_admin_v1_integrations_unsplash_import">Unsplash</a> to link a credited photo.</p>
+        <p>Resolve <code>cover_image.url</code> with <code>new URL(image.url, base)</code>. For an Unsplash image, preserve the complete CDN URL and query string. Use <code>image.unsplash.photographer</code> and <code>image.unsplash.profile</code> to credit the photographer and link to Unsplash.</p>
+      </section>
       <section id="access"><h2>Access and previews</h2>
         <p>Public reads work without a key. For browser requests from a different origin, add your frontend origin to the CORS allowlist. For a private blog, create a <code>content:read</code> key in <strong>Settings → API keys</strong> and use it in your frontend’s server environment.</p>
         <pre><code data-lang="bash">curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$POCKETPRESS_URL</span><span class="s2">/api/v1/posts&quot;</span><span class="w"> </span><span class="se">\</span>
@@ -298,7 +346,7 @@ curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;<
         <p>A <code>404</code> with <code>error.code</code> set to <code>api_disabled</code> means the public API is off or setup is incomplete. A <code>401</code> on a preview can mean the token expired. Generate a fresh preview from the editor.</p>
       </section>
       <section id="sdk"><h2>Use the TypeScript SDK</h2>
-        <p>From a checkout of <a href="https://github.com/312-Technologies/pocketpress/tree/v0.1.0-beta.11">v0.1.0-beta.11</a>, build and pack the SDK. Then install the resulting tarball in your frontend project.</p>
+        <p>From a checkout of <a href="https://github.com/312-Technologies/pocketpress/tree/5aae99038ea6331d4af59e89fcc5ed4f5b180560">the documented revision</a>, build and pack the SDK. Then install the resulting tarball in your frontend project.</p>
         <pre><code data-lang="bash">npm<span class="w"> </span>ci<span class="w"> </span>--prefix<span class="w"> </span>sdk
 npm<span class="w"> </span>run<span class="w"> </span>build<span class="w"> </span>--prefix<span class="w"> </span>sdk
 npm<span class="w"> </span>pack<span class="w"> </span>./sdk<span class="w"> </span>--pack-destination<span class="w"> </span>./sdk</code></pre>
@@ -306,12 +354,14 @@ npm<span class="w"> </span>pack<span class="w"> </span>./sdk<span class="w"> </s
 
 <span class="kd">const</span><span class="w"> </span><span class="nx">blog</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createPocketPressClient</span><span class="p">({</span><span class="w"> </span><span class="nx">baseUrl</span><span class="o">:</span><span class="w"> </span><span class="kt">process.env.POCKETPRESS_URL</span><span class="o">!</span><span class="w"> </span><span class="p">});</span>
 <span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="kt">posts</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">blog</span><span class="p">.</span><span class="nx">posts</span><span class="p">.</span><span class="nx">list</span><span class="p">({</span><span class="w"> </span><span class="nx">page</span><span class="o">:</span><span class="w"> </span><span class="kt">1</span><span class="w"> </span><span class="p">});</span></code></pre>
-        <p>Follow the <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.11/docs/integration.md">frontend integration guide</a> for framework examples.</p>
+        <p>Follow the <a href="/docs/guides/docs/integration.md">frontend integration guide</a> for framework examples.</p>
       </section>
       <section id="reference"><h2>Endpoint reference</h2>
         <p><a href="/docs/reference/">Browse all endpoints with request and response examples ↗</a>.</p>
-        <p>Append these paths to <code>/api/v1</code> on your instance. Use the <a href="https://github.com/312-Technologies/pocketpress/blob/v0.1.0-beta.11/api/openapi.yaml">OpenAPI specification ↗</a> for request schemas and response fields.</p>
+        <p>Append these paths to <code>/api/v1</code> on your instance. Use the <a href="/docs/reference/openapi.yaml">OpenAPI specification ↗</a> for request schemas and response fields.</p>
         <dl class="routes">
+          <dt>GET /locales</dt><dd>Read the default language and public language profiles.</dd>
+          <dt>POST /analytics/collect</dt><dd>Record a view from the configured frontend origin when collection is enabled.</dd>
           <dt>GET /posts · /pages</dt><dd>List published content. Append <code>/{slug}</code> to read one entry.</dd>
           <dt>GET /authors · /categories · /tags</dt><dd>Browse authors and terms. Append <code>/{slug}/posts</code> for the associated post archive.</dd>
           <dt>GET /preview/posts/{slug} · /preview/pages/{slug}</dt><dd>Read an authorized draft preview.</dd>

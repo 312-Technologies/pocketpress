@@ -1,6 +1,6 @@
 # POST /api/admin/v1/posts/{id}/publish
 
-POST /api/admin/v1/posts/{id}/publish
+Publish a saved draft when review policy allows it
 
 Access: Admin session
 

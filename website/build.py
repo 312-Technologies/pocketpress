@@ -4,7 +4,7 @@ from pathlib import Path
 import json
 import re
 
-from llm_docs import build as build_llm_docs
+from llm_docs import build as build_llm_docs, pin_revision
 from site_pages import build_features, seo, write_sitemap
 from reference import render
 from syntax import code_markup
@@ -19,6 +19,8 @@ def build_page(source, stylesheet, script, path, crumbs):
         prompt = (root / "docs/blog-prompt.md").read_text().strip()
         page = page.replace("<!-- blog prompt excerpt -->", escape(prompt.partition("\n\n")[0]))
         page = page.replace("<!-- blog integration prompt -->", escape(prompt))
+    if source in ("docs.html", "reference.html"):
+        page = pin_revision(page)
     if source == "reference.html":
         catalog = json.loads((root / "docs/reference/examples.json").read_text())
         page = render(page, catalog)

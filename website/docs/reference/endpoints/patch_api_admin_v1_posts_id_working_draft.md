@@ -1,6 +1,6 @@
 # PATCH /api/admin/v1/posts/{id}/working-draft
 
-PATCH /api/admin/v1/posts/{id}/working-draft
+Save changes without changing the published entry. Use If-None-Match: * for the first copy or If-Match for an existing copy.
 
 Access: Admin session
 

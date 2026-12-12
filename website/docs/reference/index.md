@@ -1,10 +1,10 @@
-API v1 · v0.1.0-beta.11
+API v1 · v0.1.0-beta.11+5aae990
 
 # API Reference
 
 Find a route, its access requirements and an example exchange. Replace path parameters and example credentials with values from your instance.
 
-[OpenAPI 3.1](https://pocketpress.312.sh/docs/reference/openapi.yaml) · [Example data](https://pocketpress.312.sh/docs/reference/examples.json) · [API changes ↗](https://github.com/312-Technologies/pocketpress/pull/25)
+[OpenAPI 3.1](https://pocketpress.312.sh/docs/reference/openapi.yaml) · [Example data](https://pocketpress.312.sh/docs/reference/examples.json) · [API source ↗](https://github.com/312-Technologies/pocketpress/tree/5aae99038ea6331d4af59e89fcc5ed4f5b180560/api)
 
 ## Reading the examples
 
@@ -12,7 +12,7 @@ Content reads return published entries. With the public API switched off, send a
 
 For a lightweight archive use `?view=summary&page=1&per_page=20`. Post, page and scoped post lists accept both `search` and `q`. On author, category and tag collections, add `page` or `per_page` to opt into pagination.
 
-A failed request returns an HTTP status and a machine-readable error. For example, an anonymous request for posts on a private instance returns `404`.
+Most API errors include a machine-readable code. The Analytics collector returns empty 400 and 403 responses. For example, an anonymous request for posts on a private instance returns `404`.
 
 ```
 {
@@ -52,6 +52,8 @@ A failed request returns an HTTP status and a machine-readable error. For exampl
 
 [POST /api/v1/forms/{slug}/submissions](https://pocketpress.312.sh/docs/reference/endpoints/post_api_v1_forms_slug_submissions.md)
 
+[GET /api/v1/locales](https://pocketpress.312.sh/docs/reference/endpoints/get_api_v1_locales.md)
+
 [GET /api/v1/pages](https://pocketpress.312.sh/docs/reference/endpoints/get_api_v1_pages.md)
 
 [GET /api/v1/pages/{slug}](https://pocketpress.312.sh/docs/reference/endpoints/get_api_v1_pages_slug.md)
@@ -77,6 +79,44 @@ A failed request returns an HTTP status and a machine-readable error. For exampl
 [GET /api/v1/tags/{slug}/posts](https://pocketpress.312.sh/docs/reference/endpoints/get_api_v1_tags_slug_posts.md)
 
 [GET /healthz](https://pocketpress.312.sh/docs/reference/endpoints/get_healthz.md)
+
+## Analytics
+
+[GET /api/admin/v1/analytics/overview](https://pocketpress.312.sh/docs/reference/endpoints/get_api_admin_v1_analytics_overview.md)
+
+[GET /api/admin/v1/analytics/realtime](https://pocketpress.312.sh/docs/reference/endpoints/get_api_admin_v1_analytics_realtime.md)
+
+[GET /api/admin/v1/analytics/settings](https://pocketpress.312.sh/docs/reference/endpoints/get_api_admin_v1_analytics_settings.md)
+
+[PUT /api/admin/v1/analytics/settings](https://pocketpress.312.sh/docs/reference/endpoints/put_api_admin_v1_analytics_settings.md)
+
+[POST /api/v1/analytics/collect](https://pocketpress.312.sh/docs/reference/endpoints/post_api_v1_analytics_collect.md)
+
+## Integrations
+
+[GET /api/admin/v1/integrations](https://pocketpress.312.sh/docs/reference/endpoints/get_api_admin_v1_integrations.md)
+
+[PUT /api/admin/v1/integrations/forms/{id}](https://pocketpress.312.sh/docs/reference/endpoints/put_api_admin_v1_integrations_forms_id.md)
+
+[PUT /api/admin/v1/integrations/pexels](https://pocketpress.312.sh/docs/reference/endpoints/put_api_admin_v1_integrations_pexels.md)
+
+[POST /api/admin/v1/integrations/pexels/import](https://pocketpress.312.sh/docs/reference/endpoints/post_api_admin_v1_integrations_pexels_import.md)
+
+[GET /api/admin/v1/integrations/pexels/photos](https://pocketpress.312.sh/docs/reference/endpoints/get_api_admin_v1_integrations_pexels_photos.md)
+
+[PUT /api/admin/v1/integrations/smtp](https://pocketpress.312.sh/docs/reference/endpoints/put_api_admin_v1_integrations_smtp.md)
+
+[POST /api/admin/v1/integrations/smtp/retry](https://pocketpress.312.sh/docs/reference/endpoints/post_api_admin_v1_integrations_smtp_retry.md)
+
+[POST /api/admin/v1/integrations/smtp/test](https://pocketpress.312.sh/docs/reference/endpoints/post_api_admin_v1_integrations_smtp_test.md)
+
+[PUT /api/admin/v1/integrations/unsplash](https://pocketpress.312.sh/docs/reference/endpoints/put_api_admin_v1_integrations_unsplash.md)
+
+[POST /api/admin/v1/integrations/unsplash/import](https://pocketpress.312.sh/docs/reference/endpoints/post_api_admin_v1_integrations_unsplash_import.md)
+
+[GET /api/admin/v1/integrations/unsplash/photos](https://pocketpress.312.sh/docs/reference/endpoints/get_api_admin_v1_integrations_unsplash_photos.md)
+
+[DELETE /api/admin/v1/integrations/{service}](https://pocketpress.312.sh/docs/reference/endpoints/delete_api_admin_v1_integrations_service.md)
 
 ## Administration
 
@@ -119,6 +159,8 @@ A failed request returns an HTTP status and a machine-readable error. For exampl
 [DELETE /api/admin/v1/categories/{id}](https://pocketpress.312.sh/docs/reference/endpoints/delete_api_admin_v1_categories_id.md)
 
 [PATCH /api/admin/v1/categories/{id}](https://pocketpress.312.sh/docs/reference/endpoints/patch_api_admin_v1_categories_id.md)
+
+[PUT /api/admin/v1/categories/{id}/template](https://pocketpress.312.sh/docs/reference/endpoints/put_api_admin_v1_categories_id_template.md)
 
 [GET /api/admin/v1/custom-field-groups](https://pocketpress.312.sh/docs/reference/endpoints/get_api_admin_v1_custom_field_groups.md)
 

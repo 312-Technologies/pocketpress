@@ -190,6 +190,39 @@ Restart PocketPress after changing these settings. SMTP submission requires a
 verified TLS connection. If the relay is unavailable, use the copyable link
 shown when issuing the invitation. Reissuing an invitation replaces the old link.
 
+## Form email
+
+The site owner can select a provider in **Settings → Email**. Save the
+connection, use **Send test to me**, then enable team notifications and visitor
+confirmations independently for each form. Both are off by default.
+
+- **Plunk (self-hosted)** uses your installation's API base URL, a secret project
+  key and a verified sender. Enter a public HTTPS URL such as
+  `https://api.example.com`. PocketPress appends `/v1/send`.
+  For a shared private Docker network, set `PP_PLUNK_BASE_URL=http://plunk:8080`
+  on PocketPress if your Plunk API is reachable at that address. Restart or
+  recreate the PocketPress container. This locks the destination in the admin
+  panel. After changing the destination, save the new key before sending.
+- **Amazon SES** uses the SES v2 API. Supply the region, an AWS access key ID
+  and secret access key with `ses:SendEmail` permission, and a sender verified
+  in that region.
+- **Brevo**, **MailerSend** and **SMTP2GO** use API keys. **Resend**, **Lettr**,
+  **Postmark** and **SendGrid** use SMTP. **Server SMTP** reuses the relay above.
+
+## Stock images
+
+In **Integrations**, the site owner can connect Pexels and Unsplash independently.
+Use the Unsplash application's access key. PocketPress stores keys encrypted and
+contacts the providers from the server. Editors can search either source from
+**Media → Stock images** or from the editor's image picker.
+
+Pexels images are copied into the site's storage. For Unsplash, PocketPress
+records the selection with Unsplash and saves the original image URL and credit
+without copying the photo. The editor adds linked credits to inline photos.
+For cover images and image fields, display the returned `unsplash.photographer`
+as a link to `unsplash.profile` and credit [Unsplash](https://unsplash.com/?utm_source=pocketpress&utm_medium=referral).
+Keep the image URL and its query parameters intact.
+
 ## Form CAPTCHA
 
 Forms can use Cloudflare Turnstile or hCaptcha. Add both keys for each provider

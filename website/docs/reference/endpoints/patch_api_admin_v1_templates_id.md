@@ -1,6 +1,6 @@
 # PATCH /api/admin/v1/templates/{id}
 
-PATCH /api/admin/v1/templates/{id}
+Edit template content or field rules without changing its kind
 
 Access: Admin session
 
@@ -51,7 +51,8 @@ Content-Type: application/json
     "locale": "en",
     "created_by": "01a2639a-5a34-75c8-a8bb-7d472a445479",
     "created_at": "2026-12-11T05:36:29Z",
-    "updated_at": "2026-12-11T05:36:29Z"
+    "updated_at": "2026-12-11T05:36:29Z",
+    "kind": "post"
   }
 }
 ```

@@ -1,6 +1,6 @@
 # POST /api/admin/v1/posts/{id}/working-draft/publish
 
-POST /api/admin/v1/posts/{id}/working-draft/publish
+Publish the saved changes to a live entry. Use If-Match with the latest working draft ETag.
 
 Access: Admin session
 

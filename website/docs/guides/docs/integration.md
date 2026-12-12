@@ -2,6 +2,8 @@
 
 PocketPress exposes all published content via a stable `/api/v1` REST API. This guide shows how to fetch and display PocketPress posts from your frontend.
 
+See [PocketPress Analytics](https://pocketpress.312.sh/docs/guides/docs/analytics.md) to measure visits on static or dynamic frontends.
+
 ## Fetching posts
 
 The [`@pocketpress/sdk`](https://pocketpress.312.sh/docs/guides/sdk/README.md) package wraps the public API and
@@ -595,3 +597,9 @@ continues to supply the content API; the product frontend renders the pages.
 Format references: [RSS 2.0](https://www.rssboard.org/rss-specification),
 [Atom (RFC 4287)](https://www.rfc-editor.org/rfc/rfc4287), and the
 [Sitemap protocol](https://www.sitemaps.org/protocol.html).
+
+## Multilingual publishing
+
+Owners can turn on **Multilingual publishing** under **Settings → General**. It starts off. Add language codes and set a display name, site title, description and writing direction for each language. Choose a language in the saved post or page editor to open its translation or start a linked draft. Empty title, body, excerpt, SEO title, SEO description, cover and social image fields use the original entry’s published values, even when its language differs from the site default. Metadata and custom fields inherit by key. Clearing an override restores the current default. Visitors can only inherit published content. Each translation keeps its own URL and canonical setting. A blank localized site title, description or writing direction uses the corresponding default-language setting. Each translation has its own title, body, slug, SEO fields and publication status.
+
+Read `GET /api/v1/locales` for the default language and effective language profiles. Filter posts or pages with `?locale=tr` and use the published siblings in a detail response to build a language switcher. Turning multilingual publishing off hides translation controls and returns only the default language in the language list. Existing content retains its language, links and publication status.

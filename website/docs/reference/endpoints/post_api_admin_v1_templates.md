@@ -1,8 +1,8 @@
 # POST /api/admin/v1/templates
 
-POST /api/admin/v1/templates
+Create a post or page template. Only owners can include field_group.
 
-Access: Admin session
+Access: Admin session. Including field_group requires an owner session.
 
 ## Request
 
@@ -24,7 +24,21 @@ Content-Type: application/json
   "tags": [
     "01a2639a-5a36-7226-9b6d-6b4b92924a4a"
   ],
-  "title": "Changelog entry"
+  "title": "Changelog entry",
+  "kind": "post",
+  "field_group": {
+    "category_ids": [
+      "01a2639a-5a35-7557-8d41-45b9e3346d90"
+    ],
+    "fields": [
+      {
+        "key": "version",
+        "label": "Version",
+        "type": "text",
+        "required": false
+      }
+    ]
+  }
 }
 ```
 
@@ -63,7 +77,8 @@ Content-Type: application/json
     "locale": "en",
     "created_by": "01a2639a-5a34-75c8-a8bb-7d472a445479",
     "created_at": "2026-12-11T05:36:29Z",
-    "updated_at": "2026-12-11T05:36:29Z"
+    "updated_at": "2026-12-11T05:36:29Z",
+    "kind": "post"
   }
 }
 ```

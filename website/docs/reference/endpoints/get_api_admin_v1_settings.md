@@ -1,6 +1,6 @@
 # GET /api/admin/v1/settings
 
-GET /api/admin/v1/settings
+Read site settings, language profiles and review policy
 
 Access: Admin session
 
@@ -31,7 +31,9 @@ Cookie: pp_session=EXAMPLE_SESSION
     "preview_url_template": null,
     "post_url_template": null,
     "page_url_template": null,
-    "webhook_user_agent": "PocketPress"
+    "webhook_user_agent": "PocketPress",
+    "multilingual_enabled": false,
+    "locale_profiles": {}
   }
 }
 ```

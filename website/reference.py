@@ -46,10 +46,14 @@ def endpoint(key, entry):
 
 
 def render(template, catalog):
-    groups = {"content-api": [], "admin": [], "agent": []}
-    titles = {"content-api": "Content and delivery", "admin": "Administration", "agent": "Agent API"}
+    titles = {"content-api": "Content and delivery", "analytics": "Analytics", "integrations": "Integrations", "admin": "Administration", "agent": "Agent API"}
+    groups = {key: [] for key in titles}
     for key, entry in sorted(catalog.items(), key=lambda item: (item[1]["path"], item[1]["method"])):
         group = "admin" if "/admin/" in entry["path"] else "agent" if "/agent/" in entry["path"] else "content-api"
+        if "/analytics/" in entry["path"]:
+            group = "analytics"
+        elif entry["path"].startswith("/api/admin/v1/integrations"):
+            group = "integrations"
         groups[group].append(endpoint(key, entry))
     parts = [f'<section class="route-group" id="{key}"><h2>{titles[key]}</h2>' + "\n".join(items) + "</section>" for key, items in groups.items()]
     error = {"error": {"code": "api_disabled", "message": "The public API is disabled.", "details": None}}

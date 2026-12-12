@@ -18,6 +18,13 @@ MD = MarkdownConverter(heading_style="ATX", escape_underscores=False,
                        code_language_callback=lambda pre: pre.code.get("data-lang", "") if pre.code else "")
 
 
+def pin_revision(page):
+    revision = (ROOT / "api-revision").read_text().strip()
+    if not re.fullmatch(r"[a-f0-9]{40}", revision):
+        raise ValueError("Expected the full API commit hash")
+    return page.replace("{{api_revision}}", revision).replace("{{api_short}}", revision[:7])
+
+
 def publish(path, text):
     file = ROOT / path
     file.parent.mkdir(parents=True, exist_ok=True)
@@ -64,7 +71,7 @@ def release_guides(revision):
 
 def build(feature_entries):
     revision = (ROOT / "api-revision").read_text().strip()
-    docs = BeautifulSoup((ROOT / "docs.html").read_text(), "html.parser")
+    docs = BeautifulSoup(pin_revision((ROOT / "docs.html").read_text()), "html.parser")
     docs.select_one(".doc-formats").decompose()
     docs.select_one(".reference-cta")["href"] = "/docs/reference/index.md"
     guide = markdown(docs.article, SITE + "/docs/")
@@ -103,6 +110,8 @@ def build(feature_entries):
                 route = "/api/v1/redirects/{collection}/{slug}"
             item = spec["paths"][route]
             operation = item[entry["method"].lower()]
+            if "/analytics/" in route:
+                body += "\n\n" + operation["description"]
             params = [*item.get("parameters", []), *operation.get("parameters", [])]
             if params:
                 lines = []
