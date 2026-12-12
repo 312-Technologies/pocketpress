@@ -1168,10 +1168,10 @@ describe('PostEditor — published working drafts', () => {
 		vi.stubGlobal('fetch', calls);
 		render(PostEditor, { props: { postId: PUBLISHED_POST.id } });
 		await fireEvent.input(await screen.findByLabelText('Title'), { target: { value: copy.post.title } });
-		await fireEvent.click(screen.getByRole('button', { name: 'Publish changes' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Update' }));
 		await waitFor(() => expect(calls.mock.calls.find(([url]) => url === path + '/working-draft/publish')?.[1]?.headers)
 			.toMatchObject({ 'If-Match': '"' + copy.working_draft.updated_at + '"' }));
-		expect(screen.queryByRole('button', { name: 'Publish changes' })).toBeNull();
+		await waitFor(() => expect(screen.getByRole('button', { name: 'Update' })).toBeDisabled());
 	});
 
 	it('opens and previews the saved page draft, then publishes the version the editor saw', async () => {
@@ -1187,10 +1187,13 @@ describe('PostEditor — published working drafts', () => {
 			render(PostEditor, { props: { postId: PUBLISHED_POST.id, kind: 'page' } });
 			expect(await screen.findByLabelText('Title')).toHaveValue(copy.post.title);
 			expect(screen.getByText('Unpublished changes')).toBeInTheDocument();
+			expect(screen.queryByRole('button', { name: 'Save draft' })).toBeNull();
+			expect(screen.queryByText(/Last modified/i)).toBeNull();
+			expect(within(screen.getByRole('group', { name: 'Publish options' })).getByRole('button', { name: 'Preview draft' })).toBeEnabled();
 			expect(screen.getByText('published')).toBeInTheDocument();
 			await fireEvent.click(screen.getByRole('button', { name: 'Preview draft' }));
 			await waitFor(() => expect(open).toHaveBeenCalledWith('https://site.example/preview/copy', '_blank'));
-			await fireEvent.click(screen.getByRole('button', { name: 'Publish changes' }));
+			await fireEvent.click(screen.getByRole('button', { name: 'Update' }));
 			await waitFor(() => expect(screen.queryByText('Unpublished changes')).not.toBeInTheDocument());
 			const call = fetchMock.mock.calls.find(([url]) => url === path + '/working-draft/publish');
 			expect(call?.[1]?.headers).toMatchObject({ 'If-Match': `"${copy.working_draft.updated_at}"` });
@@ -1368,11 +1371,10 @@ describe('PostEditor — dirty guard on status actions', () => {
 
 		await fireEvent.input(screen.getByLabelText('Title'), { target: { value: 'Changed title' } });
 
-		await waitFor(() => {
-			expect(screen.getByText(/Save your changes first/)).toBeInTheDocument();
-		});
+		expect(screen.queryByText(/Save your changes first/)).not.toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Publish' })).toBeEnabled();
 		await openMenu();
+		expect(screen.getByText(/Save your changes first/)).toBeInTheDocument();
 		expect((screen.getByRole('button', { name: 'Schedule…' }) as HTMLButtonElement).disabled).toBe(
 			true
 		);

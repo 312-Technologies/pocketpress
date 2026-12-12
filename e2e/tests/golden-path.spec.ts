@@ -328,9 +328,19 @@ test('golden path: setup → CRUD → publish → public API → webhook → edi
     const editorURL = page.url();
     await page.getByLabel('Title', { exact: true }).fill(POST_TITLE_EDITED);
     await page.getByRole('button', { name: 'Save draft', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Publish changes', exact: true })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Update', exact: true })).toBeEnabled();
     const liveTitle = async () => (await (await request.get(`/api/v1/posts/${POST_SLUG}`)).json()).data.title;
     expect(await liveTitle()).toBe(POST_TITLE);
+    await expect(page.getByRole('button', { name: 'Submit for review' })).toHaveCount(0);
+    const setReview = async (required: boolean) => {
+      await page.goto('/settings/general');
+      const toggle = page.getByRole('checkbox', { name: 'Require review before publish' });
+      await toggle.setChecked(required);
+      await page.getByRole('button', { name: 'Save', exact: true }).click();
+      await expect(page.getByText(/^Saved \d{2}:\d{2}$/)).toBeVisible();
+      await page.goto(editorURL);
+    };
+    await setReview(true);
     await page.getByRole('button', { name: 'Submit for review' }).click();
     await expect(page.getByText('Awaiting review', { exact: true })).toBeVisible();
     await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Review queue' }).click();
@@ -338,7 +348,7 @@ test('golden path: setup → CRUD → publish → public API → webhook → edi
     await expect(page.getByRole('button', { name: /Pre-publish checks/ })).toBeVisible();
     await page.getByRole('button', { name: 'Approve and publish' }).click();
     await expect.poll(liveTitle).toBe(POST_TITLE_EDITED);
-    await page.goto(editorURL);
+    await setReview(false);
     await expect(page.getByLabel('Title', { exact: true })).toHaveValue(POST_TITLE_EDITED);
   });
 

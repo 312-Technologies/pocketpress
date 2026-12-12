@@ -1478,27 +1478,37 @@
 				{/if}
 			{/snippet}
 			{#snippet publishActions()}
+				{#if !formState.isNew && formState.status !== 'archived'}
+					<Button variant="ghost" size="sm" class="gap-1 px-1.5"
+						disabled={previewBusy || saving || statusBusy || (!!publishedPost && formState.dirty)}
+						onclick={handlePreview}>
+						<Icon name="eye" class="size-3.5" />
+						{previewBusy ? 'Preparing…' : workingDraft ? 'Preview draft' : 'Preview'}
+					</Button>
+				{/if}
 				{#if formState.status === 'draft' || formState.status === 'scheduled' || workingDraft}
+					{@const scheduleLabel = formState.status === 'scheduled' || workingDraft?.scheduled_for ? 'Edit schedule…' : 'Schedule…'}
 					<Button
 						bind:ref={scheduleTrigger}
-						variant="outline"
-						size="sm"
+						variant="ghost"
+						size="icon"
+						aria-label={scheduleLabel}
+						title={!formState.isNew && formState.dirty ? 'Save your changes first to schedule.' : scheduleLabel}
 						aria-expanded={schedulePanelOpen}
 						aria-controls={schedulePanelOpen ? 'publish-schedule' : undefined}
 						disabled={saving || statusBusy || publishBlocked || (!formState.isNew && formState.dirty)}
 						onclick={schedulePanelOpen ? cancelSchedulePanel : openSchedulePanel}
 					>
-						{formState.status === 'scheduled' || workingDraft?.scheduled_for ? 'Edit schedule…' : 'Schedule…'}
+						<Icon name="calendar" />
 					</Button>
 				{/if}
-
 				{#if !formState.isNew}
 					<!-- Secondary post actions -->
 					<Popup align="right">
 						{#snippet trigger(toggle, open)}
 							<Button
 								bind:ref={moreActionsTrigger}
-								variant="outline"
+								variant="ghost"
 								size="icon"
 								aria-haspopup="menu"
 								aria-expanded={open}
@@ -1506,10 +1516,17 @@
 								disabled={saving || statusBusy}
 								onclick={toggle}
 							>
-								<Icon name="moreHoriz" class="rotate-90" />
+								<Icon name="moreHoriz" />
 							</Button>
 						{/snippet}
 						{#snippet children(close)}
+							{#if formState.createdAt || formState.updatedAt || formState.dirty}
+								<div class="mb-1.5 space-y-1 border-b border-border px-2.5 pb-2 text-xs text-muted-foreground">
+									{#if formState.createdAt}<p>Created <time datetime={formState.createdAt}>{formatLocalDateTime(formState.createdAt)}</time></p>{/if}
+									{#if formState.updatedAt}<p>Last modified <time datetime={formState.updatedAt}>{formatLocalDateTime(formState.updatedAt)}</time></p>{/if}
+									{#if formState.dirty}<p>Save your changes first to use disabled actions.</p>{/if}
+								</div>
+							{/if}
 							<button type="button" class={popupItemClass} onclick={() => { close(); openRevisionHistory(); }}>Revision history</button>
 							{#if formState.status === 'draft'}
 								<button type="button" class={popupItemClass} disabled={formState.dirty || statusBusy} onclick={() => { close(); handleArchive(); }}>Archive</button>
@@ -1549,85 +1566,48 @@
 						</div>
 					</form>
 				{:else}
-				<div class="space-y-2 px-3.5 py-3 text-[13px] compact:px-2.5 compact:py-2 compact:text-xs">
-					<div class="flex items-baseline justify-between gap-3">
-						<span class="text-stone-600">Status</span>
+				<div class="space-y-2 px-3.5 py-3 text-xs compact:px-2.5 compact:py-2">
+					<div class="flex flex-wrap items-center justify-between gap-2 text-muted-foreground">
 						<PostStatusBadge status={formState.status} />
+						{#if formState.status === 'scheduled' && formState.scheduledFor}
+							<time datetime={formState.scheduledFor}><span class="sr-only">Scheduled for</span> {formatLocalDateTime(formState.scheduledFor)}</time>
+						{:else if publishedPost && formState.publishedAt}
+							<time datetime={formState.publishedAt}><span class="sr-only">Published on</span> {formatLocalDateTime(formState.publishedAt)}</time>
+						{:else if savedAt && !formState.dirty}
+							<span role="status">{formatSavedAt(savedAt)}</span>
+						{/if}
 					</div>
-					{#if formState.status === 'scheduled' && formState.scheduledFor}
-						<div class="flex items-baseline justify-between gap-3">
-							<span class="text-stone-600">Scheduled for</span>
-							<span class="text-right text-xs font-medium tabular-nums text-stone-800">{formatLocalDateTime(formState.scheduledFor)}</span>
-						</div>
+					{#if publishedPost && workingDraft?.scheduled_for}
+						<p><span>Update scheduled</span> · <time datetime={workingDraft.scheduled_for}>{formatLocalDateTime(workingDraft.scheduled_for)}</time></p>
+						{#if formState.dirty}<p class="text-muted-foreground">Saving these edits clears the schedule. Choose a new time after saving.</p>{/if}
+					{:else if publishedPost && (workingDraft || formState.dirty)}
+						<p role="status">Unpublished changes</p>
 					{/if}
-					{#if formState.publishedAt}
-						<div class="flex items-baseline justify-between gap-3">
-							<span class="text-stone-600">Published</span>
-							<span class="text-right text-xs font-medium tabular-nums text-stone-800">{formatLocalDateTime(formState.publishedAt)}</span>
-						</div>
-					{/if}
-					{#if publishedPost}
-						<div class="border-t border-stone-100 pt-2">
-							{#if workingDraft?.scheduled_for}
-								<p class="font-medium text-stone-800">Update scheduled</p>
-								<time class="text-xs text-stone-600" datetime={workingDraft.scheduled_for}>{formatLocalDateTime(workingDraft.scheduled_for)}</time>
-								{#if formState.dirty}<p class="mt-1 text-xs text-stone-600">Saving these edits clears the schedule. Choose a new time after saving.</p>{/if}
-							{:else if workingDraft}
-								<p class="font-medium text-stone-800">Unpublished changes</p>
-								<p class="text-xs text-stone-600">Publish this draft to update the live {kind}.</p>
-							{:else}
-								<p class="text-xs text-stone-600">{formState.dirty && !reviewRequired ? 'Publish changes now or save a draft for later.' : 'Save edits as a draft while the current ' + kind + ' stays live.'}</p>
-							{/if}
-						</div>
-					{/if}
-					{#if formState.updatedAt}
-						<div class="flex items-baseline justify-between gap-3">
-							<span class="text-stone-600">Last Modified</span>
-							<span class="text-right text-xs font-medium tabular-nums text-stone-800">{formatLocalDateTime(formState.updatedAt)}</span>
-						</div>
-					{/if}
-					{#if formState.createdAt}
-						<div class="flex items-baseline justify-between gap-3">
-							<span class="text-stone-600">Created</span>
-							<span class="text-right text-xs font-medium tabular-nums text-stone-800">{formatLocalDateTime(formState.createdAt)}</span>
-						</div>
+					{#if formState.status !== 'archived' && (checklist.length || checklistFields !== 'ready')}
+						<PrepublishChecklist compact issues={checklist} fieldStatus={checklistFields} />
 					{/if}
 				</div>
-				{#if formState.status !== 'archived'}
-					<PrepublishChecklist issues={checklist} fieldStatus={checklistFields} />
-				{/if}
-				<div class="flex flex-wrap items-center gap-2 border-t border-stone-100 bg-stone-50/60 px-3.5 py-3 last:rounded-b-lg compact:px-2.5 compact:py-2">
-					{#if savedAt}
-						<span class="w-full text-xs text-stone-600" role="status">{formatSavedAt(savedAt)}</span>
-					{/if}
-
-					{#if !formState.isNew && formState.status !== 'archived'}
-						<Button variant="outline" size="sm" disabled={previewBusy || saving || statusBusy || (!!publishedPost && formState.dirty)} onclick={handlePreview}>
-							{previewBusy ? 'Preparing…' : workingDraft ? 'Preview draft' : 'Preview'}
-						</Button>
-					{/if}
-
-					{#if canPublish}
-						<Button variant="primary" size="sm"
-							disabled={statusBusy || saving || creatingTranslation || publishBlocked || (reviewRequired && formState.dirty)}
-							onclick={handlePublish}>
-							{publishing ? 'Publishing…' : publishedPost ? 'Publish changes' : 'Publish'}
-						</Button>
-					{/if}
-
+				<div class="flex items-center justify-between gap-2 rounded-b-lg border-t border-border bg-stone-50/60 px-3.5 py-2.5 compact:px-2.5 compact:py-2">
 					{#if formState.status === 'archived'}
 						<Button variant="primary" size="sm" disabled={statusBusy} onclick={handleUnpublish}>
 							{statusBusy ? 'Restoring…' : 'Restore to draft'}
 						</Button>
 					{:else}
-						<Button
-							variant={canPublish ? 'outline' : 'primary'}
-							size="sm"
-							disabled={saving || statusBusy || (!!publishedPost && !formState.dirty)}
-							onclick={handleSave}
-						>
-							{saving ? 'Saving…' : formState.status === 'draft' || publishedPost ? 'Save draft' : 'Update'}
-						</Button>
+						{#if !publishedPost || formState.dirty || (reviewRequired && !canPublish)}
+							<Button variant={canPublish ? 'ghost' : 'primary'} size="sm"
+								class={canPublish ? '-ml-1.5 px-1.5' : 'ml-auto'}
+								disabled={saving || statusBusy || (!!publishedPost && !formState.dirty)}
+								onclick={handleSave}>
+								{saving ? 'Saving…' : formState.status === 'draft' || publishedPost ? 'Save draft' : 'Update'}
+							</Button>
+						{/if}
+						{#if canPublish || (publishedPost && !reviewRequired)}
+							<Button variant="primary" size="sm" class="ml-auto min-w-20"
+								disabled={!canPublish || statusBusy || saving || creatingTranslation || publishBlocked || (reviewRequired && formState.dirty)}
+								onclick={handlePublish}>
+								{publishing ? 'Publishing…' : publishedPost ? 'Update' : 'Publish'}
+							</Button>
+						{/if}
 					{/if}
 				</div>
 				{#if reviewRequired && activePostId && (formState.status === 'draft' || (workingDraft && !workingDraft.scheduled_for))}
@@ -1665,11 +1645,6 @@
 					</div>
 				{/if}
 
-				{#if formState.dirty && !formState.isNew && formState.status !== 'archived'}
-					<p class="px-3.5 pb-3 text-xs text-stone-400">
-						Save your changes first to schedule, unpublish or archive.
-					</p>
-				{/if}
 				{#if statusError}
 					<p class="px-3.5 pb-3 text-xs text-destructive" role="alert">
 						{statusError}

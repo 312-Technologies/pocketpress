@@ -3,9 +3,10 @@
 	import Icon from '$lib/components/ui/icon/Icon.svelte';
 	import type { PrepublishIssue } from './prepublish-checklist';
 
-	let { issues, editorHref, fieldStatus = 'ready' }: {
+	let { issues, editorHref, compact = false, fieldStatus = 'ready' }: {
 		issues: PrepublishIssue[];
 		editorHref?: string;
+		compact?: boolean;
 		fieldStatus?: 'loading' | 'ready' | 'unavailable';
 	} = $props();
 	const required = $derived(issues.filter(issue => issue.required));
@@ -44,12 +45,12 @@
 	}
 </script>
 
-<div class="border-t border-stone-100 px-3.5 py-2 text-xs compact:px-2.5">
+<div class={compact ? 'text-xs' : 'border-t border-stone-100 px-3.5 py-2 text-xs compact:px-2.5'}>
 	{#if issues.length}
 		<button type="button" aria-expanded={expanded} onclick={() => (expanded = !expanded)}
-			class="flex w-full items-center gap-2 rounded-sm py-1 text-left focus-visible:underline">
-			<span class="font-medium">Pre-publish checks</span>
-			<span class="ml-auto text-right" class:text-destructive={required.length > 0} class:text-muted-foreground={!required.length}>
+			class="flex w-full items-center gap-2 rounded-sm text-left hover:underline focus-visible:underline" class:py-1={!compact}>
+			<span class={compact ? 'sr-only' : 'font-medium'}>Pre-publish checks</span>
+			<span class:ml-auto={!compact} class:text-destructive={required.length > 0} class:text-muted-foreground={!required.length}>
 				{#if required.length}{required.length} required{:else}{suggestions.length} {suggestions.length === 1 ? 'suggestion' : 'suggestions'}{/if}
 			</span>
 			<Icon name="navArrowDown" class={expanded ? 'size-3 rotate-180' : 'size-3'} />
