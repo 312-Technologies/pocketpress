@@ -1,10 +1,10 @@
-API v1 · v0.1.0-beta.11+5aae990
+API v1 · v0.1.0-beta.11+ce41d68
 
 # API Reference
 
 Find a route, its access requirements and an example exchange. Replace path parameters and example credentials with values from your instance.
 
-[OpenAPI 3.1](https://pocketpress.312.sh/docs/reference/openapi.yaml) · [Example data](https://pocketpress.312.sh/docs/reference/examples.json) · [API source ↗](https://github.com/312-Technologies/pocketpress/tree/5aae99038ea6331d4af59e89fcc5ed4f5b180560/api)
+[OpenAPI 3.1](https://pocketpress.312.sh/docs/reference/openapi.yaml) · [Example data](https://pocketpress.312.sh/docs/reference/examples.json) · [API source ↗](https://github.com/312-Technologies/pocketpress/tree/ce41d68a510db04fe99442389eb3ec694c89ef16/api)
 
 ## Reading the examples
 

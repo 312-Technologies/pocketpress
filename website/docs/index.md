@@ -1,4 +1,4 @@
-Developer documentation · v0.1.0-beta.11+5aae990
+Developer documentation · v0.1.0-beta.11+ce41d68
 
 # Content API
 
@@ -183,7 +183,7 @@ A `404` with `error.code` set to `api_disabled` means the public API is off or s
 
 ## Use the TypeScript SDK
 
-From a checkout of [the documented revision](https://github.com/312-Technologies/pocketpress/tree/5aae99038ea6331d4af59e89fcc5ed4f5b180560), build and pack the SDK. Then install the resulting tarball in your frontend project.
+From a checkout of [the documented revision](https://github.com/312-Technologies/pocketpress/tree/ce41d68a510db04fe99442389eb3ec694c89ef16), build and pack the SDK. Then install the resulting tarball in your frontend project.
 
 ```bash
 npm ci --prefix sdk

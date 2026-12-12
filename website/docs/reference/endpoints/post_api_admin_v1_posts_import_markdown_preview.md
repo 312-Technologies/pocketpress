@@ -14,6 +14,7 @@ Content-Type: application/json
 {
   "content_html": "<h1>Hello</h1><p>Body</p>",
   "content_json": "{\"root\":{\"type\":\"root\",\"children\":[]}}",
+  "featured": true,
   "filename": "release.md",
   "markdown": "---\ntitle: Imported article\ncategories: [News]\ntags: [Release]\n---\n# Hello\n\nBody"
 }
@@ -27,6 +28,7 @@ Content-Type: application/json
     "title": "Imported article",
     "slug": "imported-article",
     "excerpt": "",
+    "featured": true,
     "content_json": "{\"root\":{\"type\":\"root\",\"children\":[]}}",
     "content_html": "<h1>Hello</h1><p>Body</p>",
     "categories": [

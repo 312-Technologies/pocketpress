@@ -230,7 +230,7 @@ SOFTWARE.
       <a href="/docs/reference/">API Reference</a>
     </nav></aside>
     <article id="content">
-      <div class="intro"><small>Developer documentation · v0.1.0-beta.11+5aae990</small>
+      <div class="intro"><small>Developer documentation · v0.1.0-beta.11+ce41d68</small>
         <h1>Content API</h1>
         <p>Write in PocketPress and render the result on your own site. Your frontend can read published content from any PocketPress instance over HTTP.</p>
         <a class="reference-cta" href="/docs/reference/">Browse API Reference <span aria-hidden="true">→</span></a>
@@ -346,7 +346,7 @@ curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;<
         <p>A <code>404</code> with <code>error.code</code> set to <code>api_disabled</code> means the public API is off or setup is incomplete. A <code>401</code> on a preview can mean the token expired. Generate a fresh preview from the editor.</p>
       </section>
       <section id="sdk"><h2>Use the TypeScript SDK</h2>
-        <p>From a checkout of <a href="https://github.com/312-Technologies/pocketpress/tree/5aae99038ea6331d4af59e89fcc5ed4f5b180560">the documented revision</a>, build and pack the SDK. Then install the resulting tarball in your frontend project.</p>
+        <p>From a checkout of <a href="https://github.com/312-Technologies/pocketpress/tree/ce41d68a510db04fe99442389eb3ec694c89ef16">the documented revision</a>, build and pack the SDK. Then install the resulting tarball in your frontend project.</p>
         <pre><code data-lang="bash">npm<span class="w"> </span>ci<span class="w"> </span>--prefix<span class="w"> </span>sdk
 npm<span class="w"> </span>run<span class="w"> </span>build<span class="w"> </span>--prefix<span class="w"> </span>sdk
 npm<span class="w"> </span>pack<span class="w"> </span>./sdk<span class="w"> </span>--pack-destination<span class="w"> </span>./sdk</code></pre>

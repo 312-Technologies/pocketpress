@@ -216,9 +216,9 @@ SOFTWARE.
   <main>
     <aside><nav aria-label="Endpoint groups"><p>API reference</p><a href="#content-api">Content and delivery</a><a href="#analytics">Analytics</a><a href="#integrations">Integrations</a><a href="#admin">Administration</a><a href="#agent">Agent API</a><a href="/docs/">Integration guide ↗</a></nav></aside>
     <article id="content">
-      <div class="intro"><small>API v1 · v0.1.0-beta.11+5aae990</small><h1>API Reference</h1>
+      <div class="intro"><small>API v1 · v0.1.0-beta.11+ce41d68</small><h1>API Reference</h1>
         <p>Find a route, its access requirements and an example exchange. Replace path parameters and example credentials with values from your instance.</p>
-        <p><a href="./openapi.yaml" download>OpenAPI 3.1</a> · <a href="./examples.json" download>Example data</a> · <a href="https://github.com/312-Technologies/pocketpress/tree/5aae99038ea6331d4af59e89fcc5ed4f5b180560/api">API source ↗</a></p>
+        <p><a href="./openapi.yaml" download>OpenAPI 3.1</a> · <a href="./examples.json" download>Example data</a> · <a href="https://github.com/312-Technologies/pocketpress/tree/ce41d68a510db04fe99442389eb3ec694c89ef16/api">API source ↗</a></p>
         <p class="doc-formats"><a href="/docs/reference/index.md">View as Markdown</a> · <a href="/llms.txt">LLM docs index</a> · <a href="/llms-full.txt">Full text</a></p>
       </div>
       <section><h2>Reading the examples</h2>
@@ -3363,6 +3363,7 @@ file = @cover.png</code></pre>
 <span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;content_html&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;h1&gt;Hello&lt;/h1&gt;&lt;p&gt;Body&lt;/p&gt;&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;content_json&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;{\&quot;root\&quot;:{\&quot;type\&quot;:\&quot;root\&quot;,\&quot;children\&quot;:[]}}&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;featured&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;filename&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;release.md&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;markdown&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;---\ntitle: Imported article\ncategories: [News]\ntags: [Release]\n---\n# Hello\n\nBody&quot;</span>
 <span class="p">}</span></code></pre>
@@ -3383,7 +3384,7 @@ file = @cover.png</code></pre>
 <span class="w">    </span><span class="nt">&quot;slug&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;imported-article&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;draft&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;excerpt&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;featured&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;featured&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;author&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">      </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;01a2639a-510c-75e3-89dd-88ddc4a9862f&quot;</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Editor&quot;</span><span class="p">,</span>
@@ -3493,6 +3494,7 @@ file = @cover.png</code></pre>
 <span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;content_html&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;h1&gt;Hello&lt;/h1&gt;&lt;p&gt;Body&lt;/p&gt;&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;content_json&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;{\&quot;root\&quot;:{\&quot;type\&quot;:\&quot;root\&quot;,\&quot;children\&quot;:[]}}&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;featured&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;filename&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;release.md&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;markdown&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;---\ntitle: Imported article\ncategories: [News]\ntags: [Release]\n---\n# Hello\n\nBody&quot;</span>
 <span class="p">}</span></code></pre>
@@ -3502,6 +3504,7 @@ file = @cover.png</code></pre>
 <span class="w">    </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Imported article&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;slug&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;imported-article&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;excerpt&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;featured&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;content_json&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;{\&quot;root\&quot;:{\&quot;type\&quot;:\&quot;root\&quot;,\&quot;children\&quot;:[]}}&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;content_html&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;h1&gt;Hello&lt;/h1&gt;&lt;p&gt;Body&lt;/p&gt;&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">&quot;categories&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
