@@ -259,10 +259,9 @@ test('golden path: setup → CRUD → publish → public API → webhook → edi
     await page.waitForURL(/\/posts\/(?!new$)[^/]+$/);
   });
 
-  await test.step('5) publish via the action bar (confirm)', async () => {
+  await test.step('5) publish with one click', async () => {
     await page.getByRole('button', { name: 'Publish', exact: true }).click();
-    await expect(page.getByText('Publish now?')).toBeVisible();
-    await page.getByRole('button', { name: 'Confirm' }).click();
+    await expect(page.getByRole('button', { name: 'Confirm', exact: true })).toHaveCount(0);
     // Once published the primary "Publish" button is gone (Unpublish moved into
     // the "..." menu); the sidebar status meta now reads "published".
     await expect(page.getByRole('button', { name: 'Publish', exact: true })).toHaveCount(0);

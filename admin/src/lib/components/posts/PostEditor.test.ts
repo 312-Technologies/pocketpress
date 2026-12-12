@@ -426,7 +426,7 @@ describe('PostEditor — new post', () => {
 		expect(JSON.parse(String((save?.[1] as RequestInit).body))).toMatchObject({ seo_title: 'Hello', seo_noindex: true });
 	});
 
-	it('has no status action bar for a new, unsaved post', async () => {
+	it('allows publishing a new post without a separate save', async () => {
 		vi.stubGlobal('fetch', routedFetch(withReferenceRoutes({})));
 
 		render(PostEditor);
@@ -434,7 +434,7 @@ describe('PostEditor — new post', () => {
 		await waitFor(() => {
 			expect(screen.getByRole('button', { name: /^(Save draft|Update)$/ })).toBeInTheDocument();
 		});
-		expect(screen.queryByRole('button', { name: 'Publish' })).not.toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Publish' })).toBeEnabled();
 		expect(screen.queryByRole('button', { name: 'Preview' })).not.toBeInTheDocument();
 		expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
 	});
@@ -762,7 +762,73 @@ describe('PostEditor — publish flow', () => {
 		auth.user = null;
 	});
 
-	it('clicking Publish asks "Publish now?"; Confirm calls the publish endpoint and updates the status', async () => {
+	it.each(['post', 'page'] as const)('creates and publishes a new %s with one click', async (kind) => {
+		const calls = routedFetch(withReferenceRoutes({
+			'POST /api/admin/v1/posts': () => jsonResponse(201, true, { post: { ...EXISTING_POST, kind } }),
+			'POST /api/admin/v1/posts/post-1/publish': () => jsonResponse(200, true, { post: { ...EXISTING_POST, kind, status: 'published' } })
+		}));
+		vi.stubGlobal('fetch', calls);
+		render(PostEditor, { props: { kind } });
+		await fireEvent.input(await screen.findByLabelText('Title'), { target: { value: 'Existing Post' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+		await waitFor(() => expect(gotoMock).toHaveBeenCalledWith('/' + kind + 's/post-1', { replaceState: true }));
+		const writes = calls.mock.calls.filter(([, init]) => init?.method === 'POST');
+		expect(writes.map(([url]) => url)).toEqual(['/api/admin/v1/posts', '/api/admin/v1/posts/post-1/publish']);
+		expect(JSON.parse(String(writes[0][1]?.body)).kind ?? 'post').toBe(kind);
+	});
+
+	it('retries a failed publish without creating a second draft', async () => {
+		let attempts = 0;
+		const calls = routedFetch(withReferenceRoutes({
+			'POST /api/admin/v1/posts': () => jsonResponse(201, true, { post: EXISTING_POST }),
+			'POST /api/admin/v1/posts/post-1/publish': () => ++attempts === 1
+				? jsonResponse(400, false, { error: { code: 'validation_failed', message: 'Cannot publish yet.' } })
+				: jsonResponse(200, true, { post: { ...EXISTING_POST, status: 'published' } })
+		}));
+		vi.stubGlobal('fetch', calls);
+		render(PostEditor);
+		await fireEvent.input(await screen.findByLabelText('Title'), { target: { value: 'Existing Post' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+		expect(await screen.findByText('Cannot publish yet.')).toBeInTheDocument();
+		expect(gotoMock).not.toHaveBeenCalled();
+		await fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+		await waitFor(() => expect(gotoMock).toHaveBeenCalled());
+		expect(calls.mock.calls.filter(([url]) => url === '/api/admin/v1/posts')).toHaveLength(1);
+	});
+
+	it('saves dirty drafts before publishing and stops if the save fails', async () => {
+		const draft = { ...EXISTING_POST, title: 'Updated title' };
+		let saves = 0;
+		const calls = routedFetch(withReferenceRoutes({
+			'GET /api/admin/v1/posts/post-1': () => jsonResponse(200, true, { post: EXISTING_POST }),
+			'PATCH /api/admin/v1/posts/post-1': () => ++saves === 1
+				? jsonResponse(400, false, { error: { code: 'validation_failed', message: 'Could not save title.' } })
+				: jsonResponse(200, true, { post: draft }),
+			'POST /api/admin/v1/posts/post-1/publish': () => jsonResponse(200, true, { post: { ...draft, status: 'published' } })
+		}));
+		vi.stubGlobal('fetch', calls);
+		render(PostEditor, { props: { postId: EXISTING_POST.id } });
+		await fireEvent.input(await screen.findByLabelText('Title'), { target: { value: draft.title } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+		expect(await screen.findByText('Could not save title.')).toBeInTheDocument();
+		expect(calls.mock.calls.some(([url]) => String(url).endsWith('/publish'))).toBe(false);
+		expect(screen.getByLabelText('Title')).toHaveValue(draft.title);
+		await fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+		expect(await screen.findByText('published')).toBeInTheDocument();
+		expect(saves).toBe(2);
+	});
+
+	it('keeps unapproved drafts out of direct publishing when review is required', async () => {
+		vi.stubGlobal('fetch', routedFetch(withReferenceRoutes({
+			'GET /api/admin/v1/settings': () => jsonResponse(200, true, { settings: { require_review_before_publish: true } }),
+			'GET /api/admin/v1/posts/post-1': () => jsonResponse(200, true, { post: EXISTING_POST })
+		})));
+		render(PostEditor, { props: { postId: EXISTING_POST.id } });
+		expect(await screen.findByRole('button', { name: 'Submit for review' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+	});
+
+	it('publishes the saved draft in a single click without review controls', async () => {
 		const fetchMock = routedFetch(
 			withReferenceRoutes({
 				'GET /api/admin/v1/posts/post-1': () => jsonResponse(200, true, { post: EXISTING_POST }),
@@ -781,9 +847,9 @@ describe('PostEditor — publish flow', () => {
 		});
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
-		expect(screen.getByText('Publish now?')).toBeInTheDocument();
-
-		await fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+		expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Submit for review' })).toBeNull();
+		expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/review'))).toBe(false);
 
 		await waitFor(() => {
 			expect(screen.getByText('published')).toBeInTheDocument();
@@ -1093,6 +1159,21 @@ describe('PostEditor — published working drafts', () => {
 	beforeEach(() => { auth.user = OWNER; });
 	afterEach(() => { vi.unstubAllGlobals(); auth.user = null; });
 
+	it('saves and publishes fresh edits with the new working copy version', async () => {
+		const calls = routedFetch(withReferenceRoutes({
+			[`GET ${path}`]: () => jsonResponse(200, true, { post: PUBLISHED_POST }),
+			[`PATCH ${path}/working-draft`]: () => jsonResponse(200, true, copy),
+			[`POST ${path}/working-draft/publish`]: () => jsonResponse(200, true, { post: { ...PUBLISHED_POST, title: copy.post.title } })
+		}));
+		vi.stubGlobal('fetch', calls);
+		render(PostEditor, { props: { postId: PUBLISHED_POST.id } });
+		await fireEvent.input(await screen.findByLabelText('Title'), { target: { value: copy.post.title } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Publish changes' }));
+		await waitFor(() => expect(calls.mock.calls.find(([url]) => url === path + '/working-draft/publish')?.[1]?.headers)
+			.toMatchObject({ 'If-Match': '"' + copy.working_draft.updated_at + '"' }));
+		expect(screen.queryByRole('button', { name: 'Publish changes' })).toBeNull();
+	});
+
 	it('opens and previews the saved page draft, then publishes the version the editor saw', async () => {
 		const fetchMock = routedFetch(withReferenceRoutes({
 			[`GET ${path}`]: () => jsonResponse(200, true, { post: { ...PUBLISHED_POST, kind: 'page' } }),
@@ -1110,7 +1191,6 @@ describe('PostEditor — published working drafts', () => {
 			await fireEvent.click(screen.getByRole('button', { name: 'Preview draft' }));
 			await waitFor(() => expect(open).toHaveBeenCalledWith('https://site.example/preview/copy', '_blank'));
 			await fireEvent.click(screen.getByRole('button', { name: 'Publish changes' }));
-			await fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
 			await waitFor(() => expect(screen.queryByText('Unpublished changes')).not.toBeInTheDocument());
 			const call = fetchMock.mock.calls.find(([url]) => url === path + '/working-draft/publish');
 			expect(call?.[1]?.headers).toMatchObject({ 'If-Match': `"${copy.working_draft.updated_at}"` });
@@ -1166,6 +1246,7 @@ describe('PostEditor — published working drafts', () => {
 
 	it('submits the saved version for editorial review and links to its queue', async () => {
 		const fetchMock = routedFetch(withReferenceRoutes({
+			'GET /api/admin/v1/settings': () => jsonResponse(200, true, { settings: { require_review_before_publish: true } }),
 			[`GET ${path}`]: () => jsonResponse(200, true, { post: PUBLISHED_POST }),
 			[`GET ${path}/working-draft`]: () => jsonResponse(200, true, copy),
 			[`POST ${path}/review/submit`]: () => jsonResponse(200, true, { review: { status: 'pending', note: '' } })
@@ -1268,7 +1349,7 @@ describe('PostEditor — dirty guard on status actions', () => {
 		auth.user = null;
 	});
 
-	it('shows a persistent "save first" hint and disables status actions while the form has unsaved edits', async () => {
+	it('allows unsaved edits to publish while keeping other status actions guarded', async () => {
 		vi.stubGlobal(
 			'fetch',
 			routedFetch(
@@ -1290,11 +1371,7 @@ describe('PostEditor — dirty guard on status actions', () => {
 		await waitFor(() => {
 			expect(screen.getByText(/Save your changes first/)).toBeInTheDocument();
 		});
-		// The direct Publish button is disabled while dirty…
-		expect((screen.getByRole('button', { name: 'Publish' }) as HTMLButtonElement).disabled).toBe(
-			true
-		);
-		// …and so are the status actions in the "..." menu.
+		expect(screen.getByRole('button', { name: 'Publish' })).toBeEnabled();
 		await openMenu();
 		expect((screen.getByRole('button', { name: 'Schedule…' }) as HTMLButtonElement).disabled).toBe(
 			true
@@ -1302,7 +1379,7 @@ describe('PostEditor — dirty guard on status actions', () => {
 		expect((screen.getByRole('button', { name: 'Archive' }) as HTMLButtonElement).disabled).toBe(
 			true
 		);
-		// Save and Preview stay usable — only status-changing actions are blocked.
+		// Save and Preview stay usable.
 		expect((screen.getByRole('button', { name: /^(Save draft|Update)$/ }) as HTMLButtonElement).disabled).toBe(
 			false
 		);

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tick, type Snippet } from 'svelte';
+	import { onMount, tick, type Snippet } from 'svelte';
 	import TemplateChooser from '$lib/components/posts/TemplateChooser.svelte';
 	import Sidebar from './Sidebar.svelte';
 	import AdminLogo from './AdminLogo.svelte';
@@ -7,6 +7,18 @@
 	import AccountMenu from './AccountMenu.svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { auth } from '$lib/auth.svelte';
+	import { getSettings } from '$lib/api';
+
+	onMount(() => {
+		let active = true;
+		// Read the site policy once for both the mobile and desktop navigation.
+		getSettings().then(({ settings }) => {
+			if (active && auth.reviewEnabled === null) auth.reviewEnabled = !!settings.require_review_before_publish;
+		}).catch(() => {
+			if (active && auth.reviewEnabled === null) auth.reviewEnabled = false;
+		});
+		return () => { active = false; };
+	});
 
 	let {
 		pathname,

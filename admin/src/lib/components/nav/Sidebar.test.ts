@@ -16,7 +16,19 @@ const OWNER = {
 describe('Sidebar', () => {
 	afterEach(() => {
 		auth.user = null;
+		auth.reviewEnabled = null;
 		vi.unstubAllGlobals();
+	});
+
+	it('shows the review queue only when the site opts in', async () => {
+		auth.user = OWNER;
+		render(Sidebar, { pathname: '/' });
+		expect(screen.queryByRole('link', { name: 'Review queue' })).toBeNull();
+		auth.reviewEnabled = true;
+		expect(await screen.findByRole('link', { name: 'Review queue' })).toHaveAttribute('href', '/reviews');
+		auth.reviewEnabled = false;
+		await Promise.resolve();
+		expect(screen.queryByRole('link', { name: 'Review queue' })).toBeNull();
 	});
 
 	it('expands the Posts submenu without navigating', async () => {

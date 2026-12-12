@@ -8,7 +8,9 @@
 	let { pathname, onNavigate }: { pathname: string; onNavigate?: () => void } = $props();
 	const id = $props.id();
 	const activeKey = $derived(activeKeyFromPath(pathname));
-	const visibleItems = $derived(NAV_ITEMS.filter((item) => !item.ownerOnly || auth.user?.role === 'owner'));
+	const visibleItems = $derived(NAV_ITEMS.filter((item) =>
+		(item.key !== 'reviews' || auth.reviewEnabled) && (!item.ownerOnly || auth.user?.role === 'owner')
+	));
 	let overrides = $state<{ path: string; open: Partial<Record<NavKey, boolean>> }>({ path: '', open: {} });
 
 	function isActive(item: NavItem): boolean {

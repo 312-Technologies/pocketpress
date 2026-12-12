@@ -63,6 +63,7 @@
 		locale = settings.locale;
 		availableLocales = [...new Set([settings.locale, ...(settings.available_locales ?? [])])];
 		requireReview = settings.require_review_before_publish ?? false;
+		auth.reviewEnabled = requireReview;
 		timezone = settings.timezone;
 		previewUrlTemplate = settings.preview_url_template ?? '';
 		postUrlTemplate = settings.post_url_template ?? '';
@@ -322,8 +323,9 @@
 							{#if fieldErrors.available_locales}<p class="text-xs text-destructive">{fieldErrors.available_locales}</p>{/if}
 						</SettingsRow>
 						{/if}
-						<SettingsRow label="Require review before publish" control="settings-require-review">
-							<Checkbox id="settings-require-review" bind:checked={requireReview} />
+						<SettingsRow label="Require review before publish" control="settings-require-review"
+							hint="Show the review queue and require approval for drafts. Leave off to publish in one click." hintId="settings-require-review-help">
+							<Checkbox id="settings-require-review" aria-describedby="settings-require-review-help" bind:checked={requireReview} />
 						</SettingsRow>
 						<SettingsRow label="Timezone" control="settings-timezone">
 							<Select id="settings-timezone" label="Timezone" value={timezone} items={timezoneOptions}

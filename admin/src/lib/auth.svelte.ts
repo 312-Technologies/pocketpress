@@ -19,6 +19,7 @@ class AuthStore {
 	user = $state<User | null>(null);
 	/** Set only when the initial bootstrap request itself fails (e.g. API unreachable). */
 	bootError = $state<string | null>(null);
+	reviewEnabled = $state<boolean | null>(null);
 	branding = $state<AdminBranding>({ title: '', logo: null });
 	setupDatabase = $state<SetupDriverOptions>({ default_driver: 'sqlite', drivers: ['sqlite'] });
 	setupStorage = $state<SetupDriverOptions>({ default_driver: 'local', drivers: ['local'] });
@@ -81,6 +82,7 @@ class AuthStore {
 
 	async logout(): Promise<void> {
 		await apiLogout();
+		this.reviewEnabled = null;
 		this.user = null;
 	}
 

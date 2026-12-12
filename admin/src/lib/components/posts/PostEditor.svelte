@@ -12,10 +12,8 @@
 	 * Status (Phase 6 — plan sections 7 and 9) is driven entirely by the
 	 * contextual action bar below, never edited directly: draft/scheduled/
 	 * published/archived each show their own action set, and the current
-	 * status is surfaced as a read-only Badge. Content changes (Save) are
-	 * always separate from status changes (Publish/Schedule/Unpublish/
-	 * Archive) — saving never publishes. Scheduling a new post first saves it
-	 * as a draft, then uses the same schedule endpoint as existing posts.
+	 * status is surfaced as a read-only Badge. Save draft never publishes. Publish and Schedule
+	 * can create a draft before requesting the status change.
 	 */
 	import { onMount, tick, untrack } from 'svelte';
 	import { parseDate, type CalendarDate } from '@internationalized/date';
@@ -144,7 +142,12 @@
 		} catch { return ''; }
 	});
 	const direction = $derived(languages?.locale_profiles?.[currentLanguage]?.direction || languages?.locale_profiles?.[languages.locale]?.direction || 'auto');
-	onMount(async () => {try { languages = (await getSettings()).settings; } catch { /* Server defaults still apply when saving. */ }});
+	onMount(async () => {
+		try {
+			languages = (await getSettings()).settings;
+			auth.reviewEnabled = !!languages.require_review_before_publish;
+		} catch { /* The server enforces the review policy on every publish. */ }
+	});
 	async function switchLanguage(code: string) {
 		if (code === currentLanguage || creatingTranslation || saving || statusBusy) return;
 		bodyEditor?.flushChanges();
@@ -272,11 +275,16 @@
 	let deleteError = $state('');
 
 	// --- Status actions: publish/unpublish/schedule/archive (Phase 6) --------
-	// One shared busy/error pair for all of them — only one can run at a time
-	// since they're all behind the same disabled-while-dirty action bar.
+	// Keep the editor locked for the entire save and publish sequence.
 	let statusBusy = $state(false);
 	let statusError = $state('');
-	let publishConfirming = $state(false);
+	let publishing = $state(false);
+	const reviewRequired = $derived(languages?.require_review_before_publish ?? auth.reviewEnabled);
+	const canPublish = $derived(
+		formState.status === 'draft'
+			? !reviewRequired || (formState.reviewStatus === 'approved' && !formState.dirty)
+			: !!publishedPost && (!!workingDraft || formState.dirty) && (!reviewRequired || !!workingDraft?.scheduled_for)
+	);
 	let schedulePanelOpen = $state(false);
 	let scheduleDate = $state<CalendarDate | undefined>();
 	let scheduleTime = $state('');
@@ -315,19 +323,20 @@
 		return true;
 	}
 
+	function applyStatus(post: PostFull) {
+		publishedPost = post.status === 'published' ? post : null;
+		workingDraft = null;
+		formState.markSaved(post);
+		loadedUpdatedAt = post.updated_at;
+		reviewRefresh++;
+		schedulePanelOpen = false;
+	}
+
 	async function runStatusOp(op: () => Promise<{ post: PostFull }>) {
 		if (!requireClean()) return;
-		statusError = '';
 		statusBusy = true;
 		try {
-			const { post } = await op();
-			publishedPost = post.status === 'published' ? post : null;
-			workingDraft = null;
-			formState.markSaved(post);
-			loadedUpdatedAt = post.updated_at;
-			reviewRefresh++;
-			publishConfirming = false;
-			schedulePanelOpen = false;
+			applyStatus((await op()).post);
 		} catch (err) {
 			statusError = describeSaveError(err);
 		} finally {
@@ -335,22 +344,34 @@
 		}
 	}
 
-	function openPublishConfirm() {
-		if (!requireClean() || publishBlocked) return;
-		schedulePanelOpen = false;
-		publishConfirming = true;
-	}
-
-	function cancelPublishConfirm() {
-		publishConfirming = false;
-	}
-
-	async function confirmPublish() {
-		const id = activePostId;
-		if (!id || publishBlocked) return;
-		const draft = workingDraft;
-		if (draft) await runStatusOp(() => publishWorkingDraft(id, draft));
-		else if (!publishedPost) await runStatusOp(() => publishPost(id));
+	async function handlePublish() {
+		if (saving || statusBusy || creatingTranslation || designing) return;
+		bodyEditor?.flushChanges();
+		if (publishBlocked || (!canPublish && formState.status !== 'scheduled')) return;
+		if ((reviewRequired || formState.status === 'scheduled') && formState.dirty) return;
+		statusBusy = publishing = true;
+		statusError = saveError = '';
+		fieldErrors = {};
+		try {
+			// Keep the saved draft and its ID on a publish failure so retrying
+			// cannot create a duplicate post or overwrite a live version.
+			const id = !activePostId || formState.dirty ? await persistDraft() : activePostId;
+			if (publishBlocked) return;
+			const result = workingDraft
+				? await publishWorkingDraft(id, workingDraft)
+				: await publishPost(id);
+			applyStatus(result.post);
+			if (!postId) await goto(basePath + '/' + id, { replaceState: true });
+		} catch (err) {
+			recordSaveError(err);
+			if (err instanceof ApiError && err.details?.review_status) {
+				saveError = err.details.review_status;
+				auth.reviewEnabled = true;
+				if (languages) languages.require_review_before_publish = true;
+			}
+		} finally {
+			statusBusy = publishing = false;
+		}
 	}
 
 	async function confirmDiscardDraft() {
@@ -398,7 +419,6 @@
 
 	async function openSchedulePanel() {
 		if (publishBlocked || (!formState.isNew && !requireClean())) return;
-		publishConfirming = false;
 		statusError = '';
 		const scheduledFor = workingDraft?.scheduled_for ?? formState.scheduledFor;
 		const [date, time] = (scheduledFor ? toLocalDatetimeInputValue(new Date(scheduledFor)) : defaultScheduleValue()).split('T');
@@ -745,7 +765,6 @@
 		const defaultAuthorId = auth.user?.id ?? '';
 		schedulePanelOpen = false;
 		scheduleFieldError = '';
-		publishConfirming = false;
 		statusError = '';
 		revisionHistoryOpen = false;
 		revisionLoaded = false;
@@ -876,6 +895,22 @@
 		return post.id;
 	}
 
+	async function persistDraft(): Promise<string> {
+		const id = activePostId;
+		if (!id) return createDraft();
+		if (publishedPost) {
+			loadWorkingDraft(await saveWorkingDraft(id, formState.toWorkingDraftPatch(), workingDraft));
+		} else {
+			const { post } = await updatePost(id, { ...formState.toPayload(), expected_status: formState.status });
+			formState.markSaved(post);
+			loadedUpdatedAt = post.updated_at;
+		}
+		reviewRefresh++;
+		if (hasLocalStorage()) clearDraft(localStorage, localDraftKey(id));
+		savedAt = new Date();
+		return id;
+	}
+
 	async function handleSave() {
 		if (saving || statusBusy) return;
 		bodyEditor?.flushChanges();
@@ -883,22 +918,8 @@
 		fieldErrors = {};
 		saving = true;
 		try {
-			let id = activePostId;
-			if (id) {
-				if (publishedPost) {
-					loadWorkingDraft(await saveWorkingDraft(id, formState.toWorkingDraftPatch(), workingDraft));
-				} else {
-					const { post } = await updatePost(id, { ...formState.toPayload(), expected_status: formState.status });
-					formState.markSaved(post);
-					loadedUpdatedAt = post.updated_at;
-				}
-				reviewRefresh++;
-				if (hasLocalStorage()) clearDraft(localStorage, localDraftKey(id));
-				savedAt = new Date();
-			} else {
-				id = await createDraft();
-			}
-			if (!postId) await goto(`${basePath}/${id}`, { replaceState: true });
+			const id = await persistDraft();
+			if (!postId) await goto(basePath + '/' + id, { replaceState: true });
 		} catch (err) {
 			recordSaveError(err);
 		} finally {
@@ -1493,7 +1514,7 @@
 							{#if formState.status === 'draft'}
 								<button type="button" class={popupItemClass} disabled={formState.dirty || statusBusy} onclick={() => { close(); handleArchive(); }}>Archive</button>
 							{:else if formState.status === 'scheduled'}
-								<button type="button" class={popupItemClass} disabled={formState.dirty || statusBusy || publishBlocked} onclick={() => { close(); confirmPublish(); }}>Publish now</button>
+								<button type="button" class={popupItemClass} disabled={formState.dirty || statusBusy || publishBlocked} onclick={() => { close(); void handlePublish(); }}>Publish now</button>
 								<button type="button" class={popupItemClass} disabled={formState.dirty || statusBusy} onclick={() => { close(); handleUnpublish(); }}>Back to draft</button>
 								<button type="button" class={popupItemClass} disabled={formState.dirty || statusBusy} onclick={() => { close(); handleArchive(); }}>Archive</button>
 							{:else if formState.status === 'published'}
@@ -1555,7 +1576,7 @@
 								<p class="font-medium text-stone-800">Unpublished changes</p>
 								<p class="text-xs text-stone-600">Publish this draft to update the live {kind}.</p>
 							{:else}
-								<p class="text-xs text-stone-600">Save edits as a draft while the current {kind} stays live.</p>
+								<p class="text-xs text-stone-600">{formState.dirty && !reviewRequired ? 'Publish changes now or save a draft for later.' : 'Save edits as a draft while the current ' + kind + ' stays live.'}</p>
 							{/if}
 						</div>
 					{/if}
@@ -1586,25 +1607,12 @@
 						</Button>
 					{/if}
 
-					{#if !formState.isNew && (formState.status === 'draft' || workingDraft)}
-						{#if publishConfirming}
-							<span class="text-xs text-stone-600">{workingDraft ? 'Publish these changes now?' : 'Publish now?'}</span>
-							<Button variant="primary" size="sm" disabled={statusBusy || publishBlocked || formState.dirty} onclick={confirmPublish}>
-								{statusBusy ? 'Publishing…' : 'Confirm'}
-							</Button>
-							<Button variant="outline" size="sm" disabled={statusBusy} onclick={cancelPublishConfirm}>
-								Cancel
-							</Button>
-						{:else}
-							<Button
-								variant="primary"
-								size="sm"
-								disabled={formState.dirty || statusBusy || saving || publishBlocked}
-								onclick={openPublishConfirm}
-							>
-								{workingDraft ? 'Publish changes' : 'Publish'}
-							</Button>
-						{/if}
+					{#if canPublish}
+						<Button variant="primary" size="sm"
+							disabled={statusBusy || saving || creatingTranslation || publishBlocked || (reviewRequired && formState.dirty)}
+							onclick={handlePublish}>
+							{publishing ? 'Publishing…' : publishedPost ? 'Publish changes' : 'Publish'}
+						</Button>
 					{/if}
 
 					{#if formState.status === 'archived'}
@@ -1613,7 +1621,8 @@
 						</Button>
 					{:else}
 						<Button
-							variant={workingDraft || (formState.status === 'draft' && !formState.isNew) ? 'outline' : 'primary'}
+							variant={canPublish ? 'outline' : 'primary'}
+							size="sm"
 							disabled={saving || statusBusy || (!!publishedPost && !formState.dirty)}
 							onclick={handleSave}
 						>
@@ -1621,7 +1630,7 @@
 						</Button>
 					{/if}
 				</div>
-				{#if activePostId && (formState.status === 'draft' || (workingDraft && !workingDraft.scheduled_for))}
+				{#if reviewRequired && activePostId && (formState.status === 'draft' || (workingDraft && !workingDraft.scheduled_for))}
 					{#key `${activePostId}-${reviewRefresh}`}
 						<EditorReview id={activePostId} disabled={formState.dirty || saving || statusBusy} />
 						{#if !publishedPost && !isPage}
@@ -1658,7 +1667,7 @@
 
 				{#if formState.dirty && !formState.isNew && formState.status !== 'archived'}
 					<p class="px-3.5 pb-3 text-xs text-stone-400">
-						Save your changes first to publish, schedule, unpublish or archive.
+						Save your changes first to schedule, unpublish or archive.
 					</p>
 				{/if}
 				{#if statusError}

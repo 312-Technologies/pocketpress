@@ -98,3 +98,28 @@ func TestEditorialReviewForHumanAndAgentDrafts(t *testing.T) {
 		})
 	}
 }
+
+func TestOptionalReviewQueue(t *testing.T) {
+	env := newTestEnv(t, false)
+	env.setup(t)
+	const settings = "/api/admin/v1/settings"
+	if roadmapJSON(t, env.do(t, "GET", settings, nil), 200)["settings"].(map[string]any)["require_review_before_publish"] != false {
+		t.Fatal("review must be opt-in")
+	}
+	for _, kind := range []string{"post", "page"} {
+		t.Run(kind, func(t *testing.T) {
+			create := func(title string) string {
+				post := env.createPost(t, map[string]any{"kind": kind, "title": kind + " " + title})
+				return "/api/admin/v1/posts/" + post["id"].(string)
+			}
+			roadmapJSON(t, env.do(t, "POST", create("direct")+"/publish", nil), 200)
+			roadmapJSON(t, env.do(t, "PATCH", settings, map[string]any{"require_review_before_publish": true}), 200)
+			path := create("review")
+			review := roadmapJSON(t, env.do(t, "POST", path+"/review/submit", nil), 200)["review"].(map[string]any)
+			roadmapJSON(t, env.do(t, "POST", path+"/publish", nil), 400)
+			roadmapJSON(t, env.do(t, "POST", path+"/review/publish", map[string]any{"review_id": "stale"}), 409)
+			roadmapJSON(t, env.do(t, "POST", path+"/review/publish", map[string]any{"review_id": review["id"]}), 200)
+			roadmapJSON(t, env.do(t, "PATCH", settings, map[string]any{"require_review_before_publish": false}), 200)
+		})
+	}
+}

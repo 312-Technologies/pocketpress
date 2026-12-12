@@ -179,7 +179,12 @@ func (s *Service) setValidatedStatus(ctx context.Context, id, status string, sch
 		if err != nil {
 			return err
 		}
-		if row.Status != store.PostStatusPublished && row.Status != store.PostStatusScheduled {
+		// The queue's explicit Approve and publish action already validated
+		// this exact pending submission in checkReviewApproval above.
+		// Keep any separate post approval request in force.
+		_, reviewed := ctx.Value(reviewApprovalKey{}).(string)
+		queueApproved := reviewed && status == store.PostStatusPublished && row.ReviewStatus == store.ReviewStatusNone
+		if !queueApproved && row.Status != store.PostStatusPublished && row.Status != store.PostStatusScheduled {
 			if err := requireReviewApproved(ctx, tx, row.ReviewStatus); err != nil {
 				return err
 			}
