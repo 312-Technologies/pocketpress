@@ -428,6 +428,28 @@ production, URLs are revalidated before delivery, HTTPS is required, and
 private-network destinations are blocked at connection time. Production
 webhook delivery connects directly and does not use environment proxy settings.
 
+## Publishing with an API key
+
+Open **Settings → API keys** as the owner. Choose **Draft writer** for editorial
+automation or **Publisher** to publish and schedule posts and pages. Adjust
+individual permissions before creating the key. Existing read keys stay read-only.
+Keep the key on your server and send it as `Authorization: Bearer <key>`.
+
+Create a draft with `POST /api/admin/v1/posts` and `draft:write`. Use the
+returned `post.id` with `POST /api/admin/v1/posts/{id}/publish` or
+`POST /api/admin/v1/posts/{id}/schedule` and `content:publish`. Pages use the
+same endpoints with `"kind":"page"` at creation. Direct edits to live entries
+require both permissions. Deletion requires `content:delete`.
+
+See the [publishing examples](https://pocketpress.312.sh/docs/#publishing)
+and [OpenAPI contract](api/openapi.yaml). Every scope in an operation's
+`x-api-key-scopes` is required. The Administration group grants separate permissions for profile edits, editor
+accounts, invitations, API and agent keys, backup listing, creation and download,
+and database status or trial claims. These permissions are off in every preset.
+Owner roles and sign-in changes still require a session. A delegated key cannot
+issue more keys, outlive its parent or grant itself additional permissions.
+Revoking a parent disables its children. Deleting it also deletes them.
+
 ## Custom fields and agents
 
 ### Editing a published entry

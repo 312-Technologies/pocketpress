@@ -125,6 +125,36 @@ describe('/settings/api-keys', () => {
 		});
 	});
 
+	it('defaults to read-only and lets an owner customize Publisher without granting delete', async () => {
+		auth.user = OWNER;
+		const permissions = [
+			'content:read', 'draft:read', 'draft:write', 'media:read', 'media:write',
+			'taxonomy:read', 'templates:read', 'content:publish', 'content:delete'
+		].map((scope) => ({ scope, label: scope, group: 'Posts & pages', description: '' }));
+		const fetchMock = routedFetch({
+			list: () => jsonResponse(200, true, { api_keys: [], permissions })
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		render(Page);
+		const publisher = screen.getByRole('button', { name: 'Publisher' });
+		await waitFor(() => expect(publisher).toBeEnabled());
+		expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(1);
+		await fireEvent.click(publisher);
+		expect(screen.getByRole('checkbox', { name: /content:publish/ })).toBeChecked();
+		expect(screen.getByRole('checkbox', { name: /content:delete/ })).not.toBeChecked();
+		await fireEvent.click(screen.getByRole('checkbox', { name: /media:read/ }));
+		await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Automation' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Create key' }));
+		await screen.findByText('Copy your API key');
+		const request = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
+		const { scopes } = JSON.parse(String(request?.[1]?.body));
+		expect(scopes).toEqual(expect.arrayContaining(['draft:write', 'content:publish']));
+		expect(scopes).not.toContain('media:read');
+		expect(scopes).not.toContain('media:write');
+		expect(scopes).not.toContain('content:delete');
+		expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(1);
+	});
+
 	it('loads existing keys', async () => {
 		auth.user = OWNER;
 		vi.stubGlobal('fetch', routedFetch({}));

@@ -104,13 +104,15 @@ func (h *Handler) Register(mux middleware.RouteRegistrar) {
 	mux.HandleFunc("POST /api/admin/v1/auth/login", h.login)
 	mux.HandleFunc("POST /api/admin/v1/auth/logout", h.logout)
 
-	requireUser := middleware.RequireUser(h.svc)
+	requireUser := h.RequireUser
 	mux.Handle("GET /api/admin/v1/auth/me", requireUser(http.HandlerFunc(h.me)))
 	mux.Handle("PATCH /api/admin/v1/auth/me", requireUser(http.HandlerFunc(h.updateMe)))
 
 	owner := func(next http.HandlerFunc) http.Handler {
 		return requireUser(middleware.RequireOwner()(next))
 	}
+	mux.Handle("GET /api/admin/v1/settings/database", owner(h.databaseSettings))
+	mux.Handle("POST /api/admin/v1/settings/database/trial/claim", owner(h.claimTrialDatabase))
 	mux.Handle("GET /api/admin/v1/backups", owner(h.listBackups))
 	mux.Handle("POST /api/admin/v1/backups", owner(h.createBackup))
 	mux.Handle("GET /api/admin/v1/backups/{name}", owner(h.downloadBackup))

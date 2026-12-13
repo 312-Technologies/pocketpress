@@ -220,6 +220,10 @@ func (s *Service) SaveWorkingDraft(ctx context.Context, id string, in PostUpdate
 		if err := d.checkVersion(expectedUpdatedAt); err != nil {
 			return err
 		}
+		// Saving clears the schedule. A draft writer cannot cancel a queued update.
+		if in.DraftOnly && d.ScheduledFor != nil {
+			return ErrDraftOnly
+		}
 		if d.ID == "" {
 			d.Snapshot = live
 			d.BaseHash, err = live.fingerprint()

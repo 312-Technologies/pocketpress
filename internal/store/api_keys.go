@@ -13,6 +13,7 @@ import (
 // the raw key; the raw key is never stored. Prefix is a short display
 // identifier derived from the raw key at creation.
 type APIKey struct {
+	IssuedBy   string
 	ID         string
 	Name       string
 	Prefix     string
@@ -28,6 +29,8 @@ type APIKey struct {
 // NewAPIKey holds the fields CreateAPIKey writes. ID and timestamps are set
 // by CreateAPIKey itself.
 type NewAPIKey struct {
+	ParentID  string
+	IssuedBy  string
 	Name      string
 	Prefix    string
 	TokenHash string
@@ -50,6 +53,7 @@ func CreateAPIKey(ctx context.Context, db DBTX, in NewAPIKey) (APIKey, error) {
 	k := APIKey{
 		ID:        id,
 		Name:      in.Name,
+		IssuedBy:  in.IssuedBy,
 		Prefix:    in.Prefix,
 		TokenHash: in.TokenHash,
 		Scopes:    in.Scopes,
@@ -61,10 +65,10 @@ func CreateAPIKey(ctx context.Context, db DBTX, in NewAPIKey) (APIKey, error) {
 	_, err = db.ExecContext(ctx, `
 		INSERT INTO api_keys (
 			id, name, prefix, token_hash, scopes,
-			expires_at, last_used_at, revoked_at, created_at, updated_at
-		) VALUES (?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?)`,
+			expires_at, last_used_at, revoked_at, created_at, updated_at, issued_by, parent_id
+		) VALUES (?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?)`,
 		k.ID, k.Name, k.Prefix, k.TokenHash, scopes,
-		nullTime(k.ExpiresAt), formatTime(k.CreatedAt), formatTime(k.UpdatedAt),
+		nullTime(k.ExpiresAt), formatTime(k.CreatedAt), formatTime(k.UpdatedAt), nullString(k.IssuedBy), nullString(in.ParentID),
 	)
 	if err != nil {
 		return APIKey{}, fmt.Errorf("insert api key: %w", err)
@@ -77,8 +81,8 @@ func CreateAPIKey(ctx context.Context, db DBTX, in NewAPIKey) (APIKey, error) {
 func GetAPIKeyByID(ctx context.Context, db DBTX, id string) (APIKey, error) {
 	row := db.QueryRowContext(ctx, `
 		SELECT id, name, prefix, token_hash, scopes,
-			expires_at, last_used_at, revoked_at, created_at, updated_at
-		FROM api_keys WHERE id = ?`, id)
+			expires_at, last_used_at, revoked_at, created_at, updated_at, issued_by
+		FROM api_keys WHERE id = ? AND substr(prefix,1,9) <> 'pp_agent_'`, id)
 	return scanAPIKey(row)
 }
 
@@ -88,8 +92,13 @@ func GetAPIKeyByID(ctx context.Context, db DBTX, id string) (APIKey, error) {
 func GetAPIKeyByTokenHash(ctx context.Context, db DBTX, tokenHash string) (APIKey, error) {
 	row := db.QueryRowContext(ctx, `
 		SELECT id, name, prefix, token_hash, scopes,
-			expires_at, last_used_at, revoked_at, created_at, updated_at
-		FROM api_keys WHERE token_hash = ?`, tokenHash)
+			expires_at, last_used_at, revoked_at, created_at, updated_at, issued_by
+		FROM api_keys k WHERE token_hash = ? AND substr(k.prefix,1,9) <> 'pp_agent_'
+		AND (k.issued_by IS NULL OR EXISTS (
+			SELECT 1 FROM users u WHERE u.id = k.issued_by AND u.active = 1 AND u.role = 'owner'))
+		AND (k.parent_id IS NULL OR EXISTS (
+			SELECT 1 FROM api_keys parent WHERE parent.id = k.parent_id AND parent.revoked_at IS NULL
+			AND (parent.expires_at IS NULL OR parent.expires_at > ?)))`, tokenHash, formatTime(time.Now().UTC()))
 	return scanAPIKey(row)
 }
 
@@ -97,8 +106,8 @@ func GetAPIKeyByTokenHash(ctx context.Context, db DBTX, tokenHash string) (APIKe
 func ListAPIKeys(ctx context.Context, db DBTX) ([]APIKey, error) {
 	rows, err := db.QueryContext(ctx, `
 		SELECT id, name, prefix, token_hash, scopes,
-			expires_at, last_used_at, revoked_at, created_at, updated_at
-		FROM api_keys ORDER BY created_at ASC, id ASC`)
+			expires_at, last_used_at, revoked_at, created_at, updated_at, issued_by
+		FROM api_keys WHERE substr(prefix,1,9) <> 'pp_agent_' ORDER BY created_at ASC, id ASC`)
 	if err != nil {
 		return nil, fmt.Errorf("query api keys: %w", err)
 	}
@@ -111,8 +120,8 @@ func RevokeAPIKey(ctx context.Context, db DBTX, id string, at time.Time) error {
 	res, err := db.ExecContext(ctx, `
 		UPDATE api_keys
 		SET revoked_at = COALESCE(revoked_at, ?), updated_at = ?
-		WHERE id = ?`,
-		formatTime(at.UTC()), formatTime(at.UTC()), id,
+		WHERE (id = ? AND substr(prefix,1,9) <> 'pp_agent_') OR parent_id = ?`,
+		formatTime(at.UTC()), formatTime(at.UTC()), id, id,
 	)
 	if err != nil {
 		return fmt.Errorf("revoke api key: %w", err)
@@ -124,7 +133,7 @@ func RevokeAPIKey(ctx context.Context, db DBTX, id string, at time.Time) error {
 // Returns ErrNotFound if no such row exists.
 func TouchAPIKeyLastUsed(ctx context.Context, db DBTX, id string, at time.Time) error {
 	res, err := db.ExecContext(ctx, `
-		UPDATE api_keys SET last_used_at = ?, updated_at = ? WHERE id = ?`,
+		UPDATE api_keys SET last_used_at = ?, updated_at = ? WHERE id = ? AND substr(prefix,1,9) <> 'pp_agent_'`,
 		formatTime(at.UTC()), formatTime(at.UTC()), id,
 	)
 	if err != nil {
@@ -136,7 +145,7 @@ func TouchAPIKeyLastUsed(ctx context.Context, db DBTX, id string, at time.Time) 
 // DeleteAPIKey hard-deletes an API key row. Returns ErrNotFound if no such
 // row exists.
 func DeleteAPIKey(ctx context.Context, db DBTX, id string) error {
-	res, err := db.ExecContext(ctx, `DELETE FROM api_keys WHERE id = ?`, id)
+	res, err := db.ExecContext(ctx, `DELETE FROM api_keys WHERE id = ? AND substr(prefix,1,9) <> 'pp_agent_'`, id)
 	if err != nil {
 		return fmt.Errorf("delete api key: %w", err)
 	}
@@ -163,6 +172,7 @@ func scanAPIKey(row rowScanner) (APIKey, error) {
 	var (
 		k          APIKey
 		scopes     string
+		issuer     sql.NullString
 		expiresAt  sql.NullString
 		lastUsedAt sql.NullString
 		revokedAt  sql.NullString
@@ -171,7 +181,7 @@ func scanAPIKey(row rowScanner) (APIKey, error) {
 	)
 	err := row.Scan(
 		&k.ID, &k.Name, &k.Prefix, &k.TokenHash, &scopes,
-		&expiresAt, &lastUsedAt, &revokedAt, &createdAt, &updatedAt,
+		&expiresAt, &lastUsedAt, &revokedAt, &createdAt, &updatedAt, &issuer,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return APIKey{}, ErrNotFound
@@ -180,6 +190,7 @@ func scanAPIKey(row rowScanner) (APIKey, error) {
 		return APIKey{}, fmt.Errorf("scan api key: %w", err)
 	}
 
+	k.IssuedBy = issuer.String
 	if k.Scopes, err = unmarshalAPIKeyScopes(scopes); err != nil {
 		return APIKey{}, err
 	}

@@ -362,6 +362,9 @@ func (h *Handler) createUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !editorOnly(w, r, req.Role) {
+		return
+	}
 	user, err := h.svc.CreateUser(r.Context(), auth.NewUserInput{
 		Name:     req.Name,
 		Email:    req.Email,
@@ -403,6 +406,21 @@ func (h *Handler) updateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if keyRequest(r) {
+		if req.Password != nil || req.Role != nil && *req.Role != store.RoleEditor {
+			middleware.WriteError(w, 403, "forbidden", "Password and ownership changes require a session.")
+			return
+		}
+		target, err := store.GetUserByID(r.Context(), h.db, id)
+		if err != nil {
+			h.handleContentError(w, err, "User not found.")
+			return
+		}
+		if !editorOnly(w, r, target.Role) {
+			return
+		}
+		req.Role = nil
+	}
 	user, err := h.svc.UpdateUser(r.Context(), id, auth.UpdateUserInput{
 		Name:     req.Name,
 		Slug:     req.Slug,

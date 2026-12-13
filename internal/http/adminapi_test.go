@@ -58,6 +58,7 @@ func newTestEnvWithSetupStorage(t *testing.T, secureCookies bool, drivers map[st
 	}
 
 	handler := NewRouter(Config{
+		DataDir:           dataDir,
 		Logger:            discardLogger(),
 		Version:           "test",
 		DB:                st.DB(),

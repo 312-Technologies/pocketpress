@@ -1331,7 +1331,56 @@ export interface WebhookFilters {
 // The raw key is returned exactly once on create; list/revoke never include it.
 // ---------------------------------------------------------------------------
 
-export type APIKeyScope = 'content:read' | 'preview:read';
+export type APIKeyScope =
+	| 'content:read'
+	| 'preview:read'
+	| 'draft:read'
+	| 'draft:write'
+	| 'content:publish'
+	| 'content:review'
+	| 'content:delete'
+	| 'content:import'
+	| 'taxonomy:read'
+	| 'taxonomy:write'
+	| 'templates:read'
+	| 'templates:write'
+	| 'media:read'
+	| 'media:write'
+	| 'media:delete'
+	| 'forms:read'
+	| 'forms:write'
+	| 'submissions:read'
+	| 'submissions:delete'
+	| 'analytics:read'
+	| 'analytics:write'
+	| 'settings:read'
+	| 'settings:write'
+	| 'webhooks:read'
+	| 'webhooks:write'
+	| 'integrations:read'
+	| 'integrations:write'
+	| 'account:read'
+	| 'account:write'
+	| 'users:read'
+	| 'users:write'
+	| 'invitations:write'
+	| 'keys:read'
+	| 'keys:create'
+	| 'keys:revoke'
+	| 'keys:delete'
+	| 'backups:read'
+	| 'backups:create'
+	| 'backups:download'
+	| 'database:read'
+	| 'database:claim';
+
+export interface APIKeyPermission {
+	group: string;
+	scope: APIKeyScope;
+	label: string;
+	description: string;
+	operations: string[];
+}
 
 export interface APIKey {
 	id: string;
@@ -1350,8 +1399,8 @@ export interface CreateAPIKeyPayload {
 	expires_at?: string | null;
 }
 
-export function listAPIKeys(): Promise<{ api_keys: APIKey[] }> {
-	return adminFetch<{ api_keys: APIKey[] }>('/api-keys');
+export function listAPIKeys(): Promise<{ api_keys: APIKey[]; permissions: APIKeyPermission[] }> {
+	return adminFetch<{ api_keys: APIKey[]; permissions: APIKeyPermission[] }>('/api-keys');
 }
 
 export function createAPIKey(payload: CreateAPIKeyPayload): Promise<{ api_key: APIKey; key: string }> {

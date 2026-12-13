@@ -100,6 +100,9 @@ func (h *Handler) createInvitation(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	user, _ := middleware.UserFromContext(r.Context())
+	if !editorOnly(w, r, input.Role) {
+		return
+	}
 	invite, token, err := h.svc.CreateInvitation(r.Context(), input.Email, input.Role, user.ID)
 	if err != nil {
 		h.invitationError(w, err, false)
@@ -110,6 +113,9 @@ func (h *Handler) createInvitation(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) reissueInvitation(w http.ResponseWriter, r *http.Request) {
 	user, _ := middleware.UserFromContext(r.Context())
+	if !h.allowInvitation(w, r) {
+		return
+	}
 	invite, token, err := h.svc.RegenerateInvitation(r.Context(), r.PathValue("id"), user.ID)
 	if err != nil {
 		h.invitationError(w, err, false)
@@ -140,6 +146,9 @@ func (h *Handler) writeIssuedInvitation(w http.ResponseWriter, r *http.Request, 
 
 func (h *Handler) revokeInvitation(w http.ResponseWriter, r *http.Request) {
 	user, _ := middleware.UserFromContext(r.Context())
+	if !h.allowInvitation(w, r) {
+		return
+	}
 	if err := h.svc.RevokeInvitation(r.Context(), r.PathValue("id"), user.ID); err != nil {
 		h.invitationError(w, err, false)
 		return

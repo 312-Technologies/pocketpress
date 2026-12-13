@@ -177,7 +177,7 @@ func Build(cfg Config) *Server {
 	admin.SetBackupDirectory(cfg.DataDir, cfg.Version)
 	admin.SetInvitationDelivery(cfg.PublicURL, cfg.InvitationMailer)
 	admin.Register(mux)
-	analytics.Register(mux, cfg.DB, cfg.AppSecret, trustedProxies, middleware.RequireUser(authService))
+	analytics.Register(mux, cfg.DB, cfg.AppSecret, trustedProxies, admin.RequireUser)
 
 	// The public API is registered before the /api/ 404 catch-all below so
 	// its explicit /api/v1/* routes take precedence over it.

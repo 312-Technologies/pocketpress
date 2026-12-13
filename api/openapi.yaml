@@ -116,6 +116,8 @@ paths:
       - Analytics
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [analytics:read]
       x-examples:
       - examples.json#/get_api_admin_v1_analytics_settings
       responses:
@@ -141,6 +143,8 @@ paths:
       - Analytics
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [analytics:write]
       x-examples:
       - examples.json#/put_api_admin_v1_analytics_settings
       requestBody:
@@ -180,6 +184,8 @@ paths:
       - Analytics
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [analytics:read]
       x-examples:
       - examples.json#/get_api_admin_v1_analytics_overview
       parameters:
@@ -227,6 +233,8 @@ paths:
       - Analytics
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [analytics:read]
       x-examples:
       - examples.json#/get_api_admin_v1_analytics_realtime
       parameters:
@@ -1513,6 +1521,8 @@ paths:
       - Forms
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [forms:read]
       responses:
         '200':
           description: Forms in the admin view.
@@ -1543,6 +1553,8 @@ paths:
       - Forms
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [forms:write]
       requestBody:
         required: true
         content:
@@ -1589,6 +1601,8 @@ paths:
       - Forms
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [forms:read]
       responses:
         '200':
           description: Providers available to form editors. Empty when none are configured.
@@ -1636,6 +1650,8 @@ paths:
       - Forms
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [forms:read]
       responses:
         '200':
           description: The form in the admin view.
@@ -1666,6 +1682,8 @@ paths:
       - Forms
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [forms:write]
       requestBody:
         required: true
         content:
@@ -1713,6 +1731,8 @@ paths:
       - Forms
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [forms:write, submissions:delete]
       responses:
         '204':
           description: Form deleted.
@@ -1738,6 +1758,8 @@ paths:
       - Forms
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [forms:write]
       responses:
         '200':
           description: The form in the admin view.
@@ -1773,6 +1795,8 @@ paths:
       - Forms
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [forms:write]
       responses:
         '200':
           description: The form in the admin view.
@@ -1806,6 +1830,8 @@ paths:
       - Forms
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [submissions:read]
       parameters:
       - $ref: '#/components/parameters/Page'
       - $ref: '#/components/parameters/PerPage'
@@ -1877,6 +1903,8 @@ paths:
       - Forms
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [submissions:delete]
       responses:
         '204':
           description: The response was deleted.
@@ -1900,6 +1928,8 @@ paths:
       - Media library
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [media:read]
       responses:
         '200':
           description: Flat array covering all nesting levels.
@@ -1930,6 +1960,8 @@ paths:
       - Media library
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [media:write]
       requestBody:
         required: true
         content:
@@ -1984,6 +2016,8 @@ paths:
       - Media library
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [media:write]
       requestBody:
         required: true
         content:
@@ -2037,6 +2071,8 @@ paths:
       - Media library
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [media:delete]
       responses:
         '204':
           description: Empty folder removed.
@@ -2065,6 +2101,8 @@ paths:
       - Media library
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [media:write]
       requestBody:
         required: true
         content:
@@ -2112,6 +2150,8 @@ paths:
       - Media library
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [media:read]
       parameters:
       - name: folder_id
         in: query
@@ -2188,6 +2228,8 @@ paths:
       - Media library
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [media:write]
       requestBody:
         required: true
         content:
@@ -2238,6 +2280,8 @@ paths:
       - Invitations
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [users:read]
       responses:
         '200':
           description: Outstanding invitations and whether email delivery is configured.
@@ -2273,6 +2317,8 @@ paths:
       - Invitations
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [invitations:write]
       requestBody:
         required: true
         content:
@@ -2348,6 +2394,8 @@ paths:
       - Invitations
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [invitations:write]
       responses:
         '200':
           description: The newly issued token is available here in the link fragment. The owner can copy the
@@ -2396,6 +2444,8 @@ paths:
       - Invitations
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [invitations:write]
       responses:
         '204':
           description: Invitation revoked.
@@ -2782,6 +2832,8 @@ paths:
       summary: DELETE /api/admin/v1/agent-keys/{id}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [keys:revoke]
       tags:
       - Administration
       x-examples:
@@ -2805,6 +2857,8 @@ paths:
       summary: DELETE /api/admin/v1/api-keys/{id}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [keys:delete]
       tags:
       - Administration
       x-examples:
@@ -2828,6 +2882,8 @@ paths:
       summary: Set the default post template for a category. Send an empty template_id to clear it.
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [taxonomy:write]
       tags:
       - Administration
       x-examples:
@@ -2866,6 +2922,8 @@ paths:
       summary: DELETE /api/admin/v1/categories/{id}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [taxonomy:write]
       tags:
       - Administration
       x-examples:
@@ -2888,6 +2946,8 @@ paths:
       summary: PATCH /api/admin/v1/categories/{id}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [taxonomy:write]
       tags:
       - Administration
       x-examples:
@@ -2927,6 +2987,8 @@ paths:
       summary: DELETE /api/admin/v1/media/{id}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [media:delete]
       tags:
       - Administration
       x-examples:
@@ -2949,6 +3011,8 @@ paths:
       summary: PATCH /api/admin/v1/media/{id}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [media:write]
       tags:
       - Administration
       x-examples:
@@ -2988,6 +3052,8 @@ paths:
       summary: DELETE /api/admin/v1/posts/{id}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [content:delete]
       tags:
       - Administration
       x-examples:
@@ -3010,6 +3076,8 @@ paths:
       summary: GET /api/admin/v1/posts/{id}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:read]
       tags:
       - Administration
       x-examples:
@@ -3039,6 +3107,8 @@ paths:
       summary: PATCH /api/admin/v1/posts/{id}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:write]
       tags:
       - Administration
       x-examples:
@@ -3078,6 +3148,8 @@ paths:
       summary: DELETE /api/admin/v1/posts/{id}/working-draft
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [content:delete]
       tags:
       - Administration
       x-examples:
@@ -3105,6 +3177,8 @@ paths:
       summary: GET /api/admin/v1/posts/{id}/working-draft
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:read]
       tags:
       - Administration
       x-examples:
@@ -3135,6 +3209,8 @@ paths:
         for an existing copy.'
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:write]
       tags:
       - Administration
       x-examples:
@@ -3179,6 +3255,8 @@ paths:
       summary: DELETE /api/admin/v1/tags/{id}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [taxonomy:write]
       tags:
       - Administration
       x-examples:
@@ -3201,6 +3279,8 @@ paths:
       summary: PATCH /api/admin/v1/tags/{id}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [taxonomy:write]
       tags:
       - Administration
       x-examples:
@@ -3240,6 +3320,8 @@ paths:
       summary: DELETE /api/admin/v1/templates/{id}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [templates:write]
       tags:
       - Administration
       x-examples:
@@ -3262,6 +3344,8 @@ paths:
       summary: Read a template including its content kind
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [templates:read]
       tags:
       - Administration
       x-examples:
@@ -3294,6 +3378,8 @@ paths:
       summary: Edit template content or field rules without changing its kind
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [templates:write]
       tags:
       - Administration
       x-examples:
@@ -3351,6 +3437,8 @@ paths:
       summary: DELETE /api/admin/v1/webhooks/{id}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [webhooks:write]
       tags:
       - Administration
       x-examples:
@@ -3373,6 +3461,8 @@ paths:
       summary: PATCH /api/admin/v1/webhooks/{id}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [webhooks:write]
       tags:
       - Administration
       x-examples:
@@ -3412,6 +3502,8 @@ paths:
       summary: GET /api/admin/v1/agent-keys
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [keys:read]
       tags:
       - Administration
       x-examples:
@@ -3435,6 +3527,8 @@ paths:
       summary: POST /api/admin/v1/agent-keys
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [keys:create]
       tags:
       - Administration
       x-examples:
@@ -3468,6 +3562,8 @@ paths:
       summary: GET /api/admin/v1/api-keys
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [keys:read]
       tags:
       - Administration
       x-examples:
@@ -3491,6 +3587,8 @@ paths:
       summary: POST /api/admin/v1/api-keys
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [keys:create]
       tags:
       - Administration
       x-examples:
@@ -3514,6 +3612,61 @@ paths:
         content:
           application/json:
             schema:
+              required: [name, scopes]
+              properties:
+                name:
+                  type: string
+                  maxLength: 200
+                expires_at:
+                  type: [string, 'null']
+                  format: date-time
+                scopes:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                    enum:
+                    - content:read
+                    - preview:read
+                    - draft:read
+                    - draft:write
+                    - content:publish
+                    - content:review
+                    - content:delete
+                    - content:import
+                    - taxonomy:read
+                    - taxonomy:write
+                    - templates:read
+                    - templates:write
+                    - media:read
+                    - media:write
+                    - media:delete
+                    - forms:read
+                    - forms:write
+                    - submissions:read
+                    - submissions:delete
+                    - analytics:read
+                    - analytics:write
+                    - settings:read
+                    - settings:write
+                    - webhooks:read
+                    - webhooks:write
+                    - integrations:read
+                    - integrations:write
+                    - account:read
+                    - account:write
+                    - users:read
+                    - users:write
+                    - invitations:write
+                    - keys:read
+                    - keys:create
+                    - keys:revoke
+                    - keys:delete
+                    - backups:read
+                    - backups:create
+                    - backups:download
+                    - database:read
+                    - database:claim
               type: object
             examples:
               sample:
@@ -3524,6 +3677,8 @@ paths:
       summary: GET /api/admin/v1/auth/me
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [account:read]
       tags:
       - Administration
       x-examples:
@@ -3547,6 +3702,8 @@ paths:
       summary: PATCH /api/admin/v1/auth/me
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [account:write]
       tags:
       - Administration
       x-examples:
@@ -3580,6 +3737,8 @@ paths:
       summary: GET /api/admin/v1/authors
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:read]
       tags:
       - Administration
       x-examples:
@@ -3604,6 +3763,8 @@ paths:
       summary: GET /api/admin/v1/backups
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [backups:read]
       tags:
       - Administration
       x-examples:
@@ -3627,6 +3788,8 @@ paths:
       summary: POST /api/admin/v1/backups
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [backups:create]
       tags:
       - Administration
       x-examples:
@@ -3660,6 +3823,8 @@ paths:
       summary: GET /api/admin/v1/backups/{name}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [backups:download]
       tags:
       - Administration
       x-examples:
@@ -3688,6 +3853,8 @@ paths:
       summary: GET /api/admin/v1/calendar
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:read]
       tags:
       - Administration
       x-examples:
@@ -3712,6 +3879,8 @@ paths:
       summary: GET /api/admin/v1/categories
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [taxonomy:read]
       tags:
       - Administration
       x-examples:
@@ -3735,6 +3904,8 @@ paths:
       summary: POST /api/admin/v1/categories
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [taxonomy:write]
       tags:
       - Administration
       x-examples:
@@ -3768,6 +3939,8 @@ paths:
       summary: GET /api/admin/v1/custom-field-groups
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [templates:read]
       tags:
       - Administration
       x-examples:
@@ -3791,6 +3964,8 @@ paths:
       summary: POST /api/admin/v1/custom-field-groups
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [templates:write]
       tags:
       - Administration
       x-examples:
@@ -3824,6 +3999,8 @@ paths:
       summary: GET /api/admin/v1/posts
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:read]
       tags:
       - Administration
       x-examples:
@@ -3847,6 +4024,8 @@ paths:
       summary: POST /api/admin/v1/posts
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:write]
       tags:
       - Administration
       x-examples:
@@ -3880,6 +4059,8 @@ paths:
       summary: GET /api/admin/v1/posts/{id}/agent-activity
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:read]
       tags:
       - Administration
       x-examples:
@@ -3910,6 +4091,8 @@ paths:
       summary: GET /api/admin/v1/posts/{id}/review
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:read]
       tags:
       - Administration
       x-examples:
@@ -3940,6 +4123,8 @@ paths:
       summary: GET /api/admin/v1/posts/{id}/revisions
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:read]
       tags:
       - Administration
       x-examples:
@@ -3970,6 +4155,8 @@ paths:
       summary: GET /api/admin/v1/posts/{id}/revisions/{revisionId}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:read]
       tags:
       - Administration
       x-examples:
@@ -4005,6 +4192,8 @@ paths:
       summary: GET /api/admin/v1/reviews
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:read]
       tags:
       - Administration
       x-examples:
@@ -4029,6 +4218,8 @@ paths:
       summary: Read site settings, language profiles and review policy
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [settings:read]
       tags:
       - Administration
       x-examples:
@@ -4057,6 +4248,8 @@ paths:
       summary: Update site settings, publishing languages or review policy
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [settings:write]
       tags:
       - Administration
       x-examples:
@@ -4116,6 +4309,8 @@ paths:
       summary: GET /api/admin/v1/tags
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [taxonomy:read]
       tags:
       - Administration
       x-examples:
@@ -4139,6 +4334,8 @@ paths:
       summary: POST /api/admin/v1/tags
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [taxonomy:write]
       tags:
       - Administration
       x-examples:
@@ -4172,6 +4369,8 @@ paths:
       summary: List post and page templates. Filter the returned templates by kind.
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [templates:read]
       tags:
       - Administration
       x-examples:
@@ -4200,6 +4399,8 @@ paths:
       summary: Create a post or page template. Only owners can include field_group.
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:read, templates:write]
       tags:
       - Administration
       x-examples:
@@ -4257,6 +4458,8 @@ paths:
       summary: GET /api/admin/v1/users
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [users:read]
       tags:
       - Administration
       x-examples:
@@ -4280,6 +4483,8 @@ paths:
       summary: POST /api/admin/v1/users
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [users:write]
       tags:
       - Administration
       x-examples:
@@ -4313,6 +4518,8 @@ paths:
       summary: GET /api/admin/v1/webhooks
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [webhooks:read]
       tags:
       - Administration
       x-examples:
@@ -4336,6 +4543,8 @@ paths:
       summary: POST /api/admin/v1/webhooks
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [webhooks:write]
       tags:
       - Administration
       x-examples:
@@ -4369,6 +4578,8 @@ paths:
       summary: GET /api/admin/v1/webhooks/{id}/deliveries
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [webhooks:read]
       tags:
       - Administration
       x-examples:
@@ -4782,6 +4993,8 @@ paths:
       summary: PATCH /api/admin/v1/users/{id}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [users:write]
       tags:
       - Administration
       x-examples:
@@ -4821,6 +5034,8 @@ paths:
       summary: POST /api/admin/v1/api-keys/{id}/revoke
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [keys:revoke]
       tags:
       - Administration
       x-examples:
@@ -4891,6 +5106,8 @@ paths:
       summary: POST /api/admin/v1/deliveries/{id}/retry
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [webhooks:write]
       tags:
       - Administration
       x-examples:
@@ -4914,6 +5131,8 @@ paths:
       summary: POST /api/admin/v1/posts/import/export
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:write, content:import, taxonomy:write]
       tags:
       - Administration
       x-examples:
@@ -4947,6 +5166,8 @@ paths:
       summary: POST /api/admin/v1/posts/import/export/preview
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [content:import]
       tags:
       - Administration
       x-examples:
@@ -4980,6 +5201,8 @@ paths:
       summary: POST /api/admin/v1/posts/import/ghost
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:write, content:publish, content:import, taxonomy:write]
       tags:
       - Administration
       x-examples:
@@ -5013,6 +5236,8 @@ paths:
       summary: POST /api/admin/v1/posts/import/markdown
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:write, content:publish, content:import, taxonomy:write]
       tags:
       - Administration
       x-examples:
@@ -5050,6 +5275,8 @@ paths:
       summary: POST /api/admin/v1/posts/import/markdown/batch
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:write, content:import, taxonomy:write]
       tags:
       - Administration
       x-examples:
@@ -5083,6 +5310,8 @@ paths:
       summary: POST /api/admin/v1/posts/import/markdown/preview
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [content:import]
       tags:
       - Administration
       x-examples:
@@ -5127,6 +5356,8 @@ paths:
       summary: POST /api/admin/v1/posts/import/wordpress
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:write, content:publish, content:import, taxonomy:write]
       tags:
       - Administration
       x-examples:
@@ -5164,6 +5395,8 @@ paths:
       summary: POST /api/admin/v1/posts/{id}/approve-review
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [content:review]
       tags:
       - Administration
       x-examples:
@@ -5194,6 +5427,8 @@ paths:
       summary: POST /api/admin/v1/posts/{id}/archive
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [content:publish]
       tags:
       - Administration
       x-examples:
@@ -5224,6 +5459,8 @@ paths:
       summary: POST /api/admin/v1/posts/{id}/duplicate
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:read, draft:write]
       tags:
       - Administration
       x-examples:
@@ -5254,6 +5491,8 @@ paths:
       summary: POST /api/admin/v1/posts/{id}/preview-token
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [preview:read, draft:read]
       tags:
       - Administration
       x-examples:
@@ -5284,6 +5523,8 @@ paths:
       summary: Publish a saved draft when review policy allows it
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [content:publish]
       tags:
       - Administration
       x-examples:
@@ -5314,6 +5555,8 @@ paths:
       summary: POST /api/admin/v1/posts/{id}/request-changes
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [content:review]
       tags:
       - Administration
       x-examples:
@@ -5353,6 +5596,8 @@ paths:
       summary: POST /api/admin/v1/posts/{id}/review/changes
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [content:review]
       tags:
       - Administration
       x-examples:
@@ -5392,6 +5637,8 @@ paths:
       summary: POST /api/admin/v1/posts/{id}/review/publish
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [content:publish, content:review]
       tags:
       - Administration
       x-examples:
@@ -5431,6 +5678,8 @@ paths:
       summary: POST /api/admin/v1/posts/{id}/review/submit
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:write]
       tags:
       - Administration
       x-examples:
@@ -5461,6 +5710,8 @@ paths:
       summary: POST /api/admin/v1/posts/{id}/schedule
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [content:publish]
       tags:
       - Administration
       x-examples:
@@ -5500,6 +5751,8 @@ paths:
       summary: POST /api/admin/v1/posts/{id}/submit-review
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:write]
       tags:
       - Administration
       x-examples:
@@ -5530,6 +5783,8 @@ paths:
       summary: POST /api/admin/v1/posts/{id}/unpublish
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [content:publish]
       tags:
       - Administration
       x-examples:
@@ -5560,6 +5815,8 @@ paths:
       summary: POST /api/admin/v1/posts/{id}/withdraw-review
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:write]
       tags:
       - Administration
       x-examples:
@@ -5590,6 +5847,8 @@ paths:
       summary: POST /api/admin/v1/posts/{id}/working-draft/preview-token
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [preview:read, draft:read]
       tags:
       - Administration
       x-examples:
@@ -5620,6 +5879,8 @@ paths:
       summary: Publish the saved changes to a live entry. Use If-Match with the latest working draft ETag.
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [content:publish]
       tags:
       - Administration
       x-examples:
@@ -5655,6 +5916,8 @@ paths:
       summary: POST /api/admin/v1/posts/{id}/working-draft/schedule
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [content:publish]
       tags:
       - Administration
       x-examples:
@@ -5748,6 +6011,8 @@ paths:
       summary: Create a draft of the template’s kind, including standalone pages
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [draft:write, templates:read]
       tags:
       - Administration
       x-examples:
@@ -5778,6 +6043,8 @@ paths:
       summary: POST /api/admin/v1/webhooks/{id}/rotate-secret
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [webhooks:write]
       tags:
       - Administration
       x-examples:
@@ -5808,6 +6075,8 @@ paths:
       summary: POST /api/admin/v1/webhooks/{id}/test
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [webhooks:write]
       tags:
       - Administration
       x-examples:
@@ -6076,6 +6345,8 @@ paths:
       summary: PUT /api/admin/v1/custom-field-groups/{id}
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [templates:write]
       tags:
       - Administration
       x-examples:
@@ -6115,6 +6386,8 @@ paths:
       summary: PUT /api/admin/v1/settings/branding
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [settings:write]
       tags:
       - Administration
       x-examples:
@@ -6150,6 +6423,8 @@ paths:
       - Integrations
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [integrations:read]
       responses:
         '200':
           description: Read connection settings, notification rules and active storage without credentials
@@ -6220,6 +6495,8 @@ paths:
       - Integrations
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [integrations:write]
       description: For self-hosted Plunk use a public HTTPS base URL or the server-pinned PP_PLUNK_BASE_URL.
         SES requires region, access_key_id and the secret access key in token. Omit both credentials to retain
         them for the same provider and endpoint. The system option uses the server SMTP configuration.
@@ -6279,6 +6556,8 @@ paths:
       - Integrations
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [integrations:write]
       responses:
         '204':
           description: Success with no response body.
@@ -6298,6 +6577,8 @@ paths:
       - Integrations
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [integrations:write]
       responses:
         '204':
           description: Success with no response body.
@@ -6315,6 +6596,8 @@ paths:
       - Integrations
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [integrations:write]
       description: Use the visitor email field key for email_field. An omitted or empty value disables the
         corresponding notification.
       parameters:
@@ -6354,6 +6637,8 @@ paths:
       - Integrations
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [integrations:write]
       description: Disconnecting smtp removes notification rules and queued emails. Imported images remain
         in the media library after disconnecting Pexels.
       parameters:
@@ -6385,6 +6670,8 @@ paths:
       - Integrations
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [integrations:write]
       requestBody:
         required: true
         content:
@@ -6421,6 +6708,8 @@ paths:
       - Integrations
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [media:read]
       parameters:
       - name: q
         in: query
@@ -6489,6 +6778,8 @@ paths:
       - Integrations
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [media:write]
       requestBody:
         required: true
         content:
@@ -6539,6 +6830,8 @@ paths:
       - Integrations
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [integrations:write]
       requestBody:
         required: true
         content:
@@ -6575,6 +6868,8 @@ paths:
       - Integrations
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [media:read]
       parameters:
       - name: q
         in: query
@@ -6641,6 +6936,8 @@ paths:
       - Integrations
       security:
       - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [media:write]
       requestBody:
         required: true
         content:
@@ -6683,6 +6980,110 @@ paths:
           description: Unsplash could not complete the request.
       x-examples:
       - examples.json#/post_api_admin_v1_integrations_unsplash_import
+  /api/admin/v1/settings/database:
+    get:
+      operationId: get_api_admin_v1_settings_database
+      summary: Read the current database engine and optional trial status without contacting
+        the provider
+      tags:
+      - Administration
+      security:
+      - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [database:read]
+      x-examples:
+      - examples.json#/get_api_admin_v1_settings_database
+      responses:
+        '200':
+          description: Read the current database engine and optional trial status without
+            contacting the provider
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  database:
+                    type: object
+                    properties:
+                      driver:
+                        type: string
+                      trial:
+                        type: object
+                        properties:
+                          provider:
+                            type: string
+                          expires_at:
+                            type: string
+                            format: date-time
+                        required:
+                        - provider
+                        - expires_at
+                    required:
+                    - driver
+                required:
+                - database
+              examples:
+                sample:
+                  $ref: examples.json#/get_api_admin_v1_settings_database/response
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/admin/v1/settings/database/trial/claim:
+    post:
+      operationId: post_api_admin_v1_settings_database_trial_claim
+      summary: Issue a trial transfer code and invalidate the previous code. Completing
+        the transfer requires a new database connection string.
+      tags:
+      - Administration
+      security:
+      - AdminSession: []
+      - ApiKeyBearer: []
+      x-api-key-scopes: [database:claim]
+      x-examples:
+      - examples.json#/post_api_admin_v1_settings_database_trial_claim
+      responses:
+        '200':
+          description: Issue a trial transfer code and invalidate the previous code.
+            Completing the transfer requires a new database connection string.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  claim:
+                    type: object
+                    properties:
+                      provider:
+                        type: string
+                      user_code:
+                        type: string
+                      verification_uri:
+                        type: string
+                        format: uri
+                      expires_in:
+                        type: integer
+                    required:
+                    - provider
+                    - user_code
+                    - verification_uri
+                    - expires_in
+                  warning:
+                    type: string
+                required:
+                - claim
+                - warning
+              examples:
+                sample:
+                  $ref: examples.json#/post_api_admin_v1_settings_database_trial_claim/response
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: This database is not a trial, or it was already claimed or expired.
+        '503':
+          description: Trial provider unavailable.
 components:
   securitySchemes:
     AdminSession:
@@ -6695,7 +7096,9 @@ components:
       bearerFormat: ppkey
       description: Owner-issued PocketPress API key (`ppkey_…`). Required for content routes when `public_api_enabled`
         is false (`content:read`). Optional when the public API is enabled. `preview:read` authorizes the preview
-        endpoint without a short-lived preview token.
+        endpoint without a short-lived preview token. On Admin API operations that accept this scheme,
+        every permission in x-api-key-scopes is required. Create posts and pages as drafts, then publish
+        or schedule separately. Direct edits outside drafts also require content:publish.
     AgentBearer:
       type: http
       scheme: bearer

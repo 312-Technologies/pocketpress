@@ -53,6 +53,26 @@ func (h *Handler) updateMe(w http.ResponseWriter, r *http.Request) {
 		h.validationError(w, fields)
 		return
 	}
+	if keyRequest(r) {
+		if req.Email != nil || req.NewPassword != nil {
+			middleware.WriteError(w, 403, "forbidden", "Changing sign-in details requires a session.")
+			return
+		}
+		owner, _ := middleware.UserFromContext(r.Context())
+		user, err := h.svc.UpdateUser(r.Context(), owner.ID, auth.UpdateUserInput{
+			Name: req.Name, Slug: req.Slug, Bio: req.Bio, Website: req.Website, Location: req.Location, Avatar: req.Avatar,
+		})
+		if errors.Is(err, auth.ErrSlugTaken) {
+			h.validationError(w, map[string]string{"slug": "This author slug is already in use."})
+			return
+		}
+		if err != nil {
+			h.handleContentError(w, err, "Account or avatar not found.")
+			return
+		}
+		h.writeUser(w, http.StatusOK, user)
+		return
+	}
 	cookie, err := r.Cookie(middleware.SessionCookieName)
 	if err != nil {
 		middleware.WriteError(w, http.StatusUnauthorized, "unauthorized", "Authentication required.")

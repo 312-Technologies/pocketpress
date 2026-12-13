@@ -50,7 +50,7 @@ func (h *Handler) listAPIKeys(w http.ResponseWriter, r *http.Request) {
 	for _, k := range keys {
 		dtos = append(dtos, toAPIKeyDTO(k))
 	}
-	middleware.WriteJSON(w, http.StatusOK, map[string][]apiKeyDTO{"api_keys": dtos})
+	middleware.WriteJSON(w, http.StatusOK, map[string]any{"api_keys": dtos, "permissions": apikey.Permissions()})
 }
 
 // createAPIKey (POST /api-keys, owner only) creates a key and returns it with
@@ -65,7 +65,15 @@ func (h *Handler) createAPIKey(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	user, _ := middleware.UserFromContext(r.Context())
+	w.Header().Set("Cache-Control", "no-store")
+	parentID, ok := delegateKey(w, r, req.Scopes, &req.ExpiresAt, false)
+	if !ok {
+		return
+	}
 	k, raw, err := h.keys.Create(r.Context(), apikey.CreateInput{
+		ParentID:  parentID,
+		IssuedBy:  user.ID,
 		Name:      req.Name,
 		Scopes:    req.Scopes,
 		ExpiresAt: req.ExpiresAt,

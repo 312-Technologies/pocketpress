@@ -71,8 +71,13 @@ func (h *Handler) createAgentKey(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	user, _ := middleware.UserFromContext(r.Context())
+	parentID, ok := delegateKey(w, r, input.Scopes, &input.ExpiresAt, true)
+	if !ok {
+		return
+	}
 	key, token, err := agent.CreateKey(r.Context(), h.db, store.AgentKey{
-		Name: input.Name, Scopes: input.Scopes, ExpiresAt: input.ExpiresAt, IssuedBy: user.ID,
+		ParentID: parentID,
+		Name:     input.Name, Scopes: input.Scopes, ExpiresAt: input.ExpiresAt, IssuedBy: user.ID,
 	})
 	if err != nil {
 		h.handleContentError(w, err, "Agent credential not found.")

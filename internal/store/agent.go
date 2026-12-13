@@ -9,6 +9,7 @@ import (
 )
 
 type AgentKey struct {
+	ParentID  string     `json:"-"`
 	ID        string     `json:"id"`
 	Name      string     `json:"name"`
 	Prefix    string     `json:"prefix"`
@@ -29,14 +30,14 @@ func CreateAgentKey(ctx context.Context, db DBTX, key AgentKey, hash string) (Ag
 	}
 	key.ID = id
 	now := formatTime(time.Now().UTC())
-	_, err = db.ExecContext(ctx, `INSERT INTO api_keys (id, name, prefix, token_hash, scopes, expires_at, created_at, updated_at, issued_by)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, key.Name, key.Prefix, hash, string(scopes), nullTime(key.ExpiresAt), now, now, key.IssuedBy)
+	_, err = db.ExecContext(ctx, `INSERT INTO api_keys (id, name, prefix, token_hash, scopes, expires_at, created_at, updated_at, issued_by, parent_id)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, key.Name, key.Prefix, hash, string(scopes), nullTime(key.ExpiresAt), now, now, key.IssuedBy, nullString(key.ParentID))
 	return key, err
 }
 
 func ListAgentKeys(ctx context.Context, db DBTX) ([]AgentKey, error) {
 	rows, err := db.QueryContext(ctx, `SELECT id, name, prefix, scopes, expires_at, revoked_at, issued_by
-		FROM api_keys WHERE issued_by IS NOT NULL ORDER BY created_at DESC, id DESC`)
+		FROM api_keys WHERE issued_by IS NOT NULL AND substr(prefix,1,9) = 'pp_agent_' ORDER BY created_at DESC, id DESC`)
 	if err != nil {
 		return nil, err
 	}
@@ -54,14 +55,17 @@ func ListAgentKeys(ctx context.Context, db DBTX) ([]AgentKey, error) {
 
 func ResolveAgentKey(ctx context.Context, db DBTX, hash string, now time.Time) (AgentKey, error) {
 	return scanAgentKey(db.QueryRowContext(ctx, `SELECT k.id, k.name, k.prefix, k.scopes, k.expires_at, k.revoked_at, k.issued_by
-		FROM api_keys k JOIN users u ON u.id = k.issued_by WHERE k.token_hash = ? AND k.revoked_at IS NULL
-		AND (k.expires_at IS NULL OR k.expires_at > ?) AND u.active = 1 AND u.role = 'owner'`, hash, formatTime(now)))
+		FROM api_keys k JOIN users u ON u.id = k.issued_by WHERE k.token_hash = ? AND substr(k.prefix,1,9) = 'pp_agent_' AND k.revoked_at IS NULL
+		AND (k.expires_at IS NULL OR k.expires_at > ?) AND u.active = 1 AND u.role = 'owner'
+		AND (k.parent_id IS NULL OR EXISTS (
+			SELECT 1 FROM api_keys parent WHERE parent.id = k.parent_id AND parent.revoked_at IS NULL
+			AND (parent.expires_at IS NULL OR parent.expires_at > ?)))`, hash, formatTime(now), formatTime(now)))
 }
 
 func RevokeAgentKey(ctx context.Context, db DBTX, id string) error {
 	now := formatTime(time.Now().UTC())
 	result, err := db.ExecContext(ctx, `UPDATE api_keys SET revoked_at = COALESCE(revoked_at, ?), updated_at = ?
-		WHERE id = ? AND issued_by IS NOT NULL`, now, now, id)
+		WHERE id = ? AND issued_by IS NOT NULL AND substr(prefix,1,9) = 'pp_agent_'`, now, now, id)
 	if err != nil {
 		return err
 	}

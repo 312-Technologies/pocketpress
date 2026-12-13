@@ -1,0 +1,1 @@
+ALTER TABLE api_keys ADD COLUMN parent_id TEXT REFERENCES api_keys(id) ON DELETE CASCADE;

@@ -1,7 +1,7 @@
 // Package apikey implements PocketPress API key management for private
 // content API access (development plan §16 v0.2 and the api_keys schema in
 // §5): mint high-entropy keys, store only SHA-256 hashes, and authorize
-// Bearer tokens against scopes content:read / preview:read.
+// Bearer tokens against explicit permissions.
 package apikey
 
 import (

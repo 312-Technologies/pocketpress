@@ -4,10 +4,12 @@ import (
 	"encoding/json"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/pocketpress/pocketpress/internal/analytics"
+	"github.com/pocketpress/pocketpress/internal/apikey"
 	"github.com/pocketpress/pocketpress/internal/http/adminapi"
 	"github.com/pocketpress/pocketpress/internal/http/publicapi"
 	"go.yaml.in/yaml/v3"
@@ -29,6 +31,7 @@ func TestEveryAPIEndpointHasAnExample(t *testing.T) {
 	delete(routes, "GET /analytics.js")
 	delete(routes, "OPTIONS /api/v1/analytics/collect")
 	var examples map[string]struct {
+		Access   string
 		Method   string
 		Path     string
 		Status   int
@@ -64,10 +67,19 @@ func TestEveryAPIEndpointHasAnExample(t *testing.T) {
 		}
 		node := spec.Paths[specPath][strings.ToLower(e.Method)]
 		var op struct {
-			Examples []string `yaml:"x-examples"`
+			Examples []string              `yaml:"x-examples"`
+			Security []map[string][]string `yaml:"security"`
+			Scopes   []string              `yaml:"x-api-key-scopes"`
 		}
 		if err := node.Decode(&op); err != nil {
 			t.Fatalf("%s: %v", route, err)
+		}
+		if strings.HasPrefix(path, "/api/admin/v1/") {
+			scopes := apikey.RequiredScopes(route)
+			acceptsKey := slices.ContainsFunc(op.Security, func(s map[string][]string) bool { _, ok := s["ApiKeyBearer"]; return ok })
+			if !slices.Equal(scopes, op.Scopes) || acceptsKey != (len(scopes) > 0) || (acceptsKey && !strings.Contains(e.Access, strings.Join(scopes, " + "))) {
+				t.Errorf("%s inconsistent API key requirements: expected %v, got %v and %q", route, scopes, op.Scopes, e.Access)
+			}
 		}
 		refs := op.Examples
 		found := false

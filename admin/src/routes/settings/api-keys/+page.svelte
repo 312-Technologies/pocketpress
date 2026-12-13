@@ -16,6 +16,7 @@
 		listAPIKeys,
 		revokeAPIKey,
 		type APIKey,
+		type APIKeyPermission,
 		type APIKeyScope
 	} from '$lib/api';
 
@@ -23,19 +24,22 @@
 
 	const isOwner = $derived(auth.user?.role === 'owner');
 
-	const SCOPE_OPTIONS: { value: APIKeyScope; label: string; description: string }[] = [
-		{
-			value: 'content:read',
-			label: 'Content read',
-			description: 'Access posts, categories, tags, feeds and sitemap when the public API is disabled.'
-		},
-		{
-			value: 'preview:read',
-			label: 'Preview read',
-			description: 'Preview draft posts via Bearer auth (no short-lived preview token required).'
-		}
+	const writer: APIKeyScope[] = [
+		'content:read', 'draft:read', 'draft:write', 'taxonomy:read', 'templates:read', 'media:read'
 	];
-
+	const presets: { label: string; scopes: APIKeyScope[] }[] = [
+		{ label: 'Reader', scopes: ['content:read'] },
+		{ label: 'Draft writer', scopes: writer },
+		{ label: 'Publisher', scopes: [...writer, 'content:publish'] }
+	];
+	let permissions = $state<APIKeyPermission[]>([]);
+	const groups = $derived([...new Set(permissions.map((permission) => permission.group))]);
+	const enabledOperations = $derived.by(() => {
+		const unavailable = new Set(permissions.filter((p) => !newScopes.includes(p.scope)).flatMap((p) => p.operations ?? []));
+		const selected = permissions.filter((p) => newScopes.includes(p.scope)).flatMap((p) => p.operations ?? []);
+		return [...new Set(selected.filter((op) => !unavailable.has(op)))].sort();
+	});
+	let expiry = $state('');
 	let keys = $state<APIKey[]>([]);
 	let loadState = $state<LoadState>('pending');
 	let loadError = $state('');
@@ -62,7 +66,8 @@
 	async function loadKeys() {
 		loadState = 'pending';
 		try {
-			const { api_keys } = await listAPIKeys();
+			const { api_keys, permissions: catalog } = await listAPIKeys();
+			permissions = catalog ?? [];
 			keys = api_keys;
 			loadState = 'success';
 		} catch (err) {
@@ -85,10 +90,15 @@
 		createFieldErrors = {};
 		creating = true;
 		try {
-			const { api_key, key } = await createAPIKey({ name: newName, scopes: newScopes });
+			const { api_key, key } = await createAPIKey({
+				name: newName,
+				scopes: newScopes,
+				...(expiry ? { expires_at: new Date(expiry).toISOString() } : {})
+			});
 			keys = [...keys, api_key];
 			keyPanel = { name: api_key.name, key };
 			newName = '';
+			expiry = '';
 			newScopes = ['content:read'];
 		} catch (err) {
 			if (err instanceof ApiError && err.code === 'validation_failed') {
@@ -163,8 +173,8 @@
 		<header>
 			<h1 class="text-2xl font-semibold tracking-tight">API keys</h1>
 			<p class="mt-1 text-sm text-muted-foreground">
-				Issue Bearer keys for private content API access when Public API is disabled. Raw keys are
-				hashed at rest and shown only once.
+				Use a separate key for each server integration. Keep keys out of browser code.
+				<a class="underline underline-offset-4" href="https://pocketpress.312.sh/docs/#publishing" target="_blank" rel="noreferrer">Publishing guide</a>
 			</p>
 		</header>
 
@@ -197,27 +207,67 @@
 				<form class="flex flex-col gap-4" onsubmit={handleCreate}>
 					<div class="flex flex-col gap-1.5">
 						<Label for="api-key-name">Name</Label>
-						<Input id="api-key-name" bind:value={newName} placeholder="CI reader" required />
+						<Input id="api-key-name" bind:value={newName} placeholder="Blog automation" required />
 						{#if createFieldErrors.name}
 							<p class="text-sm text-destructive">{createFieldErrors.name}</p>
 						{/if}
 					</div>
-					<fieldset class="flex flex-col gap-2">
-						<legend class="text-sm font-medium">Scopes</legend>
-						{#each SCOPE_OPTIONS as opt}
-							<label class="flex items-start gap-2 text-sm">
-								<input
-									type="checkbox"
-									class="mt-1"
-									checked={newScopes.includes(opt.value)}
-									onchange={(e) => toggleScope(opt.value, e.currentTarget.checked)}
-								/>
-								<span>
-									<span class="font-medium">{opt.label}</span>
-									<span class="block text-muted-foreground">{opt.description}</span>
-								</span>
-							</label>
+					<div class="flex flex-col gap-1.5">
+						<Label for="key-expiry">Expires at (optional, local time)</Label>
+						<Input id="key-expiry" type="datetime-local" bind:value={expiry} />
+						{#if createFieldErrors.expires_at}
+							<p class="text-sm text-destructive">{createFieldErrors.expires_at}</p>
+						{/if}
+					</div>
+					<fieldset class="flex flex-col gap-3">
+						<legend class="mb-2 text-sm font-medium">Permissions · {newScopes.length} selected</legend>
+						<div class="flex flex-wrap gap-2">
+							{#each presets as preset}
+								{@const active = preset.scopes.length === newScopes.length && preset.scopes.every((s) => newScopes.includes(s))}
+								<Button type="button" size="sm" variant={active ? 'default' : 'outline'}
+									aria-pressed={active} disabled={!preset.scopes.every((s) => permissions.some((p) => p.scope === s))}
+									onclick={() => (newScopes = [...preset.scopes])}>{preset.label}</Button>
+							{/each}
+						</div>
+						{#if newScopes.includes('content:publish')}
+							<p class="text-sm text-amber-700 dark:text-amber-300">This key can publish and take content offline. Use it only on a trusted server.</p>
+						{/if}
+						{#if permissions.some((p) => p.group.startsWith('Administration') && newScopes.includes(p.scope))}
+							<p class="text-sm text-destructive">Sensitive access selected. Only grant these permissions to trusted server integrations.</p>
+						{/if}
+						{#each groups as group, i}
+							{@const items = permissions.filter((p) => p.group === group)}
+							<details class="rounded-lg border" open={i === 0}>
+								<summary class="cursor-pointer px-3 py-2.5 text-sm font-medium">
+									{group}
+									<span class="float-right text-xs text-muted-foreground">{items.filter((p) => newScopes.includes(p.scope)).length} / {items.length}</span>
+								</summary>
+								<div class="grid gap-3 border-t p-3 sm:grid-cols-2">
+									{#each items as opt}
+										<label class="flex cursor-pointer items-start gap-2 text-sm">
+											<input type="checkbox" class="mt-1 accent-foreground"
+												checked={newScopes.includes(opt.scope)}
+												onchange={(e) => toggleScope(opt.scope, e.currentTarget.checked)} />
+											<span>
+												<span class="font-medium">{opt.label}</span>
+												<span class="block text-xs text-muted-foreground">{opt.scope}</span>
+												<span class="mt-1 block text-xs text-muted-foreground">{opt.description}</span>
+											</span>
+										</label>
+									{/each}
+								</div>
+							</details>
 						{/each}
+						{#if enabledOperations.length}
+							<details class="text-xs text-muted-foreground">
+								<summary class="cursor-pointer">View {enabledOperations.length} permitted Admin API operations</summary>
+								<ul class="mt-2 max-h-48 space-y-1 overflow-auto rounded-md border p-3">
+									{#each enabledOperations as operation}
+										<li class="break-all">{operation.replace(' ', ' /api/admin/v1/')}</li>
+									{/each}
+								</ul>
+							</details>
+						{/if}
 						{#if createFieldErrors.scopes}
 							<p class="text-sm text-destructive">{createFieldErrors.scopes}</p>
 						{/if}
@@ -225,7 +275,7 @@
 					{#if createError}
 						<p class="text-sm text-destructive">{createError}</p>
 					{/if}
-					<Button type="submit" disabled={creating}>{creating ? 'Creating…' : 'Create key'}</Button>
+					<Button type="submit" disabled={creating || !newScopes.length || loadState !== 'success'}>{creating ? 'Creating…' : 'Create key'}</Button>
 				</form>
 			</Card.Content>
 		</Card.Root>

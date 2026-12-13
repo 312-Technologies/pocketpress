@@ -19,18 +19,13 @@ const (
 	ScopePreviewRead = "preview:read"
 )
 
-var allowedScopes = map[string]struct{}{
-	ScopeContentRead: {},
-	ScopePreviewRead: {},
-}
-
 const (
 	keyNameMax = 200
 
 	nameRequiredMessage   = "Name is required."
 	nameTooLongMessage    = "Name must be at most 200 characters."
 	scopesRequiredMessage = "At least one scope is required."
-	scopesInvalidMessage  = "Scopes must be a non-empty subset of: content:read, preview:read."
+	scopesInvalidMessage  = "Choose supported API key permissions."
 	expiresPastMessage    = "Expires at must be in the future."
 )
 
@@ -57,6 +52,8 @@ func NewService(db *sql.DB, logger *slog.Logger) *Service {
 
 // CreateInput is the resolved create body for an API key.
 type CreateInput struct {
+	ParentID  string
+	IssuedBy  string
 	Name      string
 	Scopes    []string
 	ExpiresAt *time.Time
@@ -79,6 +76,11 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (store.APIKey, str
 	fields := map[string]string{}
 	name := validateName(in.Name, fields)
 	scopes := validateScopes(in.Scopes, fields)
+	for _, scope := range scopes {
+		if scope != ScopeContentRead && scope != ScopePreviewRead && in.IssuedBy == "" {
+			fields["scopes"] = "Management permissions require an issuing owner."
+		}
+	}
 	expiresAt := validateExpiresAt(in.ExpiresAt, time.Now().UTC(), fields)
 	if len(fields) > 0 {
 		return store.APIKey{}, "", &content.ValidationError{Fields: fields}
@@ -90,7 +92,8 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (store.APIKey, str
 	}
 
 	k, err := store.CreateAPIKey(ctx, s.db, store.NewAPIKey{
-		Name:      name,
+		Name:     name,
+		IssuedBy: in.IssuedBy, ParentID: in.ParentID,
 		Prefix:    DisplayPrefix(raw),
 		TokenHash: Hash(raw),
 		Scopes:    scopes,
