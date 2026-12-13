@@ -134,6 +134,8 @@ describe('/settings/api-keys', () => {
 			expect(screen.getByText('Copy your API key')).toBeInTheDocument();
 			expect(screen.getByText('ppkey_abc123_secret_only_once')).toBeInTheDocument();
 		});
+		const created = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
+		expect(JSON.parse(String(created?.[1]?.body))).not.toHaveProperty('expires_at');
 		await fireEvent.click(screen.getByRole('button', { name: 'Copy key' }));
 		expect(writeText).toHaveBeenCalledWith('ppkey_abc123_secret_only_once');
 		await fireEvent.click(screen.getByRole('button', { name: 'Done' }));
@@ -178,6 +180,26 @@ describe('/settings/api-keys', () => {
 		expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
 	});
 
+	it('offers duration presets and starts the chosen duration when submitted', async () => {
+		auth.user = OWNER;
+		const fetchMock = routedFetch({list: () => jsonResponse(200, true, { api_keys: [] })});
+		vi.stubGlobal('fetch', fetchMock);
+		render(Page);
+		await openCreate();
+		await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Weekly' } });
+		await fireEvent.keyDown(screen.getByRole('button', { name: 'Expiration' }), { key: 'ArrowDown' });
+		const options = await screen.findAllByRole('option');
+		expect(options.map(o => o.textContent?.trim())).toEqual(['1 day','7 days','30 days','3 months','6 months','1 year','Never']);
+		await fireEvent.pointerUp(screen.getByRole('option', { name: '7 days' }), { pointerType: 'mouse' });
+		const start = Date.now();
+		await fireEvent.click(screen.getByRole('button', {name: 'Create key'}));
+		await screen.findByText('Copy your API key');
+		const created = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
+		const expires = Date.parse(JSON.parse(String(created?.[1]?.body)).expires_at);
+		expect(expires).toBeGreaterThanOrEqual(start + 7 * 86_400_000);
+		expect(expires).toBeLessThanOrEqual(Date.now() + 7 * 86_400_000);
+	});
+
 	it('clears unsaved names, expiration and sensitive grants when cancelled', async () => {
 		auth.user = OWNER;
 		const permissions = [
@@ -189,7 +211,9 @@ describe('/settings/api-keys', () => {
 		render(Page);
 		await openCreate();
 		await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Discard' } });
-		await fireEvent.input(screen.getByLabelText(/Expiration/), { target: { value: '2031-02-01T10:00' } });
+		await fireEvent.keyDown(screen.getByRole('button', { name: 'Expiration' }), { key: 'ArrowDown' });
+		await fireEvent.pointerUp(await screen.findByRole('option', {name:'1 year'}), {pointerType:'mouse'});
+		expect(screen.getByRole('button', { name: 'Expiration' })).toHaveTextContent('1 year');
 		await fireEvent.click(screen.getByText('Customize permissions'));
 		await fireEvent.click(screen.getByText('Administration'));
 		await fireEvent.click(screen.getByRole('checkbox', {name: /Issue keys/}));
@@ -198,7 +222,7 @@ describe('/settings/api-keys', () => {
 		await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 		await openCreate();
 		expect(screen.getByLabelText('Name')).toHaveValue('');
-		expect(screen.getByLabelText(/Expiration/)).toHaveValue('');
+		expect(screen.getByRole('button', { name: 'Expiration' })).toHaveTextContent('Never');
 		expect(screen.getByRole('button', { name: 'Reader' })).toHaveAttribute('aria-pressed', 'true');
 		expect(screen.queryByText(/Sensitive access selected/)).not.toBeInTheDocument();
 		expect(fetchMock).toHaveBeenCalledTimes(1);

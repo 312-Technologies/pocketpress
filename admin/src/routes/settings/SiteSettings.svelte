@@ -209,17 +209,22 @@
 			<form id={settingsFormId} class="space-y-7 compact:space-y-5" onsubmit={handleSubmit} novalidate>
 				{#if isAPI}
 					<SettingsSection title="Public Content API">
-						<SettingsRow label="Public API enabled" control="settings-public-api" hint="Serve published content to your frontend. Signed preview links work independently." hintId="settings-public-api-help">
+						<SettingsRow label="Public API enabled" control="settings-public-api" hint="Serve published content to your frontend. Signed preview links work independently." hintId="settings-public-api-help"
+							info={'Anyone can read published posts and pages when this is on. Turn it off to require a server-side key with content:read. Drafts stay private unless you share a signed preview link.'}>
 							<Checkbox id="settings-public-api" bind:checked={publicApiEnabled} aria-describedby="settings-public-api-help" />
 							{#if fieldErrors.public_api_enabled}<p class="text-xs text-destructive">{fieldErrors.public_api_enabled}</p>{/if}
 						</SettingsRow>
-						<SettingsRow label="CORS origins" control="settings-cors-origins" hint="One frontend origin per line." hintId="settings-cors-help">
+						<SettingsRow label="CORS origins" control="settings-cors-origins" hint="One frontend origin per line." hintId="settings-cors-help"
+							info={'If your website loads content directly in the browser from a different origin, add the website’s address here. Include http or https and any custom port. Leave out paths like /blog. Server-side requests do not need this setting.'}
+							example={'https://example.com\nhttps://www.example.com\nhttp://localhost:3000'}>
 							<Textarea id="settings-cors-origins" class="min-h-20 font-mono text-xs" placeholder={'https://example.com\nhttps://www.example.com'}
 								bind:value={corsOriginsText} aria-invalid={!!fieldErrors.cors_origins} aria-describedby="settings-cors-help" />
 							{#if fieldErrors.cors_origins}<p class="text-xs text-destructive">{fieldErrors.cors_origins}</p>{/if}
 						</SettingsRow>
 						{#if baseline?.public_api_enabled}
-							<SettingsRow label="Content endpoints">
+							<SettingsRow label="Content endpoints"
+								info={'Open either link to see the published content your website can fetch. Posts JSON lists articles. Pages JSON lists standalone pages such as About. Use page and per_page to load more results.'}
+								example={'/api/v1/posts?page=2&per_page=10'}>
 								<div class="flex flex-wrap items-center gap-2">
 									<Button variant="outline" size="sm" href="/api/v1/posts" target="_blank" rel="noopener noreferrer">Posts JSON</Button>
 									<Button variant="outline" size="sm" href="/api/v1/pages" target="_blank" rel="noopener noreferrer">Pages JSON</Button>
@@ -230,7 +235,9 @@
 
 					<SettingsSection title="Draft preview">
 						<SettingsRow label="Preview URL template" control="settings-preview-url-template"
-							hint={'Include {token} and {slug}. Use {collection} to distinguish posts from pages.'} hintId="settings-preview-help">
+							hint={'Include {token} and {slug}. Use {collection} to distinguish posts from pages.'} hintId="settings-preview-help"
+							info={'Use a preview route your website already handles. PocketPress replaces {token} with a temporary access code, {slug} with the entry’s URL name and {collection} with posts or pages. Keep the generated link private.'}
+							example={'https://example.com/preview/{collection}/{slug}?token={token}'}>
 							<Input id="settings-preview-url-template" class="font-mono text-xs" type="text" bind:value={previewUrlTemplate}
 								aria-invalid={!!fieldErrors.preview_url_template} aria-describedby="settings-preview-help settings-preview-example" />
 							<code id="settings-preview-example" class="block break-all text-[11px] leading-relaxed text-muted-foreground">https://example.com/api/preview?token={'{token}'}&slug={'{slug}'}</code>
@@ -240,19 +247,24 @@
 
 					<SettingsSection title="Feeds & sitemap">
 						<SettingsRow label="Post URL template" control="settings-post-url-template"
-							hint={'Include {slug}. Leave blank to disable post feeds.'} hintId="settings-post-url-help">
+							hint={'Include {slug}. Leave blank to disable post feeds.'} hintId="settings-post-url-help"
+							info={'Use the public address of a blog post and replace its last part with {slug}. PocketPress uses this pattern for RSS, Atom and the sitemap. Leave it empty to turn off post feeds.'}
+							example={'https://example.com/blog/{slug}\n→ https://example.com/blog/first-post'}>
 							<Input id="settings-post-url-template" class="font-mono text-xs" placeholder="https://example.com/blog/{'{slug}'}"
 								bind:value={postUrlTemplate} aria-invalid={!!fieldErrors.post_url_template} aria-describedby="settings-post-url-help" />
 							{#if fieldErrors.post_url_template}<p class="text-xs text-destructive">{fieldErrors.post_url_template}</p>{/if}
 						</SettingsRow>
 						<SettingsRow label="Page URL template" control="settings-page-url-template"
-							hint={'Include {slug} to add published pages to the sitemap.'} hintId="settings-page-url-help">
+							hint={'Include {slug} to add published pages to the sitemap.'} hintId="settings-page-url-help"
+							info={'Set the address pattern for standalone pages to include them in your sitemap. Replace the page name with {slug}. Leave this empty to omit pages from the sitemap.'}
+							example={'https://example.com/{slug}\n→ https://example.com/about'}>
 							<Input id="settings-page-url-template" class="font-mono text-xs" placeholder="https://example.com/{'{slug}'}"
 								bind:value={pageUrlTemplate} aria-invalid={!!fieldErrors.page_url_template} aria-describedby="settings-page-url-help" />
 							{#if fieldErrors.page_url_template}<p class="text-xs text-destructive">{fieldErrors.page_url_template}</p>{/if}
 						</SettingsRow>
 						{#if baseline?.public_api_enabled && (baseline.post_url_template || baseline.page_url_template)}
-							<SettingsRow label="Discovery links">
+							<SettingsRow label="Discovery links"
+								info={'Share the RSS or Atom URL with readers who want updates in a feed reader. Submit the sitemap URL to search engines so they can discover your published links. Save any template changes first.'}>
 								<div class="flex flex-wrap gap-2">
 									{#if baseline.post_url_template}
 										<Button variant="outline" size="sm" href="/api/v1/feed.xml" target="_blank" rel="noopener noreferrer">RSS feed</Button>

@@ -5,6 +5,8 @@
 	import Icon from '$lib/components/ui/icon/Icon.svelte';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Label } from '$lib/components/ui/label/index.js';
+	import Select from '$lib/components/ui/select/select.svelte';
+	import { expirationFor, expirationOptions } from './expiration';
 	import { ApiError, createAPIKey, type APIKey, type APIKeyPermission, type APIKeyScope } from '$lib/api';
 
 	let { permissions, disabled, onCreate }: {
@@ -24,7 +26,7 @@
 
 	let open = $state(false);
 	let name = $state('');
-	let expiry = $state('');
+	let expiry = $state('never');
 	let scopes = $state<APIKeyScope[]>(['content:read']);
 	let creating = $state(false);
 	let error = $state('');
@@ -48,7 +50,7 @@
 
 	function reset() {
 		name = '';
-		expiry = '';
+		expiry = 'never';
 		scopes = ['content:read'];
 		error = '';
 		fields = {};
@@ -66,7 +68,7 @@
 		try {
 			const { api_key, key } = await createAPIKey({
 				name: name.trim(), scopes,
-				...(expiry ? { expires_at: new Date(expiry).toISOString() } : {})
+				expires_at: expirationFor(expiry)
 			});
 			// Only the metadata goes back to the list. The secret lives in this dialog.
 			receipt = { name: api_key.name, key };
@@ -192,9 +194,12 @@
 							{#if fields.scopes}<p class="text-xs text-destructive">{fields.scopes}</p>{/if}
 						</fieldset>
 						<div class="space-y-1.5">
-							<Label for="key-expiry">Expiration <span class="font-normal text-muted-foreground">(optional, local time)</span></Label>
-							<Input id="key-expiry" type="datetime-local" bind:value={expiry} aria-invalid={!!fields.expires_at} />
-							{#if fields.expires_at}<p class="text-xs text-destructive">{fields.expires_at}</p>{/if}
+							<Label for="key-expiry">Expiration</Label>
+							<Select id="key-expiry" label="Expiration" value={expiry} items={expirationOptions}
+								triggerClass="w-full h-[var(--field-height)] text-[length:var(--control-font-size)]"
+								invalid={!!fields.expires_at} describedBy={fields.expires_at ? 'expiry-error' : undefined}
+								onValueChange={value => { if (value) expiry = value; }} />
+							{#if fields.expires_at}<p id="expiry-error" class="text-xs text-destructive">{fields.expires_at}</p>{/if}
 						</div>
 					</div>
 					<div class="shrink-0 space-y-3 border-t px-5 py-4">

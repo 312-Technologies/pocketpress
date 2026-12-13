@@ -246,6 +246,33 @@ describe('General settings page', () => {
 		expect(auth.adminTitle).toBe('New Admin Title');
 	});
 
+	it('explains each API setting without changing the form or saving it', async () => {
+		auth.user = OWNER;
+		const fetchMock = routedFetch({
+			'GET /api/admin/v1/settings': () => jsonResponse(200, true, {
+				settings: { ...SETTINGS, post_url_template: 'https://example.com/blog/{slug}' }
+			})
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		render(ApiPage);
+		const toggle = await screen.findByRole('checkbox', { name: 'Public API enabled' });
+		const controls = [
+			['Public API enabled', 'content:read'], ['CORS origins', 'http://localhost:3000'],
+			['Content endpoints', 'per_page=10'], ['Preview URL template', '{collection}'],
+			['Post URL template', '/blog/first-post'], ['Page URL template', '/about'],
+			['Discovery links', 'feed reader']
+		];
+		for (const [label, text] of controls) {
+			await fireEvent.click(screen.getByRole('button', { name: 'About ' + label }));
+			const help = await screen.findByRole('dialog', { name: label + ' help' });
+			expect(help).toHaveTextContent(text);
+			await fireEvent.click(within(help).getByRole('button', { name: 'Close help' }));
+			await waitFor(() => expect(help).not.toBeInTheDocument());
+		}
+		expect(toggle).toBeChecked();
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
 	it('sends cors_origins as a diffed array, one origin per textarea line', async () => {
 		auth.user = OWNER;
 		const fetchMock = routedFetch({
