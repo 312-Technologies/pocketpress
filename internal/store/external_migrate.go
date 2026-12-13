@@ -88,11 +88,11 @@ func applyExternal(ctx context.Context, db DBTX, engine string) ([]string, error
 }
 
 func execExternalMigration(ctx context.Context, db DBTX, engine string, migration migrations.Migration) error {
-	if engine != MySQL || migration.Version != "0002_editorial_features" {
+	if engine != MySQL || (migration.Version != "0002_editorial_features" && migration.Version != "0023_template_field_rules") {
 		_, err := db.ExecContext(ctx, migration.Up)
 		return err
 	}
-	// This migration contains only individual DDL and backfill statements.
+	// These migrations contain only individual DDL and backfill statements.
 	// MySQL commits DDL implicitly, so a retry can encounter existing columns and indexes.
 	for stmt := range strings.SplitSeq(migration.Up, ";") {
 		stmt = strings.TrimSpace(stmt)
