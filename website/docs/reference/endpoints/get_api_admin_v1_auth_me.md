@@ -2,7 +2,7 @@
 
 GET /api/admin/v1/auth/me
 
-Access: Admin session
+Access: Admin session or API key with account:read
 
 ## Request
 

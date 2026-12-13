@@ -2,7 +2,7 @@
 
 Replace the complete draft definition
 
-Access: Admin session
+Access: Admin session or API key with forms:write
 
 ## Request
 

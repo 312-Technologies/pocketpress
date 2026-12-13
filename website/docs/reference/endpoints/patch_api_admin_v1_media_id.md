@@ -2,7 +2,7 @@
 
 PATCH /api/admin/v1/media/{id}
 
-Access: Admin session
+Access: Admin session or API key with media:write
 
 ## Request
 

@@ -2,7 +2,7 @@
 
 DELETE /api/admin/v1/api-keys/{id}
 
-Access: Owner session
+Access: Owner session or API key with keys:delete
 
 ## Request
 

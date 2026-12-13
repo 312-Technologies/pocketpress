@@ -2,7 +2,7 @@
 
 Search Unsplash or omit the query for recent photos
 
-Access: Admin session
+Access: Admin session or API key with media:read
 
 ## Request
 

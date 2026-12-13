@@ -2,7 +2,7 @@
 
 DELETE /api/admin/v1/agent-keys/{id}
 
-Access: Owner session
+Access: Owner session or API key with keys:revoke
 
 ## Request
 

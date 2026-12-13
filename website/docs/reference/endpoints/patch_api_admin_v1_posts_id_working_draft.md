@@ -2,13 +2,13 @@
 
 Save changes without changing the published entry. Use If-None-Match: * for the first copy or If-Match for an existing copy.
 
-Access: Admin session
+Access: Admin session or API key with draft:write
 
 ## Request
 
 ```http
 PATCH /api/admin/v1/posts/{id}/working-draft
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 If-Match: "<current-draft-etag>"
 

@@ -2,13 +2,13 @@
 
 Publish a saved draft when review policy allows it
 
-Access: Admin session
+Access: Admin session or API key with content:publish
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/publish
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json

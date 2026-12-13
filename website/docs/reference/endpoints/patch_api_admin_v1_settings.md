@@ -2,7 +2,7 @@
 
 Update site settings, publishing languages or review policy
 
-Access: Owner session
+Access: Owner session or API key with settings:write
 
 ## Request
 

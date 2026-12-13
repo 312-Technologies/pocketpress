@@ -2,7 +2,7 @@
 
 Rename a folder or move its subtree to a new parent
 
-Access: Admin session
+Access: Admin session or API key with media:write
 
 ## Request
 

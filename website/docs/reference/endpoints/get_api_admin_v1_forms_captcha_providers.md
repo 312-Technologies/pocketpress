@@ -2,7 +2,7 @@
 
 List configured CAPTCHA providers and their public widget keys
 
-Access: Admin session
+Access: Admin session or API key with forms:read
 
 ## Request
 

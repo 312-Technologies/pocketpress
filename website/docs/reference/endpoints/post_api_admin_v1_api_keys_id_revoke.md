@@ -2,7 +2,7 @@
 
 POST /api/admin/v1/api-keys/{id}/revoke
 
-Access: Owner session
+Access: Owner session or API key with keys:revoke
 
 ## Request
 

@@ -2,13 +2,13 @@
 
 Replace Analytics settings as the site owner
 
-Access: Owner session
+Access: Owner session or API key with analytics:write
 
 ## Request
 
 ```http
 PUT /api/admin/v1/analytics/settings
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {

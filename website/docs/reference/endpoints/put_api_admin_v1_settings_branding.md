@@ -2,7 +2,7 @@
 
 PUT /api/admin/v1/settings/branding
 
-Access: Owner session
+Access: Owner session or API key with settings:write
 
 ## Request
 

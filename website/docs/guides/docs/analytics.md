@@ -39,7 +39,7 @@ Keep private information out of public paths. Omit the script from private pages
 
 Behind a reverse proxy, set `PP_TRUSTED_PROXIES` to the actual trusted proxy addresses or CIDRs. Country defaults to Unknown. Only turn on the Cloudflare setting when a trusted proxy supplies `CF-IPCountry` and strips or replaces client-supplied values. No external geolocation lookup is made.
 
-Only the owner can change collection settings. Signed-in team members can view reports. **Disable** rejects new events and keeps history for the selected origin. An hourly cleanup removes events older than 60 days. Remove the script as well to stop browser requests. Browser origin checks, duplicate suppression, bot filtering and rate limits reduce noise. Treat reports as estimates, since a public collector cannot prove a visit came from a person.
+The owner can change collection settings and delegate this with an `analytics:write` key. Signed-in team members and keys with `analytics:read` can view reports. **Disable** rejects new events and keeps history for the selected origin. An hourly cleanup removes events older than 60 days. Remove the script as well to stop browser requests. Browser origin checks, duplicate suppression, bot filtering and rate limits reduce noise. Treat reports as estimates, since a public collector cannot prove a visit came from a person.
 
 ## HTTP API
 

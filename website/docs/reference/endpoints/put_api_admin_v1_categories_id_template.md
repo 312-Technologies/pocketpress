@@ -2,7 +2,7 @@
 
 Set the default post template for a category. Send an empty template_id to clear it.
 
-Access: Owner session
+Access: Owner session or API key with taxonomy:write
 
 ## Request
 

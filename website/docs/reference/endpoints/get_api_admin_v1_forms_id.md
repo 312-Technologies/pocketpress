@@ -2,7 +2,7 @@
 
 Read a form including its current draft
 
-Access: Admin session
+Access: Admin session or API key with forms:read
 
 ## Request
 

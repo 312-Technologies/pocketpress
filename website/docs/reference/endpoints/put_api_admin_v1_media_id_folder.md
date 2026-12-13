@@ -2,7 +2,7 @@
 
 Move a file into a folder or back to the root
 
-Access: Admin session
+Access: Admin session or API key with media:write
 
 ## Request
 

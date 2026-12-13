@@ -2,13 +2,13 @@
 
 GET /api/admin/v1/posts/{id}/review
 
-Access: Admin session
+Access: Admin session or API key with draft:read
 
 ## Request
 
 ```http
 GET /api/admin/v1/posts/{id}/review
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json

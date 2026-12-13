@@ -2,7 +2,7 @@
 
 Upload an image to the root or a specified folder
 
-Access: Admin session
+Access: Admin session or API key with media:write
 
 ## Request
 

@@ -2,7 +2,7 @@
 
 List post and page templates. Filter the returned templates by kind.
 
-Access: Admin session
+Access: Admin session or API key with templates:read
 
 ## Request
 

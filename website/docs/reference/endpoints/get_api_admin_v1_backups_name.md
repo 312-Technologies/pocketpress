@@ -2,13 +2,13 @@
 
 GET /api/admin/v1/backups/{name}
 
-Access: Owner session
+Access: Owner session or API key with backups:download
 
 ## Request
 
 ```http
 GET /api/admin/v1/backups/{name}
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/zip

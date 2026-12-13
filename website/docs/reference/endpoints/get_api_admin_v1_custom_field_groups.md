@@ -2,7 +2,7 @@
 
 GET /api/admin/v1/custom-field-groups
 
-Access: Admin session
+Access: Admin session or API key with templates:read
 
 ## Request
 

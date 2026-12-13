@@ -2,7 +2,7 @@
 
 POST /api/admin/v1/api-keys
 
-Access: Owner session
+Access: Owner session or API key with keys:create (explicit subset of parent grants, no further delegation)
 
 ## Request
 
@@ -12,10 +12,11 @@ Cookie: pp_session=EXAMPLE_SESSION
 Content-Type: application/json
 
 {
-  "name": "CI reader",
+  "name": "Blog publisher",
   "scopes": [
-    "content:read",
-    "preview:read"
+    "draft:read",
+    "draft:write",
+    "content:publish"
   ]
 }
 ```
@@ -26,11 +27,12 @@ Content-Type: application/json
 {
   "api_key": {
     "id": "01a2639a-495c-7e15-8cff-ce884dd95e45",
-    "name": "CI reader",
+    "name": "Blog publisher",
     "prefix": "EXAMPLE_PREFIX",
     "scopes": [
-      "content:read",
-      "preview:read"
+      "draft:read",
+      "draft:write",
+      "content:publish"
     ],
     "expires_at": null,
     "last_used_at": null,

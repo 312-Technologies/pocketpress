@@ -96,6 +96,17 @@ const { data: entries } = await page.json();</code></pre>
   ] }
 ]</code></pre>
         <p>Switch on <code>type</code> to choose a frontend component. Headings carry <code>tag</code>, images carry <code>src</code> and <code>altText</code>, links carry <code>url</code>, and forms carry <code>slug</code>. Lexical text formatting is a bitmask, so <code>format &amp; 1</code> detects bold text. Render text as text nodes.</p>
+        <h3 id="series-bookmarks">Link articles in a series</h3>
+        <p>In the editor, choose <strong>Bookmark card</strong> or type <code>/bookmark</code>. Search published posts or enter a link. The post URL template in Settings fills in the address when available. Choose a previous, next or overview label, or write your own. Select the inserted card to edit or remove it.</p>
+        <pre><code data-lang="json">{
+  "type": "bookmark",
+  "version": 1,
+  "label": "Next part",
+  "title": "Designing the first screen",
+  "description": "A practical guide to empty states.",
+  "url": "/blog/first-screen"
+}</code></pre>
+        <p>Render the card as a link with the title as its accessible name. The label and description can be empty. Check that the URL is present and safe before linking. The card stores a snapshot, so update it if the destination changes. HTML consumers can style <code>aside.pp-bookmark</code>.</p>
         <p>The same option works for authorized post and page previews. With the SDK, use <code>blog.posts.get(slug, { includeBlocks: true })</code>. For older HTML imports, PocketPress converts the markup it recognizes. Use <code>content_html</code> when you need the full sanitized HTML.</p>
       </section>
       <section id="forms"><h2>Render a published form</h2>
@@ -114,13 +125,40 @@ for (const field of form.fields) {
         <p>Analytics is off by default. In <strong>Analytics → Settings</strong>, the site owner can enable collection and set the exact public origin, such as <code>https://example.com</code>. Add this script once to the shared head of your reader site. Replace the host with your PocketPress instance.</p>
         <pre><code data-lang="html">&lt;script defer crossorigin="anonymous" src="https://press.example.com/analytics.js"&gt;&lt;/script&gt;</code></pre>
         <p>The tracker follows browser navigation, including client-side route changes. Content API requests alone never count as visits. For custom routes, set <code>data-pp-content-id</code> on the article to the published entry ID. Omit the script on private pages.</p>
-        <p>The <a href="/docs/reference/#post_api_v1_analytics_collect">collector</a> checks the frontend origin. A 204 response can also mean the event was filtered or already counted. Admin reports require a signed-in session. Keep session cookies out of frontend code.</p>
+        <p>The <a href="/docs/reference/#post_api_v1_analytics_collect">collector</a> checks the frontend origin. A 204 response can also mean the event was filtered or already counted. Admin reports accept a signed-in session or a server-side key with <code>analytics:read</code>. Keep session cookies out of frontend code.</p>
         <pre><code data-lang="http">GET /api/admin/v1/analytics/overview?range=7d&amp;path=%2Fblog%2Fhello HTTP/1.1
 Cookie: pp_session=EXAMPLE_SESSION</code></pre>
         <p>Choose <code>24h</code>, <code>7d</code> or <code>30d</code>. Compare <code>current</code> and <code>previous</code>, chart <code>points</code> and use the exact keys in <code>panels</code> to filter both <a href="/docs/reference/#get_api_admin_v1_analytics_overview">overview</a> and <a href="/docs/reference/#get_api_admin_v1_analytics_realtime">realtime</a>. Online counts cover the last five minutes. See the <a href="/docs/guides/docs/analytics.md">Analytics guide</a> for visitor estimates, retention and proxy configuration.</p>
       </section>
       <section id="publishing"><h2>Publish or save a draft</h2>
         <p>Review is optional and off by default. In the editor, <strong>Publish</strong> saves and publishes a new entry in one click. <strong>Update</strong> publishes edits to a live entry. <strong>Save draft</strong> keeps the public version unchanged.</p>
+        <p>In <strong>Settings → API keys</strong>, choose <strong>Publisher</strong> and create a key. Store it as <code>POCKETPRESS_API_KEY</code> on your server. To grant only the actions below, select <code>draft:write</code> and <code>content:publish</code>. Add <code>draft:read</code> to list or retrieve drafts. Existing read keys keep their original permissions.</p>
+        <pre><code data-lang="bash">base="$POCKETPRESS_URL/api/admin/v1"
+auth="Authorization: Bearer $POCKETPRESS_API_KEY"
+curl -fsS "$base/posts" -H "$auth" -H 'Content-Type: application/json' \
+  -d '{"kind":"post","title":"First update","content_html":"&lt;p&gt;Hello!&lt;/p&gt;"}'</code></pre>
+        <p>Use <code>"kind":"page"</code> for a page. Both start as drafts. Set <code>POST_ID</code> to the returned <code>post.id</code>, then choose one action.</p>
+        <pre><code data-lang="bash"># Publish now
+curl -fsS -X POST "$base/posts/$POST_ID/publish" -H "$auth"
+
+# Or schedule the draft for a future time in UTC
+curl -fsS "$base/posts/$POST_ID/schedule" -H "$auth" \
+  -H 'Content-Type: application/json' -d '{"scheduled_for":"2030-01-15T08:00:00Z"}'</code></pre>
+        <p>Use <strong>Draft writer</strong> to prepare content without publishing. Editing a live entry directly requires both <code>draft:write</code> and <code>content:publish</code>. Deleting entries requires <code>content:delete</code>. The <a href="/docs/reference/">API reference</a> lists all required permissions per operation. An invalid, expired or revoked key returns 401. Missing permissions return 403.</p>
+        <h3 id="management-keys">Manage your installation</h3>
+        <p>In <strong>Settings → API keys</strong>, expand <strong>Administration · sensitive</strong>. These permissions are off in every preset. Use a separate, short-lived server key per task. Never include a key in browser code.</p>
+        <ul>
+          <li><strong>Accounts.</strong> Use <code>account:read</code> and <code>account:write</code> for the issuing owner’s profile. Use <code>users:read</code> for team and invitation lists, <code>users:write</code> to create or deactivate editors, and <code>invitations:write</code> to invite editors. Editors can publish independently. Changes to sign-in details and owner roles require a session.</li>
+          <li><strong>Keys.</strong> Use <code>keys:read</code> for metadata, <code>keys:create</code> to delegate explicit permissions, <code>keys:revoke</code> to revoke API or agent keys, and <code>keys:delete</code> to permanently remove API keys. Child keys cannot grant access to others, exceed their parent’s permissions or outlive it. Revoking the parent disables its children. Agent keys work under <code>/api/agent/v1</code>.</li>
+          <li><strong>SQLite backups.</strong> Separate <code>backups:create</code>, <code>backups:read</code> and <code>backups:download</code>. A downloaded ZIP can contain private content, accounts and secrets. Protect archives like production data.</li>
+          <li><strong>Database.</strong> Use <code>database:read</code> for engine and trial status. Only supported trial installations can use <code>database:claim</code> to request a transfer code. Completing the transfer invalidates the old password. Update <code>PP_POSTGRES_URL</code> before restarting.</li>
+        </ul>
+        <pre><code data-lang="bash"># Inspect the database engine (database:read)
+curl -fsS "$base/settings/database" -H "$auth"
+
+# Create a SQLite backup without downloading it (backups:create)
+curl -fsS "$base/backups" -H "$auth" -H 'Content-Type: application/json' -d '{}'</code></pre>
+        <h3>Update a published entry</h3>
         <p>When using the Admin API, first save the post or page. Then call <a href="/docs/reference/#post_api_admin_v1_posts_id_publish">POST /api/admin/v1/posts/{id}/publish</a>. For an already published entry, <a href="/docs/reference/#patch_api_admin_v1_posts_id_working_draft">save a working draft</a> and pass its latest <code>ETag</code> in <code>If-Match</code> when you <a href="/docs/reference/#post_api_admin_v1_posts_id_working_draft_publish">publish the changes</a>. On 412, fetch the current version and reconcile the edits.</p>
         <p>Owners can enable <code>require_review_before_publish</code> in <strong>Settings → General</strong>. With this option enabled, <a href="/docs/reference/#post_api_admin_v1_posts_id_review_submit">submit the saved version for review</a>. A reviewer can <a href="/docs/reference/#post_api_admin_v1_posts_id_review_publish">approve and publish</a> that version.</p>
       </section>

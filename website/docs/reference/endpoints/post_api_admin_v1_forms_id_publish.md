@@ -2,7 +2,7 @@
 
 Publish the current draft, replacing any live definition
 
-Access: Admin session
+Access: Admin session or API key with forms:write
 
 ## Request
 

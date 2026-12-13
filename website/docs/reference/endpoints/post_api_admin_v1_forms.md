@@ -2,7 +2,7 @@
 
 Create a draft form
 
-Access: Admin session
+Access: Admin session or API key with forms:write
 
 ## Request
 

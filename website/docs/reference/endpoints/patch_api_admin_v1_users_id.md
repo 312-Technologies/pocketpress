@@ -2,13 +2,13 @@
 
 PATCH /api/admin/v1/users/{id}
 
-Access: Owner session
+Access: Owner session or API key with users:write (editors only)
 
 ## Request
 
 ```http
 PATCH /api/admin/v1/users/{id}
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {

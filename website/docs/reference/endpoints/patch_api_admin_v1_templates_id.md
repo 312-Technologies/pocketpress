@@ -2,7 +2,7 @@
 
 Edit template content or field rules without changing its kind
 
-Access: Admin session
+Access: Admin session or API key with templates:write
 
 ## Request
 

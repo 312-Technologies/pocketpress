@@ -2,13 +2,13 @@
 
 POST /api/admin/v1/users
 
-Access: Owner session
+Access: Owner session or API key with users:write (editors only)
 
 ## Request
 
 ```http
 POST /api/admin/v1/users
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {

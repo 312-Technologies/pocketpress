@@ -2,7 +2,7 @@
 
 Read connection settings, notification rules and active storage without credentials
 
-Access: Owner session
+Access: Owner session or API key with integrations:read
 
 ## Request
 

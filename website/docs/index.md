@@ -1,4 +1,4 @@
-Developer documentation · v0.1.0-beta.11+ce41d68
+Developer documentation · v0.1.0-beta.11+132faf6
 
 # Content API
 
@@ -97,6 +97,23 @@ For a heading followed by a paragraph, the `blocks` field looks like this:
 
 Switch on `type` to choose a frontend component. Headings carry `tag`, images carry `src` and `altText`, links carry `url`, and forms carry `slug`. Lexical text formatting is a bitmask, so `format & 1` detects bold text. Render text as text nodes.
 
+### Link articles in a series
+
+In the editor, choose **Bookmark card** or type `/bookmark`. Search published posts or enter a link. The post URL template in Settings fills in the address when available. Choose a previous, next or overview label, or write your own. Select the inserted card to edit or remove it.
+
+```json
+{
+  "type": "bookmark",
+  "version": 1,
+  "label": "Next part",
+  "title": "Designing the first screen",
+  "description": "A practical guide to empty states.",
+  "url": "/blog/first-screen"
+}
+```
+
+Render the card as a link with the title as its accessible name. The label and description can be empty. Check that the URL is present and safe before linking. The card stores a snapshot, so update it if the destination changes. HTML consumers can style `aside.pp-bookmark`.
+
 The same option works for authorized post and page previews. With the SDK, use `blog.posts.get(slug, { includeBlocks: true })`. For older HTML imports, PocketPress converts the markup it recognizes. Use `content_html` when you need the full sanitized HTML.
 
 ## Render a published form
@@ -127,7 +144,7 @@ Analytics is off by default. In **Analytics → Settings**, the site owner can e
 
 The tracker follows browser navigation, including client-side route changes. Content API requests alone never count as visits. For custom routes, set `data-pp-content-id` on the article to the published entry ID. Omit the script on private pages.
 
-The [collector](https://pocketpress.312.sh/docs/reference/#post_api_v1_analytics_collect) checks the frontend origin. A 204 response can also mean the event was filtered or already counted. Admin reports require a signed-in session. Keep session cookies out of frontend code.
+The [collector](https://pocketpress.312.sh/docs/reference/#post_api_v1_analytics_collect) checks the frontend origin. A 204 response can also mean the event was filtered or already counted. Admin reports accept a signed-in session or a server-side key with `analytics:read`. Keep session cookies out of frontend code.
 
 ```http
 GET /api/admin/v1/analytics/overview?range=7d&path=%2Fblog%2Fhello HTTP/1.1
@@ -139,6 +156,47 @@ Choose `24h`, `7d` or `30d`. Compare `current` and `previous`, chart `points` an
 ## Publish or save a draft
 
 Review is optional and off by default. In the editor, **Publish** saves and publishes a new entry in one click. **Update** publishes edits to a live entry. **Save draft** keeps the public version unchanged.
+
+In **Settings → API keys**, choose **Publisher** and create a key. Store it as `POCKETPRESS_API_KEY` on your server. To grant only the actions below, select `draft:write` and `content:publish`. Add `draft:read` to list or retrieve drafts. Existing read keys keep their original permissions.
+
+```bash
+base="$POCKETPRESS_URL/api/admin/v1"
+auth="Authorization: Bearer $POCKETPRESS_API_KEY"
+curl -fsS "$base/posts" -H "$auth" -H 'Content-Type: application/json' \
+  -d '{"kind":"post","title":"First update","content_html":"<p>Hello!</p>"}'
+```
+
+Use `"kind":"page"` for a page. Both start as drafts. Set `POST_ID` to the returned `post.id`, then choose one action.
+
+```bash
+# Publish now
+curl -fsS -X POST "$base/posts/$POST_ID/publish" -H "$auth"
+
+# Or schedule the draft for a future time in UTC
+curl -fsS "$base/posts/$POST_ID/schedule" -H "$auth" \
+  -H 'Content-Type: application/json' -d '{"scheduled_for":"2030-01-15T08:00:00Z"}'
+```
+
+Use **Draft writer** to prepare content without publishing. Editing a live entry directly requires both `draft:write` and `content:publish`. Deleting entries requires `content:delete`. The [API reference](https://pocketpress.312.sh/docs/reference/) lists all required permissions per operation. An invalid, expired or revoked key returns 401. Missing permissions return 403.
+
+### Manage your installation
+
+In **Settings → API keys**, expand **Administration · sensitive**. These permissions are off in every preset. Use a separate, short-lived server key per task. Never include a key in browser code.
+
+* **Accounts.** Use `account:read` and `account:write` for the issuing owner’s profile. Use `users:read` for team and invitation lists, `users:write` to create or deactivate editors, and `invitations:write` to invite editors. Editors can publish independently. Changes to sign-in details and owner roles require a session.
+* **Keys.** Use `keys:read` for metadata, `keys:create` to delegate explicit permissions, `keys:revoke` to revoke API or agent keys, and `keys:delete` to permanently remove API keys. Child keys cannot grant access to others, exceed their parent’s permissions or outlive it. Revoking the parent disables its children. Agent keys work under `/api/agent/v1`.
+* **SQLite backups.** Separate `backups:create`, `backups:read` and `backups:download`. A downloaded ZIP can contain private content, accounts and secrets. Protect archives like production data.
+* **Database.** Use `database:read` for engine and trial status. Only supported trial installations can use `database:claim` to request a transfer code. Completing the transfer invalidates the old password. Update `PP_POSTGRES_URL` before restarting.
+
+```bash
+# Inspect the database engine (database:read)
+curl -fsS "$base/settings/database" -H "$auth"
+
+# Create a SQLite backup without downloading it (backups:create)
+curl -fsS "$base/backups" -H "$auth" -H 'Content-Type: application/json' -d '{}'
+```
+
+### Update a published entry
 
 When using the Admin API, first save the post or page. Then call [POST /api/admin/v1/posts/{id}/publish](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_posts_id_publish). For an already published entry, [save a working draft](https://pocketpress.312.sh/docs/reference/#patch_api_admin_v1_posts_id_working_draft) and pass its latest `ETag` in `If-Match` when you [publish the changes](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_posts_id_working_draft_publish). On 412, fetch the current version and reconcile the edits.
 
@@ -183,7 +241,7 @@ A `404` with `error.code` set to `api_disabled` means the public API is off or s
 
 ## Use the TypeScript SDK
 
-From a checkout of [the documented revision](https://github.com/312-Technologies/pocketpress/tree/ce41d68a510db04fe99442389eb3ec694c89ef16), build and pack the SDK. Then install the resulting tarball in your frontend project.
+From a checkout of [the documented revision](https://github.com/312-Technologies/pocketpress/tree/132faf67d462d50f27894f7d66aa4aff6260abc8), build and pack the SDK. Then install the resulting tarball in your frontend project.
 
 ```bash
 npm ci --prefix sdk

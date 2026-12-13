@@ -2,7 +2,7 @@
 
 POST /api/admin/v1/agent-keys
 
-Access: Owner session
+Access: Owner session or API key with keys:create (explicit subset of parent grants, no further delegation)
 
 ## Request
 

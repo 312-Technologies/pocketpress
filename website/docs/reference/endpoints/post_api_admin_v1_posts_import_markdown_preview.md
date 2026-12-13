@@ -2,13 +2,13 @@
 
 POST /api/admin/v1/posts/import/markdown/preview
 
-Access: Admin session
+Access: Admin session or API key with content:import
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/import/markdown/preview
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {

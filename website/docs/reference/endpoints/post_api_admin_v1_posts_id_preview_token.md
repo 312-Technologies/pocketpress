@@ -2,13 +2,13 @@
 
 POST /api/admin/v1/posts/{id}/preview-token
 
-Access: Admin session
+Access: Admin session or API key with preview:read + draft:read
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/preview-token
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json

@@ -2,7 +2,7 @@
 
 Delete one response belonging to the specified form
 
-Access: Admin session
+Access: Admin session or API key with submissions:delete
 
 ## Request
 

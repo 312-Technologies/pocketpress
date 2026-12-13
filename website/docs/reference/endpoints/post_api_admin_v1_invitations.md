@@ -2,7 +2,7 @@
 
 Invite an owner or editor
 
-Access: Owner session
+Access: Owner session or API key with invitations:write (editors only)
 
 ## Request
 

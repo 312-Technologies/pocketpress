@@ -2,7 +2,7 @@
 
 Set team notifications and visitor confirmations independently
 
-Access: Owner session
+Access: Owner session or API key with integrations:write
 
 ## Request
 

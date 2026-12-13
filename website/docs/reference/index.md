@@ -1,14 +1,14 @@
-API v1 · v0.1.0-beta.11+ce41d68
+API v1 · v0.1.0-beta.11+132faf6
 
 # API Reference
 
 Find a route, its access requirements and an example exchange. Replace path parameters and example credentials with values from your instance.
 
-[OpenAPI 3.1](https://pocketpress.312.sh/docs/reference/openapi.yaml) · [Example data](https://pocketpress.312.sh/docs/reference/examples.json) · [API source ↗](https://github.com/312-Technologies/pocketpress/tree/ce41d68a510db04fe99442389eb3ec694c89ef16/api)
+[OpenAPI 3.1](https://pocketpress.312.sh/docs/reference/openapi.yaml) · [Example data](https://pocketpress.312.sh/docs/reference/examples.json) · [API source ↗](https://github.com/312-Technologies/pocketpress/tree/132faf67d462d50f27894f7d66aa4aff6260abc8/api)
 
 ## Reading the examples
 
-Content reads return published entries. With the public API switched off, send a server-side `Authorization: Bearer` credential with `content:read`. Admin operations use the session cookie from login. Agent operations use an agent key with the scope shown for each route.
+Content reads return published entries. With the public API switched off, send a server-side `Authorization: Bearer` credential with `content:read`. Admin operations accept a signed-in session or, where listed, a [server-side API key](https://pocketpress.312.sh/docs/#publishing) with every permission shown. Send one credential per request. Agent operations use an agent key with the scope shown for each route.
 
 For a lightweight archive use `?view=summary&page=1&per_page=20`. Post, page and scoped post lists accept both `search` and `q`. On author, category and tag collections, add `page` or `per_page` to opt into pagination.
 
@@ -297,6 +297,10 @@ Most API errors include a machine-readable code. The Analytics collector returns
 [PATCH /api/admin/v1/settings](https://pocketpress.312.sh/docs/reference/endpoints/patch_api_admin_v1_settings.md)
 
 [PUT /api/admin/v1/settings/branding](https://pocketpress.312.sh/docs/reference/endpoints/put_api_admin_v1_settings_branding.md)
+
+[GET /api/admin/v1/settings/database](https://pocketpress.312.sh/docs/reference/endpoints/get_api_admin_v1_settings_database.md)
+
+[POST /api/admin/v1/settings/database/trial/claim](https://pocketpress.312.sh/docs/reference/endpoints/post_api_admin_v1_settings_database_trial_claim.md)
 
 [POST /api/admin/v1/setup](https://pocketpress.312.sh/docs/reference/endpoints/post_api_admin_v1_setup.md)
 

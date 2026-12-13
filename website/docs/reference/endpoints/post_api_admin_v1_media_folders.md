@@ -2,7 +2,7 @@
 
 Create a folder in the root or an existing folder
 
-Access: Admin session
+Access: Admin session or API key with media:write
 
 ## Request
 

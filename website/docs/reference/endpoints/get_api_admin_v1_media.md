@@ -2,7 +2,7 @@
 
 List media across the library or in a single folder
 
-Access: Admin session
+Access: Admin session or API key with media:read
 
 ## Request
 

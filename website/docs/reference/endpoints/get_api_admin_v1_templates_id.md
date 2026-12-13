@@ -2,7 +2,7 @@
 
 Read a template including its content kind
 
-Access: Admin session
+Access: Admin session or API key with templates:read
 
 ## Request
 

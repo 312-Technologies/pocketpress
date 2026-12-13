@@ -2,13 +2,13 @@
 
 PATCH /api/admin/v1/posts/{id}
 
-Access: Admin session
+Access: Admin session or API key with draft:write (also content:publish outside drafts)
 
 ## Request
 
 ```http
 PATCH /api/admin/v1/posts/{id}
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {

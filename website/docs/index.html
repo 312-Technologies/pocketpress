@@ -230,7 +230,7 @@ SOFTWARE.
       <a href="/docs/reference/">API Reference</a>
     </nav></aside>
     <article id="content">
-      <div class="intro"><small>Developer documentation · v0.1.0-beta.11+ce41d68</small>
+      <div class="intro"><small>Developer documentation · v0.1.0-beta.11+132faf6</small>
         <h1>Content API</h1>
         <p>Write in PocketPress and render the result on your own site. Your frontend can read published content from any PocketPress instance over HTTP.</p>
         <a class="reference-cta" href="/docs/reference/">Browse API Reference <span aria-hidden="true">→</span></a>
@@ -295,6 +295,17 @@ curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;<
 <span class="w">  </span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
 <span class="p">]</span></code></pre>
         <p>Switch on <code>type</code> to choose a frontend component. Headings carry <code>tag</code>, images carry <code>src</code> and <code>altText</code>, links carry <code>url</code>, and forms carry <code>slug</code>. Lexical text formatting is a bitmask, so <code>format &amp; 1</code> detects bold text. Render text as text nodes.</p>
+        <h3 id="series-bookmarks">Link articles in a series</h3>
+        <p>In the editor, choose <strong>Bookmark card</strong> or type <code>/bookmark</code>. Search published posts or enter a link. The post URL template in Settings fills in the address when available. Choose a previous, next or overview label, or write your own. Select the inserted card to edit or remove it.</p>
+        <pre><code data-lang="json"><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;bookmark&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Next part&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Designing the first screen&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;A practical guide to empty states.&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/blog/first-screen&quot;</span>
+<span class="p">}</span></code></pre>
+        <p>Render the card as a link with the title as its accessible name. The label and description can be empty. Check that the URL is present and safe before linking. The card stores a snapshot, so update it if the destination changes. HTML consumers can style <code>aside.pp-bookmark</code>.</p>
         <p>The same option works for authorized post and page previews. With the SDK, use <code>blog.posts.get(slug, { includeBlocks: true })</code>. For older HTML imports, PocketPress converts the markup it recognizes. Use <code>content_html</code> when you need the full sanitized HTML.</p>
       </section>
       <section id="forms"><h2>Render a published form</h2>
@@ -313,13 +324,40 @@ curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;<
         <p>Analytics is off by default. In <strong>Analytics → Settings</strong>, the site owner can enable collection and set the exact public origin, such as <code>https://example.com</code>. Add this script once to the shared head of your reader site. Replace the host with your PocketPress instance.</p>
         <pre><code data-lang="html"><span class="p">&lt;</span><span class="nt">script</span> <span class="na">defer</span> <span class="na">crossorigin</span><span class="o">=</span><span class="s">&quot;anonymous&quot;</span> <span class="na">src</span><span class="o">=</span><span class="s">&quot;https://press.example.com/analytics.js&quot;</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span></code></pre>
         <p>The tracker follows browser navigation, including client-side route changes. Content API requests alone never count as visits. For custom routes, set <code>data-pp-content-id</code> on the article to the published entry ID. Omit the script on private pages.</p>
-        <p>The <a href="/docs/reference/#post_api_v1_analytics_collect">collector</a> checks the frontend origin. A 204 response can also mean the event was filtered or already counted. Admin reports require a signed-in session. Keep session cookies out of frontend code.</p>
+        <p>The <a href="/docs/reference/#post_api_v1_analytics_collect">collector</a> checks the frontend origin. A 204 response can also mean the event was filtered or already counted. Admin reports accept a signed-in session or a server-side key with <code>analytics:read</code>. Keep session cookies out of frontend code.</p>
         <pre><code data-lang="http"><span class="nf">GET</span> <span class="nn">/api/admin/v1/analytics/overview?range=7d&amp;path=%2Fblog%2Fhello</span> <span class="kr">HTTP</span><span class="o">/</span><span class="m">1.1</span>
 <span class="na">Cookie</span><span class="o">:</span> <span class="l">pp_session=EXAMPLE_SESSION</span></code></pre>
         <p>Choose <code>24h</code>, <code>7d</code> or <code>30d</code>. Compare <code>current</code> and <code>previous</code>, chart <code>points</code> and use the exact keys in <code>panels</code> to filter both <a href="/docs/reference/#get_api_admin_v1_analytics_overview">overview</a> and <a href="/docs/reference/#get_api_admin_v1_analytics_realtime">realtime</a>. Online counts cover the last five minutes. See the <a href="/docs/guides/docs/analytics.md">Analytics guide</a> for visitor estimates, retention and proxy configuration.</p>
       </section>
       <section id="publishing"><h2>Publish or save a draft</h2>
         <p>Review is optional and off by default. In the editor, <strong>Publish</strong> saves and publishes a new entry in one click. <strong>Update</strong> publishes edits to a live entry. <strong>Save draft</strong> keeps the public version unchanged.</p>
+        <p>In <strong>Settings → API keys</strong>, choose <strong>Publisher</strong> and create a key. Store it as <code>POCKETPRESS_API_KEY</code> on your server. To grant only the actions below, select <code>draft:write</code> and <code>content:publish</code>. Add <code>draft:read</code> to list or retrieve drafts. Existing read keys keep their original permissions.</p>
+        <pre><code data-lang="bash"><span class="nv">base</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$POCKETPRESS_URL</span><span class="s2">/api/admin/v1&quot;</span>
+<span class="nv">auth</span><span class="o">=</span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$POCKETPRESS_API_KEY</span><span class="s2">&quot;</span>
+curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$base</span><span class="s2">/posts&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$auth</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;kind&quot;:&quot;post&quot;,&quot;title&quot;:&quot;First update&quot;,&quot;content_html&quot;:&quot;&lt;p&gt;Hello!&lt;/p&gt;&quot;}&#39;</span></code></pre>
+        <p>Use <code>"kind":"page"</code> for a page. Both start as drafts. Set <code>POST_ID</code> to the returned <code>post.id</code>, then choose one action.</p>
+        <pre><code data-lang="bash"><span class="c1"># Publish now</span>
+curl<span class="w"> </span>-fsS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$base</span><span class="s2">/posts/</span><span class="nv">$POST_ID</span><span class="s2">/publish&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$auth</span><span class="s2">&quot;</span>
+
+<span class="c1"># Or schedule the draft for a future time in UTC</span>
+curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$base</span><span class="s2">/posts/</span><span class="nv">$POST_ID</span><span class="s2">/schedule&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$auth</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;scheduled_for&quot;:&quot;2030-01-15T08:00:00Z&quot;}&#39;</span></code></pre>
+        <p>Use <strong>Draft writer</strong> to prepare content without publishing. Editing a live entry directly requires both <code>draft:write</code> and <code>content:publish</code>. Deleting entries requires <code>content:delete</code>. The <a href="/docs/reference/">API reference</a> lists all required permissions per operation. An invalid, expired or revoked key returns 401. Missing permissions return 403.</p>
+        <h3 id="management-keys">Manage your installation</h3>
+        <p>In <strong>Settings → API keys</strong>, expand <strong>Administration · sensitive</strong>. These permissions are off in every preset. Use a separate, short-lived server key per task. Never include a key in browser code.</p>
+        <ul>
+          <li><strong>Accounts.</strong> Use <code>account:read</code> and <code>account:write</code> for the issuing owner’s profile. Use <code>users:read</code> for team and invitation lists, <code>users:write</code> to create or deactivate editors, and <code>invitations:write</code> to invite editors. Editors can publish independently. Changes to sign-in details and owner roles require a session.</li>
+          <li><strong>Keys.</strong> Use <code>keys:read</code> for metadata, <code>keys:create</code> to delegate explicit permissions, <code>keys:revoke</code> to revoke API or agent keys, and <code>keys:delete</code> to permanently remove API keys. Child keys cannot grant access to others, exceed their parent’s permissions or outlive it. Revoking the parent disables its children. Agent keys work under <code>/api/agent/v1</code>.</li>
+          <li><strong>SQLite backups.</strong> Separate <code>backups:create</code>, <code>backups:read</code> and <code>backups:download</code>. A downloaded ZIP can contain private content, accounts and secrets. Protect archives like production data.</li>
+          <li><strong>Database.</strong> Use <code>database:read</code> for engine and trial status. Only supported trial installations can use <code>database:claim</code> to request a transfer code. Completing the transfer invalidates the old password. Update <code>PP_POSTGRES_URL</code> before restarting.</li>
+        </ul>
+        <pre><code data-lang="bash"><span class="c1"># Inspect the database engine (database:read)</span>
+curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$base</span><span class="s2">/settings/database&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$auth</span><span class="s2">&quot;</span>
+
+<span class="c1"># Create a SQLite backup without downloading it (backups:create)</span>
+curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$base</span><span class="s2">/backups&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$auth</span><span class="s2">&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">&#39;{}&#39;</span></code></pre>
+        <h3>Update a published entry</h3>
         <p>When using the Admin API, first save the post or page. Then call <a href="/docs/reference/#post_api_admin_v1_posts_id_publish">POST /api/admin/v1/posts/{id}/publish</a>. For an already published entry, <a href="/docs/reference/#patch_api_admin_v1_posts_id_working_draft">save a working draft</a> and pass its latest <code>ETag</code> in <code>If-Match</code> when you <a href="/docs/reference/#post_api_admin_v1_posts_id_working_draft_publish">publish the changes</a>. On 412, fetch the current version and reconcile the edits.</p>
         <p>Owners can enable <code>require_review_before_publish</code> in <strong>Settings → General</strong>. With this option enabled, <a href="/docs/reference/#post_api_admin_v1_posts_id_review_submit">submit the saved version for review</a>. A reviewer can <a href="/docs/reference/#post_api_admin_v1_posts_id_review_publish">approve and publish</a> that version.</p>
       </section>
@@ -346,7 +384,7 @@ curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">&quot;<
         <p>A <code>404</code> with <code>error.code</code> set to <code>api_disabled</code> means the public API is off or setup is incomplete. A <code>401</code> on a preview can mean the token expired. Generate a fresh preview from the editor.</p>
       </section>
       <section id="sdk"><h2>Use the TypeScript SDK</h2>
-        <p>From a checkout of <a href="https://github.com/312-Technologies/pocketpress/tree/ce41d68a510db04fe99442389eb3ec694c89ef16">the documented revision</a>, build and pack the SDK. Then install the resulting tarball in your frontend project.</p>
+        <p>From a checkout of <a href="https://github.com/312-Technologies/pocketpress/tree/132faf67d462d50f27894f7d66aa4aff6260abc8">the documented revision</a>, build and pack the SDK. Then install the resulting tarball in your frontend project.</p>
         <pre><code data-lang="bash">npm<span class="w"> </span>ci<span class="w"> </span>--prefix<span class="w"> </span>sdk
 npm<span class="w"> </span>run<span class="w"> </span>build<span class="w"> </span>--prefix<span class="w"> </span>sdk
 npm<span class="w"> </span>pack<span class="w"> </span>./sdk<span class="w"> </span>--pack-destination<span class="w"> </span>./sdk</code></pre>

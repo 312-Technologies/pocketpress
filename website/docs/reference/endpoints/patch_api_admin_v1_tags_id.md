@@ -2,7 +2,7 @@
 
 PATCH /api/admin/v1/tags/{id}
 
-Access: Admin session
+Access: Admin session or API key with taxonomy:write
 
 ## Request
 

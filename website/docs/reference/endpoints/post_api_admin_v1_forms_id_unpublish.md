@@ -2,7 +2,7 @@
 
 Close public submissions and remove the live form definition
 
-Access: Admin session
+Access: Admin session or API key with forms:write
 
 ## Request
 

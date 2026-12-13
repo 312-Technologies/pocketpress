@@ -2,7 +2,7 @@
 
 Validate and save an Unsplash access key
 
-Access: Owner session
+Access: Owner session or API key with integrations:write
 
 ## Request
 

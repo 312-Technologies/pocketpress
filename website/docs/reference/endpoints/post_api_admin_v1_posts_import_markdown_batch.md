@@ -2,13 +2,13 @@
 
 POST /api/admin/v1/posts/import/markdown/batch
 
-Access: Admin session
+Access: Admin session or API key with draft:write + content:import + taxonomy:write
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/import/markdown/batch
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {

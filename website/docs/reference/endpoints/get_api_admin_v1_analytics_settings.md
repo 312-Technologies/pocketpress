@@ -2,13 +2,13 @@
 
 Read Analytics settings and last activity
 
-Access: Admin session
+Access: Admin session or API key with analytics:read
 
 ## Request
 
 ```http
 GET /api/admin/v1/analytics/settings
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json

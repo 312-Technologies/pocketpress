@@ -2,13 +2,13 @@
 
 Count visitors active in the last five minutes
 
-Access: Admin session
+Access: Admin session or API key with analytics:read
 
 ## Request
 
 ```http
 GET /api/admin/v1/analytics/realtime?path=%2Fblog%2Fhello
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json

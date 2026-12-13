@@ -2,7 +2,7 @@
 
 Link an Unsplash photo into the media library
 
-Access: Admin session
+Access: Admin session or API key with media:write
 
 ## Request
 

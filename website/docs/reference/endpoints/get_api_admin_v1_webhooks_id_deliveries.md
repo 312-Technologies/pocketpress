@@ -2,7 +2,7 @@
 
 GET /api/admin/v1/webhooks/{id}/deliveries
 
-Access: Owner session
+Access: Owner session or API key with webhooks:read
 
 ## Request
 

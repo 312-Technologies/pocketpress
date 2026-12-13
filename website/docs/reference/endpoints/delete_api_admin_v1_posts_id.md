@@ -2,13 +2,13 @@
 
 DELETE /api/admin/v1/posts/{id}
 
-Access: Admin session
+Access: Admin session or API key with content:delete
 
 ## Request
 
 ```http
 DELETE /api/admin/v1/posts/{id}
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 204

@@ -2,7 +2,7 @@
 
 GET /api/admin/v1/reviews
 
-Access: Admin session
+Access: Admin session or API key with draft:read
 
 ## Request
 

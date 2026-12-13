@@ -2,7 +2,7 @@
 
 ---
 
-Developer documentation · v0.1.0-beta.11+ce41d68
+Developer documentation · v0.1.0-beta.11+132faf6
 
 # Content API
 
@@ -101,6 +101,23 @@ For a heading followed by a paragraph, the `blocks` field looks like this:
 
 Switch on `type` to choose a frontend component. Headings carry `tag`, images carry `src` and `altText`, links carry `url`, and forms carry `slug`. Lexical text formatting is a bitmask, so `format & 1` detects bold text. Render text as text nodes.
 
+### Link articles in a series
+
+In the editor, choose **Bookmark card** or type `/bookmark`. Search published posts or enter a link. The post URL template in Settings fills in the address when available. Choose a previous, next or overview label, or write your own. Select the inserted card to edit or remove it.
+
+```json
+{
+  "type": "bookmark",
+  "version": 1,
+  "label": "Next part",
+  "title": "Designing the first screen",
+  "description": "A practical guide to empty states.",
+  "url": "/blog/first-screen"
+}
+```
+
+Render the card as a link with the title as its accessible name. The label and description can be empty. Check that the URL is present and safe before linking. The card stores a snapshot, so update it if the destination changes. HTML consumers can style `aside.pp-bookmark`.
+
 The same option works for authorized post and page previews. With the SDK, use `blog.posts.get(slug, { includeBlocks: true })`. For older HTML imports, PocketPress converts the markup it recognizes. Use `content_html` when you need the full sanitized HTML.
 
 ## Render a published form
@@ -131,7 +148,7 @@ Analytics is off by default. In **Analytics → Settings**, the site owner can e
 
 The tracker follows browser navigation, including client-side route changes. Content API requests alone never count as visits. For custom routes, set `data-pp-content-id` on the article to the published entry ID. Omit the script on private pages.
 
-The [collector](https://pocketpress.312.sh/docs/reference/#post_api_v1_analytics_collect) checks the frontend origin. A 204 response can also mean the event was filtered or already counted. Admin reports require a signed-in session. Keep session cookies out of frontend code.
+The [collector](https://pocketpress.312.sh/docs/reference/#post_api_v1_analytics_collect) checks the frontend origin. A 204 response can also mean the event was filtered or already counted. Admin reports accept a signed-in session or a server-side key with `analytics:read`. Keep session cookies out of frontend code.
 
 ```http
 GET /api/admin/v1/analytics/overview?range=7d&path=%2Fblog%2Fhello HTTP/1.1
@@ -143,6 +160,47 @@ Choose `24h`, `7d` or `30d`. Compare `current` and `previous`, chart `points` an
 ## Publish or save a draft
 
 Review is optional and off by default. In the editor, **Publish** saves and publishes a new entry in one click. **Update** publishes edits to a live entry. **Save draft** keeps the public version unchanged.
+
+In **Settings → API keys**, choose **Publisher** and create a key. Store it as `POCKETPRESS_API_KEY` on your server. To grant only the actions below, select `draft:write` and `content:publish`. Add `draft:read` to list or retrieve drafts. Existing read keys keep their original permissions.
+
+```bash
+base="$POCKETPRESS_URL/api/admin/v1"
+auth="Authorization: Bearer $POCKETPRESS_API_KEY"
+curl -fsS "$base/posts" -H "$auth" -H 'Content-Type: application/json' \
+  -d '{"kind":"post","title":"First update","content_html":"<p>Hello!</p>"}'
+```
+
+Use `"kind":"page"` for a page. Both start as drafts. Set `POST_ID` to the returned `post.id`, then choose one action.
+
+```bash
+# Publish now
+curl -fsS -X POST "$base/posts/$POST_ID/publish" -H "$auth"
+
+# Or schedule the draft for a future time in UTC
+curl -fsS "$base/posts/$POST_ID/schedule" -H "$auth" \
+  -H 'Content-Type: application/json' -d '{"scheduled_for":"2030-01-15T08:00:00Z"}'
+```
+
+Use **Draft writer** to prepare content without publishing. Editing a live entry directly requires both `draft:write` and `content:publish`. Deleting entries requires `content:delete`. The [API reference](https://pocketpress.312.sh/docs/reference/) lists all required permissions per operation. An invalid, expired or revoked key returns 401. Missing permissions return 403.
+
+### Manage your installation
+
+In **Settings → API keys**, expand **Administration · sensitive**. These permissions are off in every preset. Use a separate, short-lived server key per task. Never include a key in browser code.
+
+* **Accounts.** Use `account:read` and `account:write` for the issuing owner’s profile. Use `users:read` for team and invitation lists, `users:write` to create or deactivate editors, and `invitations:write` to invite editors. Editors can publish independently. Changes to sign-in details and owner roles require a session.
+* **Keys.** Use `keys:read` for metadata, `keys:create` to delegate explicit permissions, `keys:revoke` to revoke API or agent keys, and `keys:delete` to permanently remove API keys. Child keys cannot grant access to others, exceed their parent’s permissions or outlive it. Revoking the parent disables its children. Agent keys work under `/api/agent/v1`.
+* **SQLite backups.** Separate `backups:create`, `backups:read` and `backups:download`. A downloaded ZIP can contain private content, accounts and secrets. Protect archives like production data.
+* **Database.** Use `database:read` for engine and trial status. Only supported trial installations can use `database:claim` to request a transfer code. Completing the transfer invalidates the old password. Update `PP_POSTGRES_URL` before restarting.
+
+```bash
+# Inspect the database engine (database:read)
+curl -fsS "$base/settings/database" -H "$auth"
+
+# Create a SQLite backup without downloading it (backups:create)
+curl -fsS "$base/backups" -H "$auth" -H 'Content-Type: application/json' -d '{}'
+```
+
+### Update a published entry
 
 When using the Admin API, first save the post or page. Then call [POST /api/admin/v1/posts/{id}/publish](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_posts_id_publish). For an already published entry, [save a working draft](https://pocketpress.312.sh/docs/reference/#patch_api_admin_v1_posts_id_working_draft) and pass its latest `ETag` in `If-Match` when you [publish the changes](https://pocketpress.312.sh/docs/reference/#post_api_admin_v1_posts_id_working_draft_publish). On 412, fetch the current version and reconcile the edits.
 
@@ -187,7 +245,7 @@ A `404` with `error.code` set to `api_disabled` means the public API is off or s
 
 ## Use the TypeScript SDK
 
-From a checkout of [the documented revision](https://github.com/312-Technologies/pocketpress/tree/ce41d68a510db04fe99442389eb3ec694c89ef16), build and pack the SDK. Then install the resulting tarball in your frontend project.
+From a checkout of [the documented revision](https://github.com/312-Technologies/pocketpress/tree/132faf67d462d50f27894f7d66aa4aff6260abc8), build and pack the SDK. Then install the resulting tarball in your frontend project.
 
 ```bash
 npm ci --prefix sdk
@@ -750,6 +808,28 @@ production, URLs are revalidated before delivery, HTTPS is required, and
 private-network destinations are blocked at connection time. Production
 webhook delivery connects directly and does not use environment proxy settings.
 
+## Publishing with an API key
+
+Open **Settings → API keys** as the owner. Choose **Draft writer** for editorial
+automation or **Publisher** to publish and schedule posts and pages. Adjust
+individual permissions before creating the key. Existing read keys stay read-only.
+Keep the key on your server and send it as `Authorization: Bearer <key>`.
+
+Create a draft with `POST /api/admin/v1/posts` and `draft:write`. Use the
+returned `post.id` with `POST /api/admin/v1/posts/{id}/publish` or
+`POST /api/admin/v1/posts/{id}/schedule` and `content:publish`. Pages use the
+same endpoints with `"kind":"page"` at creation. Direct edits to live entries
+require both permissions. Deletion requires `content:delete`.
+
+See the [publishing examples](https://pocketpress.312.sh/docs/#publishing)
+and [OpenAPI contract](https://github.com/312-Technologies/pocketpress/blob/132faf67d462d50f27894f7d66aa4aff6260abc8/api/openapi.yaml). Every scope in an operation's
+`x-api-key-scopes` is required. The Administration group grants separate permissions for profile edits, editor
+accounts, invitations, API and agent keys, backup listing, creation and download,
+and database status or trial claims. These permissions are off in every preset.
+Owner roles and sign-in changes still require a session. A delegated key cannot
+issue more keys, outlive its parent or grant itself additional permissions.
+Revoking a parent disables its children. Deleting it also deletes them.
+
 ## Custom fields and agents
 
 ### Editing a published entry
@@ -1186,7 +1266,7 @@ Keep private information out of public paths. Omit the script from private pages
 
 Behind a reverse proxy, set `PP_TRUSTED_PROXIES` to the actual trusted proxy addresses or CIDRs. Country defaults to Unknown. Only turn on the Cloudflare setting when a trusted proxy supplies `CF-IPCountry` and strips or replaces client-supplied values. No external geolocation lookup is made.
 
-Only the owner can change collection settings. Signed-in team members can view reports. **Disable** rejects new events and keeps history for the selected origin. An hourly cleanup removes events older than 60 days. Remove the script as well to stop browser requests. Browser origin checks, duplicate suppression, bot filtering and rate limits reduce noise. Treat reports as estimates, since a public collector cannot prove a visit came from a person.
+The owner can change collection settings and delegate this with an `analytics:write` key. Signed-in team members and keys with `analytics:read` can view reports. **Disable** rejects new events and keeps history for the selected origin. An hourly cleanup removes events older than 60 days. Remove the script as well to stop browser requests. Browser origin checks, duplicate suppression, bot filtering and rate limits reduce noise. Treat reports as estimates, since a public collector cannot prove a visit came from a person.
 
 ## HTTP API
 
@@ -2353,17 +2433,17 @@ For SQLite, schedule backups and download a snapshot to store outside the server
 
 ---
 
-API v1 · v0.1.0-beta.11+ce41d68
+API v1 · v0.1.0-beta.11+132faf6
 
 # API Reference
 
 Find a route, its access requirements and an example exchange. Replace path parameters and example credentials with values from your instance.
 
-[OpenAPI 3.1](https://pocketpress.312.sh/docs/reference/openapi.yaml) · [Example data](https://pocketpress.312.sh/docs/reference/examples.json) · [API source ↗](https://github.com/312-Technologies/pocketpress/tree/ce41d68a510db04fe99442389eb3ec694c89ef16/api)
+[OpenAPI 3.1](https://pocketpress.312.sh/docs/reference/openapi.yaml) · [Example data](https://pocketpress.312.sh/docs/reference/examples.json) · [API source ↗](https://github.com/312-Technologies/pocketpress/tree/132faf67d462d50f27894f7d66aa4aff6260abc8/api)
 
 ## Reading the examples
 
-Content reads return published entries. With the public API switched off, send a server-side `Authorization: Bearer` credential with `content:read`. Admin operations use the session cookie from login. Agent operations use an agent key with the scope shown for each route.
+Content reads return published entries. With the public API switched off, send a server-side `Authorization: Bearer` credential with `content:read`. Admin operations accept a signed-in session or, where listed, a [server-side API key](https://pocketpress.312.sh/docs/#publishing) with every permission shown. Send one credential per request. Agent operations use an agent key with the scope shown for each route.
 
 For a lightweight archive use `?view=summary&page=1&per_page=20`. Post, page and scoped post lists accept both `search` and `q`. On author, category and tag collections, add `page` or `per_page` to opt into pagination.
 
@@ -2652,6 +2732,10 @@ Most API errors include a machine-readable code. The Analytics collector returns
 [PATCH /api/admin/v1/settings](https://pocketpress.312.sh/docs/reference/endpoints/patch_api_admin_v1_settings.md)
 
 [PUT /api/admin/v1/settings/branding](https://pocketpress.312.sh/docs/reference/endpoints/put_api_admin_v1_settings_branding.md)
+
+[GET /api/admin/v1/settings/database](https://pocketpress.312.sh/docs/reference/endpoints/get_api_admin_v1_settings_database.md)
+
+[POST /api/admin/v1/settings/database/trial/claim](https://pocketpress.312.sh/docs/reference/endpoints/post_api_admin_v1_settings_database_trial_claim.md)
 
 [POST /api/admin/v1/setup](https://pocketpress.312.sh/docs/reference/endpoints/post_api_admin_v1_setup.md)
 
@@ -4284,13 +4368,13 @@ Documented response codes: 200
 
 Read visitor totals, chart points and traffic breakdowns
 
-Access: Admin session
+Access: Admin session or API key with analytics:read
 
 ## Request
 
 ```http
 GET /api/admin/v1/analytics/overview?range=7d&path=%2Fblog%2Fhello
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -4464,13 +4548,13 @@ Documented response codes: 200, 400, 500, 401
 
 Count visitors active in the last five minutes
 
-Access: Admin session
+Access: Admin session or API key with analytics:read
 
 ## Request
 
 ```http
 GET /api/admin/v1/analytics/realtime?path=%2Fblog%2Fhello
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -4505,13 +4589,13 @@ Documented response codes: 200, 500, 401
 
 Read Analytics settings and last activity
 
-Access: Admin session
+Access: Admin session or API key with analytics:read
 
 ## Request
 
 ```http
 GET /api/admin/v1/analytics/settings
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -4540,13 +4624,13 @@ Documented response codes: 200, 500, 401
 
 Replace Analytics settings as the site owner
 
-Access: Owner session
+Access: Owner session or API key with analytics:write
 
 ## Request
 
 ```http
 PUT /api/admin/v1/analytics/settings
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {
@@ -4617,7 +4701,7 @@ Documented response codes: 204, 400, 403, 429, 500
 
 Read connection settings, notification rules and active storage without credentials
 
-Access: Owner session
+Access: Owner session or API key with integrations:read
 
 ## Request
 
@@ -4660,7 +4744,7 @@ Documented response codes: 200, 401, 403
 
 Set team notifications and visitor confirmations independently
 
-Access: Owner session
+Access: Owner session or API key with integrations:write
 
 ## Request
 
@@ -4695,7 +4779,7 @@ Documented response codes: 204, 400, 401, 403, 404
 
 Validate and save a Pexels API key
 
-Access: Owner session
+Access: Owner session or API key with integrations:write
 
 ## Request
 
@@ -4725,7 +4809,7 @@ Documented response codes: 204, 400, 401, 403, 502
 
 Import a Pexels photo into the media library
 
-Access: Admin session
+Access: Admin session or API key with media:write
 
 ## Request
 
@@ -4768,7 +4852,7 @@ Documented response codes: 201, 400, 401, 403, 409, 502
 
 Search Pexels or omit the query for curated images
 
-Access: Admin session
+Access: Admin session or API key with media:read
 
 ## Request
 
@@ -4812,7 +4896,7 @@ Documented response codes: 200, 400, 401, 403, 409, 502
 
 Configure the form email provider
 
-Access: Owner session
+Access: Owner session or API key with integrations:write
 
 ## Request
 
@@ -4845,7 +4929,7 @@ Documented response codes: 204, 400, 401, 403
 
 Requeue deliveries that exhausted their retries
 
-Access: Owner session
+Access: Owner session or API key with integrations:write
 
 ## Request
 
@@ -4870,7 +4954,7 @@ Documented response codes: 204, 401, 403
 
 Send a test email to the signed-in owner
 
-Access: Owner session
+Access: Owner session or API key with integrations:write
 
 ## Request
 
@@ -4895,7 +4979,7 @@ Documented response codes: 204, 401, 403, 502
 
 Validate and save an Unsplash access key
 
-Access: Owner session
+Access: Owner session or API key with integrations:write
 
 ## Request
 
@@ -4925,7 +5009,7 @@ Documented response codes: 204, 400, 401, 403, 502
 
 Link an Unsplash photo into the media library
 
-Access: Admin session
+Access: Admin session or API key with media:write
 
 ## Request
 
@@ -4973,7 +5057,7 @@ Documented response codes: 201, 400, 401, 403, 409, 502
 
 Search Unsplash or omit the query for recent photos
 
-Access: Admin session
+Access: Admin session or API key with media:read
 
 ## Request
 
@@ -5016,7 +5100,7 @@ Documented response codes: 200, 400, 401, 403, 409, 502
 
 Disconnect a provider
 
-Access: Owner session
+Access: Owner session or API key with integrations:write
 
 ## Request
 
@@ -5045,7 +5129,7 @@ Documented response codes: 204, 400, 401, 403
 
 GET /api/admin/v1/agent-keys
 
-Access: Owner session
+Access: Owner session or API key with keys:read
 
 ## Request
 
@@ -5086,7 +5170,7 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/agent-keys
 
-Access: Owner session
+Access: Owner session or API key with keys:create (explicit subset of parent grants, no further delegation)
 
 ## Request
 
@@ -5131,7 +5215,7 @@ Documented response codes: 201, 401, 403
 
 DELETE /api/admin/v1/agent-keys/{id}
 
-Access: Owner session
+Access: Owner session or API key with keys:revoke
 
 ## Request
 
@@ -5160,7 +5244,7 @@ Documented response codes: 204, 401, 403
 
 GET /api/admin/v1/api-keys
 
-Access: Owner session
+Access: Owner session or API key with keys:read
 
 ## Request
 
@@ -5187,6 +5271,478 @@ Cookie: pp_session=EXAMPLE_SESSION
       "revoked_at": null,
       "created_at": "2026-12-11T05:36:25Z"
     }
+  ],
+  "permissions": [
+    {
+      "group": "Posts & pages",
+      "scope": "content:read",
+      "label": "Read published content",
+      "description": "Read private Content API endpoints, feeds and sitemaps.",
+      "operations": []
+    },
+    {
+      "group": "Posts & pages",
+      "scope": "preview:read",
+      "label": "Preview drafts",
+      "description": "Read previews without a temporary token.",
+      "operations": [
+        "POST posts/{id}/preview-token",
+        "POST posts/{id}/working-draft/preview-token"
+      ]
+    },
+    {
+      "group": "Posts & pages",
+      "scope": "draft:read",
+      "label": "Read all posts and pages",
+      "description": "Include drafts, revisions, reviews, authors and the calendar.",
+      "operations": [
+        "GET posts",
+        "GET posts/{id}",
+        "GET authors",
+        "GET calendar",
+        "GET posts/{id}/revisions",
+        "GET posts/{id}/revisions/{revisionId}",
+        "GET posts/{id}/agent-activity",
+        "GET posts/{id}/working-draft",
+        "GET reviews",
+        "GET posts/{id}/review",
+        "POST posts/{id}/duplicate",
+        "POST posts/{id}/preview-token",
+        "POST posts/{id}/working-draft/preview-token",
+        "POST templates"
+      ]
+    },
+    {
+      "group": "Posts & pages",
+      "scope": "draft:write",
+      "label": "Write drafts",
+      "description": "Create, edit, duplicate and submit drafts. Editing live content also requires publishing.",
+      "operations": [
+        "POST posts",
+        "PATCH posts/{id}",
+        "PATCH posts/{id}/working-draft",
+        "POST posts/{id}/duplicate",
+        "POST posts/{id}/submit-review",
+        "POST posts/{id}/withdraw-review",
+        "POST posts/{id}/review/submit",
+        "POST templates/{id}/create-post",
+        "POST posts/import/markdown",
+        "POST posts/import/wordpress",
+        "POST posts/import/ghost",
+        "POST posts/import/markdown/batch",
+        "POST posts/import/export"
+      ]
+    },
+    {
+      "group": "Posts & pages",
+      "scope": "content:publish",
+      "label": "Publish and schedule",
+      "description": "Publish, schedule, unpublish and archive posts, pages and updates.",
+      "operations": [
+        "POST posts/{id}/publish",
+        "POST posts/{id}/schedule",
+        "POST posts/{id}/archive",
+        "POST posts/{id}/unpublish",
+        "POST posts/{id}/working-draft/publish",
+        "POST posts/{id}/working-draft/schedule",
+        "POST posts/{id}/review/publish",
+        "POST posts/import/markdown",
+        "POST posts/import/wordpress",
+        "POST posts/import/ghost"
+      ]
+    },
+    {
+      "group": "Posts & pages",
+      "scope": "content:review",
+      "label": "Review drafts",
+      "description": "Approve or request changes. Publishing a review also requires publishing access.",
+      "operations": [
+        "POST posts/{id}/approve-review",
+        "POST posts/{id}/request-changes",
+        "POST posts/{id}/review/changes",
+        "POST posts/{id}/review/publish"
+      ]
+    },
+    {
+      "group": "Posts & pages",
+      "scope": "content:delete",
+      "label": "Delete content",
+      "description": "Delete posts and pages or discard working drafts.",
+      "operations": [
+        "DELETE posts/{id}",
+        "DELETE posts/{id}/working-draft"
+      ]
+    },
+    {
+      "group": "Posts & pages",
+      "scope": "content:import",
+      "label": "Import content",
+      "description": "Preview and import Markdown, Ghost, WordPress and PocketPress files. Imports require draft and taxonomy writes. Single and migration imports also require publishing.",
+      "operations": [
+        "POST posts/import/markdown",
+        "POST posts/import/wordpress",
+        "POST posts/import/ghost",
+        "POST posts/import/markdown/batch",
+        "POST posts/import/export",
+        "POST posts/import/markdown/preview",
+        "POST posts/import/export/preview"
+      ]
+    },
+    {
+      "group": "Organization & media",
+      "scope": "taxonomy:read",
+      "label": "Read categories and tags",
+      "description": "List all categories and tags.",
+      "operations": [
+        "GET categories",
+        "GET tags"
+      ]
+    },
+    {
+      "group": "Organization & media",
+      "scope": "taxonomy:write",
+      "label": "Manage categories and tags",
+      "description": "Create, rename and delete categories and tags or assign templates.",
+      "operations": [
+        "POST categories",
+        "PATCH categories/{id}",
+        "DELETE categories/{id}",
+        "PUT categories/{id}/template",
+        "POST tags",
+        "PATCH tags/{id}",
+        "DELETE tags/{id}",
+        "POST posts/import/markdown",
+        "POST posts/import/wordpress",
+        "POST posts/import/ghost",
+        "POST posts/import/markdown/batch",
+        "POST posts/import/export"
+      ]
+    },
+    {
+      "group": "Organization & media",
+      "scope": "templates:read",
+      "label": "Read templates and fields",
+      "description": "List templates and field definitions or use a template for a draft.",
+      "operations": [
+        "GET templates",
+        "GET templates/{id}",
+        "GET custom-field-groups",
+        "POST templates/{id}/create-post"
+      ]
+    },
+    {
+      "group": "Organization & media",
+      "scope": "templates:write",
+      "label": "Manage templates and fields",
+      "description": "Create templates from content with draft read access. Edit and delete templates and configure custom fields.",
+      "operations": [
+        "POST templates",
+        "PATCH templates/{id}",
+        "DELETE templates/{id}",
+        "POST custom-field-groups",
+        "PUT custom-field-groups/{id}"
+      ]
+    },
+    {
+      "group": "Organization & media",
+      "scope": "media:read",
+      "label": "Read media",
+      "description": "Browse files, folders and stock photos.",
+      "operations": [
+        "GET media",
+        "GET media-folders",
+        "GET integrations/unsplash/photos",
+        "GET integrations/pexels/photos"
+      ]
+    },
+    {
+      "group": "Organization & media",
+      "scope": "media:write",
+      "label": "Manage media",
+      "description": "Upload, import, edit and organize media.",
+      "operations": [
+        "POST media",
+        "PATCH media/{id}",
+        "POST media-folders",
+        "PATCH media-folders/{id}",
+        "PUT media/{id}/folder",
+        "POST integrations/unsplash/import",
+        "POST integrations/pexels/import"
+      ]
+    },
+    {
+      "group": "Organization & media",
+      "scope": "media:delete",
+      "label": "Delete media",
+      "description": "Remove media and folders.",
+      "operations": [
+        "DELETE media/{id}",
+        "DELETE media-folders/{id}"
+      ]
+    },
+    {
+      "group": "Forms & analytics",
+      "scope": "forms:read",
+      "label": "Read forms",
+      "description": "Read form definitions and CAPTCHA providers.",
+      "operations": [
+        "GET forms",
+        "GET forms/{id}",
+        "GET forms/captcha-providers"
+      ]
+    },
+    {
+      "group": "Forms & analytics",
+      "scope": "forms:write",
+      "label": "Manage forms",
+      "description": "Create, edit and publish forms. Deleting a form also requires submission deletion access.",
+      "operations": [
+        "POST forms",
+        "PUT forms/{id}",
+        "POST forms/{id}/publish",
+        "POST forms/{id}/unpublish",
+        "DELETE forms/{id}"
+      ]
+    },
+    {
+      "group": "Forms & analytics",
+      "scope": "submissions:read",
+      "label": "Read submissions",
+      "description": "Access private form responses.",
+      "operations": [
+        "GET forms/{id}/submissions"
+      ]
+    },
+    {
+      "group": "Forms & analytics",
+      "scope": "submissions:delete",
+      "label": "Delete submissions",
+      "description": "Remove responses or allow deletion of an entire form.",
+      "operations": [
+        "DELETE forms/{id}/submissions/{submissionID}",
+        "DELETE forms/{id}"
+      ]
+    },
+    {
+      "group": "Forms & analytics",
+      "scope": "analytics:read",
+      "label": "Read analytics",
+      "description": "Read reports, real-time traffic and tracking settings.",
+      "operations": [
+        "GET analytics/overview",
+        "GET analytics/realtime",
+        "GET analytics/settings"
+      ]
+    },
+    {
+      "group": "Forms & analytics",
+      "scope": "analytics:write",
+      "label": "Manage analytics",
+      "description": "Change tracking settings.",
+      "operations": [
+        "PUT analytics/settings"
+      ]
+    },
+    {
+      "group": "Site & integrations",
+      "scope": "settings:read",
+      "label": "Read settings",
+      "description": "Read site settings and language configuration.",
+      "operations": [
+        "GET settings"
+      ]
+    },
+    {
+      "group": "Site & integrations",
+      "scope": "settings:write",
+      "label": "Manage settings",
+      "description": "Change site settings, branding, access policies and languages.",
+      "operations": [
+        "PATCH settings",
+        "PUT settings/branding"
+      ]
+    },
+    {
+      "group": "Site & integrations",
+      "scope": "webhooks:read",
+      "label": "Read webhooks",
+      "description": "View endpoints and delivery history.",
+      "operations": [
+        "GET webhooks",
+        "GET webhooks/{id}/deliveries"
+      ]
+    },
+    {
+      "group": "Site & integrations",
+      "scope": "webhooks:write",
+      "label": "Manage webhooks",
+      "description": "Send events to external services, rotate secrets and retry deliveries.",
+      "operations": [
+        "POST webhooks",
+        "PATCH webhooks/{id}",
+        "DELETE webhooks/{id}",
+        "POST webhooks/{id}/rotate-secret",
+        "POST webhooks/{id}/test",
+        "POST deliveries/{id}/retry"
+      ]
+    },
+    {
+      "group": "Site & integrations",
+      "scope": "integrations:read",
+      "label": "Read integrations",
+      "description": "Inspect connected services and delivery status.",
+      "operations": [
+        "GET integrations"
+      ]
+    },
+    {
+      "group": "Site & integrations",
+      "scope": "integrations:write",
+      "label": "Manage integrations",
+      "description": "Configure providers, email and form destinations. Test and retry email delivery.",
+      "operations": [
+        "PUT integrations/smtp",
+        "POST integrations/smtp/test",
+        "POST integrations/smtp/retry",
+        "PUT integrations/forms/{id}",
+        "DELETE integrations/{service}",
+        "PUT integrations/pexels",
+        "PUT integrations/unsplash"
+      ]
+    },
+    {
+      "group": "Administration · sensitive",
+      "scope": "account:read",
+      "label": "Read my account",
+      "description": "View the issuing owner’s profile and email.",
+      "operations": [
+        "GET auth/me"
+      ]
+    },
+    {
+      "group": "Administration · sensitive",
+      "scope": "account:write",
+      "label": "Edit my profile",
+      "description": "Update the issuing owner’s public profile. Sign-in details stay protected.",
+      "operations": [
+        "PATCH auth/me"
+      ]
+    },
+    {
+      "group": "Administration · sensitive",
+      "scope": "users:read",
+      "label": "List team members",
+      "description": "Read team accounts, email addresses and pending invitations.",
+      "operations": [
+        "GET users",
+        "GET invitations"
+      ]
+    },
+    {
+      "group": "Administration · sensitive",
+      "scope": "users:write",
+      "label": "Manage editors",
+      "description": "Create editor accounts and manage their profiles and access. New editors can publish independently.",
+      "operations": [
+        "POST users",
+        "PATCH users/{id}"
+      ]
+    },
+    {
+      "group": "Administration · sensitive",
+      "scope": "invitations:write",
+      "label": "Manage editor invitations",
+      "description": "Invite, reissue or revoke editor invitations. Accepted editors can publish independently.",
+      "operations": [
+        "POST invitations",
+        "POST invitations/{id}/reissue",
+        "DELETE invitations/{id}"
+      ]
+    },
+    {
+      "group": "Administration · sensitive",
+      "scope": "keys:read",
+      "label": "List credentials",
+      "description": "View API and agent key metadata, never raw secrets.",
+      "operations": [
+        "GET api-keys",
+        "GET agent-keys"
+      ]
+    },
+    {
+      "group": "Administration · sensitive",
+      "scope": "keys:create",
+      "label": "Issue credentials",
+      "description": "Create API and agent keys within this key’s permissions and lifetime. Child keys cannot issue more keys.",
+      "operations": [
+        "POST api-keys",
+        "POST agent-keys"
+      ]
+    },
+    {
+      "group": "Administration · sensitive",
+      "scope": "keys:revoke",
+      "label": "Revoke credentials",
+      "description": "Revoke API and agent keys, including their delegated keys.",
+      "operations": [
+        "POST api-keys/{id}/revoke",
+        "DELETE agent-keys/{id}"
+      ]
+    },
+    {
+      "group": "Administration · sensitive",
+      "scope": "keys:delete",
+      "label": "Delete API keys",
+      "description": "Permanently remove API keys and their children.",
+      "operations": [
+        "DELETE api-keys/{id}"
+      ]
+    },
+    {
+      "group": "Administration · sensitive",
+      "scope": "backups:read",
+      "label": "List backups",
+      "description": "View backup filenames, dates and sizes.",
+      "operations": [
+        "GET backups"
+      ]
+    },
+    {
+      "group": "Administration · sensitive",
+      "scope": "backups:create",
+      "label": "Create backups",
+      "description": "Create a full ZIP archive on SQLite installations.",
+      "operations": [
+        "POST backups"
+      ]
+    },
+    {
+      "group": "Administration · sensitive",
+      "scope": "backups:download",
+      "label": "Download backups",
+      "description": "Download private site data, including account records and stored secrets.",
+      "operations": [
+        "GET backups/{name}"
+      ]
+    },
+    {
+      "group": "Administration · sensitive",
+      "scope": "database:read",
+      "label": "Read database status",
+      "description": "Read the current database engine and trial status.",
+      "operations": [
+        "GET settings/database"
+      ]
+    },
+    {
+      "group": "Administration · sensitive",
+      "scope": "database:claim",
+      "label": "Claim a trial database",
+      "description": "Request a transfer code on supported trial installations. Completing transfer revokes the old database password.",
+      "operations": [
+        "POST settings/database/trial/claim"
+      ]
+    }
   ]
 }
 ```
@@ -5201,7 +5757,7 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/api-keys
 
-Access: Owner session
+Access: Owner session or API key with keys:create (explicit subset of parent grants, no further delegation)
 
 ## Request
 
@@ -5211,10 +5767,11 @@ Cookie: pp_session=EXAMPLE_SESSION
 Content-Type: application/json
 
 {
-  "name": "CI reader",
+  "name": "Blog publisher",
   "scopes": [
-    "content:read",
-    "preview:read"
+    "draft:read",
+    "draft:write",
+    "content:publish"
   ]
 }
 ```
@@ -5225,11 +5782,12 @@ Content-Type: application/json
 {
   "api_key": {
     "id": "01a2639a-495c-7e15-8cff-ce884dd95e45",
-    "name": "CI reader",
+    "name": "Blog publisher",
     "prefix": "EXAMPLE_PREFIX",
     "scopes": [
-      "content:read",
-      "preview:read"
+      "draft:read",
+      "draft:write",
+      "content:publish"
     ],
     "expires_at": null,
     "last_used_at": null,
@@ -5250,7 +5808,7 @@ Documented response codes: 201, 401, 403
 
 DELETE /api/admin/v1/api-keys/{id}
 
-Access: Owner session
+Access: Owner session or API key with keys:delete
 
 ## Request
 
@@ -5279,7 +5837,7 @@ Documented response codes: 204, 401, 403
 
 POST /api/admin/v1/api-keys/{id}/revoke
 
-Access: Owner session
+Access: Owner session or API key with keys:revoke
 
 ## Request
 
@@ -5391,7 +5949,7 @@ Documented response codes: 204
 
 GET /api/admin/v1/auth/me
 
-Access: Admin session
+Access: Admin session or API key with account:read
 
 ## Request
 
@@ -5431,7 +5989,7 @@ Documented response codes: 200, 401, 403
 
 PATCH /api/admin/v1/auth/me
 
-Access: Admin session
+Access: Admin session or API key with account:write (profile only)
 
 ## Request
 
@@ -5476,7 +6034,7 @@ Documented response codes: 200, 401, 403
 
 GET /api/admin/v1/authors
 
-Access: Admin session
+Access: Admin session or API key with draft:read
 
 ## Request
 
@@ -5514,13 +6072,13 @@ Documented response codes: 200, 401, 403
 
 GET /api/admin/v1/backups
 
-Access: Owner session
+Access: Owner session or API key with backups:read
 
 ## Request
 
 ```http
 GET /api/admin/v1/backups
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -5548,13 +6106,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/backups
 
-Access: Owner session
+Access: Owner session or API key with backups:create
 
 ## Request
 
 ```http
 POST /api/admin/v1/backups
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {}
@@ -5580,13 +6138,13 @@ Documented response codes: 201, 401, 403
 
 GET /api/admin/v1/backups/{name}
 
-Access: Owner session
+Access: Owner session or API key with backups:download
 
 ## Request
 
 ```http
 GET /api/admin/v1/backups/{name}
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/zip
@@ -5609,7 +6167,7 @@ Documented response codes: 200, 401, 403
 
 GET /api/admin/v1/calendar
 
-Access: Admin session
+Access: Admin session or API key with draft:read
 
 ## Request
 
@@ -5667,7 +6225,7 @@ Documented response codes: 200, 401, 403
 
 GET /api/admin/v1/categories
 
-Access: Admin session
+Access: Admin session or API key with taxonomy:read
 
 ## Request
 
@@ -5694,7 +6252,7 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/categories
 
-Access: Admin session
+Access: Admin session or API key with taxonomy:write
 
 ## Request
 
@@ -5733,7 +6291,7 @@ Documented response codes: 201, 401, 403
 
 DELETE /api/admin/v1/categories/{id}
 
-Access: Admin session
+Access: Admin session or API key with taxonomy:write
 
 ## Request
 
@@ -5762,7 +6320,7 @@ Documented response codes: 204, 401, 403
 
 PATCH /api/admin/v1/categories/{id}
 
-Access: Admin session
+Access: Admin session or API key with taxonomy:write
 
 ## Request
 
@@ -5805,7 +6363,7 @@ Documented response codes: 200, 401, 403
 
 Set the default post template for a category. Send an empty template_id to clear it.
 
-Access: Owner session
+Access: Owner session or API key with taxonomy:write
 
 ## Request
 
@@ -5839,7 +6397,7 @@ Documented response codes: 204, 401, 403
 
 GET /api/admin/v1/custom-field-groups
 
-Access: Admin session
+Access: Admin session or API key with templates:read
 
 ## Request
 
@@ -5899,7 +6457,7 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/custom-field-groups
 
-Access: Owner session
+Access: Owner session or API key with templates:write
 
 ## Request
 
@@ -6131,7 +6689,7 @@ Documented response codes: 201, 401, 403
 
 PUT /api/admin/v1/custom-field-groups/{id}
 
-Access: Owner session
+Access: Owner session or API key with templates:write
 
 ## Request
 
@@ -6188,7 +6746,7 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/deliveries/{id}/retry
 
-Access: Owner session
+Access: Owner session or API key with webhooks:write
 
 ## Request
 
@@ -6217,7 +6775,7 @@ Documented response codes: 202, 401, 403
 
 List forms with their drafts and published definitions
 
-Access: Admin session
+Access: Admin session or API key with forms:read
 
 ## Request
 
@@ -6268,7 +6826,7 @@ Documented response codes: 200, 401, 403
 
 Create a draft form
 
-Access: Admin session
+Access: Admin session or API key with forms:write
 
 ## Request
 
@@ -6335,7 +6893,7 @@ Documented response codes: 201, 400, 401, 403, 409, 413, 415
 
 List configured CAPTCHA providers and their public widget keys
 
-Access: Admin session
+Access: Admin session or API key with forms:read
 
 ## Request
 
@@ -6367,7 +6925,7 @@ Documented response codes: 200, 401, 403
 
 Delete a form that has no submissions
 
-Access: Admin session
+Access: Admin session or API key with forms:write + submissions:delete
 
 ## Request
 
@@ -6396,7 +6954,7 @@ Documented response codes: 204, 401, 403, 404, 409
 
 Read a form including its current draft
 
-Access: Admin session
+Access: Admin session or API key with forms:read
 
 ## Request
 
@@ -6450,7 +7008,7 @@ Documented response codes: 200, 401, 404, 403
 
 Replace the complete draft definition
 
-Access: Admin session
+Access: Admin session or API key with forms:write
 
 ## Request
 
@@ -6521,7 +7079,7 @@ Documented response codes: 200, 400, 401, 403, 404, 409, 413, 415
 
 Publish the current draft, replacing any live definition
 
-Access: Admin session
+Access: Admin session or API key with forms:write
 
 ## Request
 
@@ -6589,7 +7147,7 @@ Documented response codes: 200, 400, 401, 403, 404
 
 Read saved visitor responses with their corresponding form definitions
 
-Access: Admin session
+Access: Admin session or API key with submissions:read
 
 ## Request
 
@@ -6649,7 +7207,7 @@ Documented response codes: 200, 401, 404, 403
 
 Delete one response belonging to the specified form
 
-Access: Admin session
+Access: Admin session or API key with submissions:delete
 
 ## Request
 
@@ -6679,7 +7237,7 @@ Documented response codes: 204, 401, 403, 404
 
 Close public submissions and remove the live form definition
 
-Access: Admin session
+Access: Admin session or API key with forms:write
 
 ## Request
 
@@ -6732,13 +7290,13 @@ Documented response codes: 200, 401, 403, 404
 
 List pending and expired invitations as an owner
 
-Access: Owner session
+Access: Owner session or API key with users:read
 
 ## Request
 
 ```http
 GET /api/admin/v1/invitations
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -6769,7 +7327,7 @@ Documented response codes: 200, 401, 403
 
 Invite an owner or editor
 
-Access: Owner session
+Access: Owner session or API key with invitations:write (editors only)
 
 ## Request
 
@@ -6892,7 +7450,7 @@ Documented response codes: 200, 400, 403, 404, 415, 429
 
 Revoke the link and remove the outstanding invitation
 
-Access: Owner session
+Access: Owner session or API key with invitations:write (editors only)
 
 ## Request
 
@@ -6921,7 +7479,7 @@ Documented response codes: 204, 401, 403, 404
 
 Replace an outstanding invitation link and reset its seven-day expiry
 
-Access: Owner session
+Access: Owner session or API key with invitations:write (editors only)
 
 ## Request
 
@@ -6961,7 +7519,7 @@ Documented response codes: 200, 401, 403, 404
 
 List media across the library or in a single folder
 
-Access: Admin session
+Access: Admin session or API key with media:read
 
 ## Request
 
@@ -7037,7 +7595,7 @@ Documented response codes: 200, 400, 401, 403
 
 Upload an image to the root or a specified folder
 
-Access: Admin session
+Access: Admin session or API key with media:write
 
 ## Request
 
@@ -7077,7 +7635,7 @@ Documented response codes: 201, 400, 401, 404, 403
 
 List all media folders and their parent IDs
 
-Access: Admin session
+Access: Admin session or API key with media:read
 
 ## Request
 
@@ -7125,7 +7683,7 @@ Documented response codes: 200, 401, 403
 
 Create a folder in the root or an existing folder
 
-Access: Admin session
+Access: Admin session or API key with media:write
 
 ## Request
 
@@ -7162,7 +7720,7 @@ Documented response codes: 201, 400, 401, 404, 409, 403
 
 Delete an empty media folder
 
-Access: Admin session
+Access: Admin session or API key with media:delete
 
 ## Request
 
@@ -7191,7 +7749,7 @@ Documented response codes: 204, 401, 404, 409, 403
 
 Rename a folder or move its subtree to a new parent
 
-Access: Admin session
+Access: Admin session or API key with media:write
 
 ## Request
 
@@ -7232,7 +7790,7 @@ Documented response codes: 200, 400, 401, 404, 409, 403
 
 DELETE /api/admin/v1/media/{id}
 
-Access: Admin session
+Access: Admin session or API key with media:delete
 
 ## Request
 
@@ -7261,7 +7819,7 @@ Documented response codes: 204, 401, 403
 
 PATCH /api/admin/v1/media/{id}
 
-Access: Admin session
+Access: Admin session or API key with media:write
 
 ## Request
 
@@ -7307,7 +7865,7 @@ Documented response codes: 200, 401, 403
 
 Move a file into a folder or back to the root
 
-Access: Admin session
+Access: Admin session or API key with media:write
 
 ## Request
 
@@ -7354,13 +7912,13 @@ Documented response codes: 200, 400, 401, 404, 403
 
 GET /api/admin/v1/posts
 
-Access: Admin session
+Access: Admin session or API key with draft:read
 
 ## Request
 
 ```http
 GET /api/admin/v1/posts
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -7475,13 +8033,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts
 
-Access: Admin session
+Access: Admin session or API key with draft:write
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {
@@ -7544,13 +8102,13 @@ Documented response codes: 201, 401, 403
 
 POST /api/admin/v1/posts/import/export
 
-Access: Admin session
+Access: Admin session or API key with draft:write + content:import + taxonomy:write
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/import/export
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {
@@ -7614,13 +8172,13 @@ Documented response codes: 201, 401, 403
 
 POST /api/admin/v1/posts/import/export/preview
 
-Access: Admin session
+Access: Admin session or API key with content:import
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/import/export/preview?format=ghost
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {
@@ -7685,13 +8243,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts/import/ghost
 
-Access: Admin session
+Access: Admin session or API key with draft:write + content:publish + content:import + taxonomy:write
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/import/ghost
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {
@@ -7770,13 +8328,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts/import/markdown
 
-Access: Admin session
+Access: Admin session or API key with draft:write + content:publish + content:import + taxonomy:write
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/import/markdown
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {
@@ -7854,13 +8412,13 @@ Documented response codes: 201, 401, 403
 
 POST /api/admin/v1/posts/import/markdown/batch
 
-Access: Admin session
+Access: Admin session or API key with draft:write + content:import + taxonomy:write
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/import/markdown/batch
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {
@@ -7933,13 +8491,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts/import/markdown/preview
 
-Access: Admin session
+Access: Admin session or API key with content:import
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/import/markdown/preview
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {
@@ -7992,13 +8550,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts/import/wordpress
 
-Access: Admin session
+Access: Admin session or API key with draft:write + content:publish + content:import + taxonomy:write
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/import/wordpress
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: multipart/form-data
 
 file = @export.xml
@@ -8064,13 +8622,13 @@ Documented response codes: 200, 401, 403
 
 DELETE /api/admin/v1/posts/{id}
 
-Access: Admin session
+Access: Admin session or API key with content:delete
 
 ## Request
 
 ```http
 DELETE /api/admin/v1/posts/{id}
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 204
@@ -8093,13 +8651,13 @@ Documented response codes: 204, 401, 403
 
 GET /api/admin/v1/posts/{id}
 
-Access: Admin session
+Access: Admin session or API key with draft:read
 
 ## Request
 
 ```http
 GET /api/admin/v1/posts/{id}
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -8160,13 +8718,13 @@ Documented response codes: 200, 401, 403
 
 PATCH /api/admin/v1/posts/{id}
 
-Access: Admin session
+Access: Admin session or API key with draft:write (also content:publish outside drafts)
 
 ## Request
 
 ```http
 PATCH /api/admin/v1/posts/{id}
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {
@@ -8232,13 +8790,13 @@ Documented response codes: 200, 401, 403
 
 GET /api/admin/v1/posts/{id}/agent-activity
 
-Access: Admin session
+Access: Admin session or API key with draft:read
 
 ## Request
 
 ```http
 GET /api/admin/v1/posts/{id}/agent-activity
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -8285,13 +8843,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts/{id}/approve-review
 
-Access: Admin session
+Access: Admin session or API key with content:review
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/approve-review
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -8352,13 +8910,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts/{id}/archive
 
-Access: Admin session
+Access: Admin session or API key with content:publish
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/archive
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -8419,13 +8977,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts/{id}/duplicate
 
-Access: Admin session
+Access: Admin session or API key with draft:read + draft:write
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/duplicate
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 201 application/json
@@ -8498,13 +9056,13 @@ Documented response codes: 201, 401, 403
 
 POST /api/admin/v1/posts/{id}/preview-token
 
-Access: Admin session
+Access: Admin session or API key with preview:read + draft:read
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/preview-token
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -8531,13 +9089,13 @@ Documented response codes: 200, 401, 403
 
 Publish a saved draft when review policy allows it
 
-Access: Admin session
+Access: Admin session or API key with content:publish
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/publish
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -8598,13 +9156,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts/{id}/request-changes
 
-Access: Admin session
+Access: Admin session or API key with content:review
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/request-changes
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {
@@ -8670,13 +9228,13 @@ Documented response codes: 200, 401, 403
 
 GET /api/admin/v1/posts/{id}/review
 
-Access: Admin session
+Access: Admin session or API key with draft:read
 
 ## Request
 
 ```http
 GET /api/admin/v1/posts/{id}/review
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -8712,13 +9270,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts/{id}/review/changes
 
-Access: Admin session
+Access: Admin session or API key with content:review
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/review/changes
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {
@@ -8760,13 +9318,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts/{id}/review/publish
 
-Access: Admin session
+Access: Admin session or API key with content:publish + content:review
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/review/publish
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {
@@ -8833,13 +9391,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts/{id}/review/submit
 
-Access: Admin session
+Access: Admin session or API key with draft:write
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/review/submit
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -8875,13 +9433,13 @@ Documented response codes: 200, 401, 403
 
 GET /api/admin/v1/posts/{id}/revisions
 
-Access: Admin session
+Access: Admin session or API key with draft:read
 
 ## Request
 
 ```http
 GET /api/admin/v1/posts/{id}/revisions
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -8919,13 +9477,13 @@ Documented response codes: 200, 401, 403
 
 GET /api/admin/v1/posts/{id}/revisions/{revisionId}
 
-Access: Admin session
+Access: Admin session or API key with draft:read
 
 ## Request
 
 ```http
 GET /api/admin/v1/posts/{id}/revisions/{revisionId}
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -8958,13 +9516,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts/{id}/schedule
 
-Access: Admin session
+Access: Admin session or API key with content:publish
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/schedule
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {
@@ -9030,13 +9588,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts/{id}/submit-review
 
-Access: Admin session
+Access: Admin session or API key with draft:write
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/submit-review
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -9097,13 +9655,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts/{id}/unpublish
 
-Access: Admin session
+Access: Admin session or API key with content:publish
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/unpublish
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -9164,13 +9722,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts/{id}/withdraw-review
 
-Access: Admin session
+Access: Admin session or API key with draft:write
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/withdraw-review
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -9231,13 +9789,13 @@ Documented response codes: 200, 401, 403
 
 DELETE /api/admin/v1/posts/{id}/working-draft
 
-Access: Admin session
+Access: Admin session or API key with content:delete
 
 ## Request
 
 ```http
 DELETE /api/admin/v1/posts/{id}/working-draft
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 If-Match: "<current-draft-etag>"
 ```
 
@@ -9262,13 +9820,13 @@ Documented response codes: 204, 401, 403
 
 GET /api/admin/v1/posts/{id}/working-draft
 
-Access: Admin session
+Access: Admin session or API key with draft:read
 
 ## Request
 
 ```http
 GET /api/admin/v1/posts/{id}/working-draft
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -9334,13 +9892,13 @@ Documented response codes: 200, 401, 403
 
 Save changes without changing the published entry. Use If-None-Match: * for the first copy or If-Match for an existing copy.
 
-Access: Admin session
+Access: Admin session or API key with draft:write
 
 ## Request
 
 ```http
 PATCH /api/admin/v1/posts/{id}/working-draft
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 If-Match: "<current-draft-etag>"
 
@@ -9413,13 +9971,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts/{id}/working-draft/preview-token
 
-Access: Admin session
+Access: Admin session or API key with preview:read + draft:read
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/working-draft/preview-token
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -9447,13 +10005,13 @@ Documented response codes: 200, 401, 403
 
 Publish the saved changes to a live entry. Use If-Match with the latest working draft ETag.
 
-Access: Admin session
+Access: Admin session or API key with content:publish
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/working-draft/publish
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 If-Match: "<current-draft-etag>"
 ```
 
@@ -9516,13 +10074,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/posts/{id}/working-draft/schedule
 
-Access: Admin session
+Access: Admin session or API key with content:publish
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/working-draft/schedule
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 If-Match: "<current-draft-etag>"
 
@@ -9596,7 +10154,7 @@ Documented response codes: 200, 401, 403
 
 GET /api/admin/v1/reviews
 
-Access: Admin session
+Access: Admin session or API key with draft:read
 
 ## Request
 
@@ -9636,7 +10194,7 @@ Documented response codes: 200, 401, 403
 
 Read site settings, language profiles and review policy
 
-Access: Admin session
+Access: Admin session or API key with settings:read
 
 ## Request
 
@@ -9682,7 +10240,7 @@ Documented response codes: 200, 401, 403
 
 Update site settings, publishing languages or review policy
 
-Access: Owner session
+Access: Owner session or API key with settings:write
 
 ## Request
 
@@ -9761,7 +10319,7 @@ Documented response codes: 200, 401, 403, 400
 
 PUT /api/admin/v1/settings/branding
 
-Access: Owner session
+Access: Owner session or API key with settings:write
 
 ## Request
 
@@ -9790,6 +10348,68 @@ Content-Type: application/json
 ```
 
 Documented response codes: 200, 401, 403
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# GET /api/admin/v1/settings/database
+
+Read the current database engine and optional trial status without contacting the provider
+
+Access: Owner session or API key with database:read
+
+## Request
+
+```http
+GET /api/admin/v1/settings/database
+Authorization: Bearer EXAMPLE_API_KEY
+```
+
+## Response · 200 application/json
+
+```json
+{
+  "database": {
+    "driver": "sqlite"
+  }
+}
+```
+
+Documented response codes: 200, 401, 403
+
+[Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
+
+---
+
+# POST /api/admin/v1/settings/database/trial/claim
+
+Issue a trial transfer code and invalidate the previous code. Completing the transfer requires a new database connection string.
+
+Access: Owner session or API key with database:claim
+
+## Request
+
+```http
+POST /api/admin/v1/settings/database/trial/claim
+Authorization: Bearer EXAMPLE_API_KEY
+```
+
+## Response · 200 application/json
+
+```json
+{
+  "claim": {
+    "provider": "neon",
+    "user_code": "EXAMPLE-CODE",
+    "verification_uri": "https://example.com/verify",
+    "expires_in": 600
+  },
+  "warning": "Claiming revokes this database's password. PocketPress will not start again until PP_POSTGRES_URL carries the claimed project's new connection string."
+}
+```
+
+Documented response codes: 200, 401, 403, 409, 503
 
 [Request and response schemas](https://pocketpress.312.sh/docs/reference/openapi.yaml)
 
@@ -9911,7 +10531,7 @@ Documented response codes: 200
 
 GET /api/admin/v1/tags
 
-Access: Admin session
+Access: Admin session or API key with taxonomy:read
 
 ## Request
 
@@ -9946,7 +10566,7 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/tags
 
-Access: Admin session
+Access: Admin session or API key with taxonomy:write
 
 ## Request
 
@@ -9984,7 +10604,7 @@ Documented response codes: 201, 401, 403
 
 DELETE /api/admin/v1/tags/{id}
 
-Access: Admin session
+Access: Admin session or API key with taxonomy:write
 
 ## Request
 
@@ -10013,7 +10633,7 @@ Documented response codes: 204, 401, 403
 
 PATCH /api/admin/v1/tags/{id}
 
-Access: Admin session
+Access: Admin session or API key with taxonomy:write
 
 ## Request
 
@@ -10055,7 +10675,7 @@ Documented response codes: 200, 401, 403
 
 List post and page templates. Filter the returned templates by kind.
 
-Access: Admin session
+Access: Admin session or API key with templates:read
 
 ## Request
 
@@ -10117,7 +10737,7 @@ Documented response codes: 200, 401, 403
 
 Create a post or page template. Only owners can include field_group.
 
-Access: Admin session. Including field_group requires an owner session.
+Access: Admin session. Including field_group requires an owner session. or API key with draft:read + templates:write
 
 ## Request
 
@@ -10208,7 +10828,7 @@ Documented response codes: 201, 401, 403
 
 DELETE /api/admin/v1/templates/{id}
 
-Access: Admin session
+Access: Admin session or API key with templates:write
 
 ## Request
 
@@ -10237,7 +10857,7 @@ Documented response codes: 204, 401, 403
 
 Read a template including its content kind
 
-Access: Admin session
+Access: Admin session or API key with templates:read
 
 ## Request
 
@@ -10301,7 +10921,7 @@ Documented response codes: 200, 401, 403
 
 Edit template content or field rules without changing its kind
 
-Access: Admin session
+Access: Admin session or API key with templates:write
 
 ## Request
 
@@ -10370,7 +10990,7 @@ Documented response codes: 200, 401, 403
 
 Create a draft of the template’s kind, including standalone pages
 
-Access: Admin session
+Access: Admin session or API key with draft:write + templates:read
 
 ## Request
 
@@ -10449,13 +11069,13 @@ Documented response codes: 201, 401, 403
 
 GET /api/admin/v1/users
 
-Access: Owner session
+Access: Owner session or API key with users:read
 
 ## Request
 
 ```http
 GET /api/admin/v1/users
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json
@@ -10491,13 +11111,13 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/users
 
-Access: Owner session
+Access: Owner session or API key with users:write (editors only)
 
 ## Request
 
 ```http
 POST /api/admin/v1/users
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {
@@ -10539,13 +11159,13 @@ Documented response codes: 201, 401, 403
 
 PATCH /api/admin/v1/users/{id}
 
-Access: Owner session
+Access: Owner session or API key with users:write (editors only)
 
 ## Request
 
 ```http
 PATCH /api/admin/v1/users/{id}
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {
@@ -10588,7 +11208,7 @@ Documented response codes: 200, 401, 403
 
 GET /api/admin/v1/webhooks
 
-Access: Owner session
+Access: Owner session or API key with webhooks:read
 
 ## Request
 
@@ -10633,7 +11253,7 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/webhooks
 
-Access: Owner session
+Access: Owner session or API key with webhooks:write
 
 ## Request
 
@@ -10687,7 +11307,7 @@ Documented response codes: 201, 401, 403
 
 DELETE /api/admin/v1/webhooks/{id}
 
-Access: Owner session
+Access: Owner session or API key with webhooks:write
 
 ## Request
 
@@ -10716,7 +11336,7 @@ Documented response codes: 204, 401, 403
 
 PATCH /api/admin/v1/webhooks/{id}
 
-Access: Owner session
+Access: Owner session or API key with webhooks:write
 
 ## Request
 
@@ -10771,7 +11391,7 @@ Documented response codes: 200, 401, 403
 
 GET /api/admin/v1/webhooks/{id}/deliveries
 
-Access: Owner session
+Access: Owner session or API key with webhooks:read
 
 ## Request
 
@@ -10821,7 +11441,7 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/webhooks/{id}/rotate-secret
 
-Access: Owner session
+Access: Owner session or API key with webhooks:write
 
 ## Request
 
@@ -10852,7 +11472,7 @@ Documented response codes: 200, 401, 403
 
 POST /api/admin/v1/webhooks/{id}/test
 
-Access: Owner session
+Access: Owner session or API key with webhooks:write
 
 ## Request
 

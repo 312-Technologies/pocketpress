@@ -2,7 +2,7 @@
 
 Revoke the link and remove the outstanding invitation
 
-Access: Owner session
+Access: Owner session or API key with invitations:write (editors only)
 
 ## Request
 

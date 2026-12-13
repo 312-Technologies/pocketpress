@@ -2,7 +2,7 @@
 
 Requeue deliveries that exhausted their retries
 
-Access: Owner session
+Access: Owner session or API key with integrations:write
 
 ## Request
 

@@ -2,7 +2,7 @@
 
 GET /api/admin/v1/categories
 
-Access: Admin session
+Access: Admin session or API key with taxonomy:read
 
 ## Request
 

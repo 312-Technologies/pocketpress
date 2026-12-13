@@ -2,7 +2,7 @@
 
 POST /api/admin/v1/custom-field-groups
 
-Access: Owner session
+Access: Owner session or API key with templates:write
 
 ## Request
 

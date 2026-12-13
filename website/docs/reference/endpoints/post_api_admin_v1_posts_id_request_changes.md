@@ -2,13 +2,13 @@
 
 POST /api/admin/v1/posts/{id}/request-changes
 
-Access: Admin session
+Access: Admin session or API key with content:review
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/request-changes
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 Content-Type: application/json
 
 {

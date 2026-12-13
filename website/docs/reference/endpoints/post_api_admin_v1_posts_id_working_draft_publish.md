@@ -2,13 +2,13 @@
 
 Publish the saved changes to a live entry. Use If-Match with the latest working draft ETag.
 
-Access: Admin session
+Access: Admin session or API key with content:publish
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/working-draft/publish
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 If-Match: "<current-draft-etag>"
 ```
 

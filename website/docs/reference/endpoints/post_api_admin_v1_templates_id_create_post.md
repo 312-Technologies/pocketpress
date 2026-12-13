@@ -2,7 +2,7 @@
 
 Create a draft of the template’s kind, including standalone pages
 
-Access: Admin session
+Access: Admin session or API key with draft:write + templates:read
 
 ## Request
 

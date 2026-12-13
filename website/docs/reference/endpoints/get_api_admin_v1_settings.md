@@ -2,7 +2,7 @@
 
 Read site settings, language profiles and review policy
 
-Access: Admin session
+Access: Admin session or API key with settings:read
 
 ## Request
 

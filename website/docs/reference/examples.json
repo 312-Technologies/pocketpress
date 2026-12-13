@@ -2,7 +2,7 @@
   "put_api_admin_v1_integrations_unsplash": {
     "method": "PUT",
     "path": "/api/admin/v1/integrations/unsplash",
-    "access": "Owner session",
+    "access": "Owner session or API key with integrations:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -20,7 +20,7 @@
   "get_api_admin_v1_integrations_unsplash_photos": {
     "method": "GET",
     "path": "/api/admin/v1/integrations/unsplash/photos",
-    "access": "Admin session",
+    "access": "Admin session or API key with media:read",
     "query": {
       "q": "lake",
       "page": 1
@@ -51,7 +51,7 @@
   "post_api_admin_v1_integrations_unsplash_import": {
     "method": "POST",
     "path": "/api/admin/v1/integrations/unsplash/import",
-    "access": "Admin session",
+    "access": "Admin session or API key with media:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -90,7 +90,7 @@
   "get_api_admin_v1_integrations": {
     "method": "GET",
     "path": "/api/admin/v1/integrations",
-    "access": "Owner session",
+    "access": "Owner session or API key with integrations:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -123,7 +123,7 @@
   "put_api_admin_v1_integrations_smtp": {
     "method": "PUT",
     "path": "/api/admin/v1/integrations/smtp",
-    "access": "Owner session",
+    "access": "Owner session or API key with integrations:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -144,7 +144,7 @@
   "post_api_admin_v1_integrations_smtp_test": {
     "method": "POST",
     "path": "/api/admin/v1/integrations/smtp/test",
-    "access": "Owner session",
+    "access": "Owner session or API key with integrations:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -156,7 +156,7 @@
   "post_api_admin_v1_integrations_smtp_retry": {
     "method": "POST",
     "path": "/api/admin/v1/integrations/smtp/retry",
-    "access": "Owner session",
+    "access": "Owner session or API key with integrations:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -168,7 +168,7 @@
   "put_api_admin_v1_integrations_forms_id": {
     "method": "PUT",
     "path": "/api/admin/v1/integrations/forms/{id}",
-    "access": "Owner session",
+    "access": "Owner session or API key with integrations:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -187,7 +187,7 @@
   "delete_api_admin_v1_integrations_service": {
     "method": "DELETE",
     "path": "/api/admin/v1/integrations/{service}",
-    "access": "Owner session",
+    "access": "Owner session or API key with integrations:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -199,7 +199,7 @@
   "put_api_admin_v1_integrations_pexels": {
     "method": "PUT",
     "path": "/api/admin/v1/integrations/pexels",
-    "access": "Owner session",
+    "access": "Owner session or API key with integrations:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -217,7 +217,7 @@
   "get_api_admin_v1_integrations_pexels_photos": {
     "method": "GET",
     "path": "/api/admin/v1/integrations/pexels/photos",
-    "access": "Admin session",
+    "access": "Admin session or API key with media:read",
     "query": {
       "q": "lake",
       "page": 1
@@ -249,7 +249,7 @@
   "post_api_admin_v1_integrations_pexels_import": {
     "method": "POST",
     "path": "/api/admin/v1/integrations/pexels/import",
-    "access": "Admin session",
+    "access": "Admin session or API key with media:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -283,7 +283,7 @@
   "put_api_admin_v1_categories_id_template": {
     "method": "PUT",
     "path": "/api/admin/v1/categories/{id}/template",
-    "access": "Owner session",
+    "access": "Owner session or API key with taxonomy:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -301,7 +301,7 @@
   "delete_api_admin_v1_agent_keys_id": {
     "method": "DELETE",
     "path": "/api/admin/v1/agent-keys/{id}",
-    "access": "Owner session",
+    "access": "Owner session or API key with keys:revoke",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -313,7 +313,7 @@
   "delete_api_admin_v1_api_keys_id": {
     "method": "DELETE",
     "path": "/api/admin/v1/api-keys/{id}",
-    "access": "Owner session",
+    "access": "Owner session or API key with keys:delete",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -325,7 +325,7 @@
   "delete_api_admin_v1_categories_id": {
     "method": "DELETE",
     "path": "/api/admin/v1/categories/{id}",
-    "access": "Admin session",
+    "access": "Admin session or API key with taxonomy:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -337,7 +337,7 @@
   "delete_api_admin_v1_forms_id": {
     "method": "DELETE",
     "path": "/api/admin/v1/forms/{id}",
-    "access": "Admin session",
+    "access": "Admin session or API key with forms:write + submissions:delete",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -349,7 +349,7 @@
   "delete_api_admin_v1_forms_id_submissions_submissionID": {
     "method": "DELETE",
     "path": "/api/admin/v1/forms/{id}/submissions/{submissionID}",
-    "access": "Admin session",
+    "access": "Admin session or API key with submissions:delete",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -361,7 +361,7 @@
   "delete_api_admin_v1_invitations_id": {
     "method": "DELETE",
     "path": "/api/admin/v1/invitations/{id}",
-    "access": "Owner session",
+    "access": "Owner session or API key with invitations:write (editors only)",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -373,7 +373,7 @@
   "delete_api_admin_v1_media_folders_id": {
     "method": "DELETE",
     "path": "/api/admin/v1/media-folders/{id}",
-    "access": "Admin session",
+    "access": "Admin session or API key with media:delete",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -385,7 +385,7 @@
   "delete_api_admin_v1_media_id": {
     "method": "DELETE",
     "path": "/api/admin/v1/media/{id}",
-    "access": "Admin session",
+    "access": "Admin session or API key with media:delete",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -397,10 +397,10 @@
   "delete_api_admin_v1_posts_id": {
     "method": "DELETE",
     "path": "/api/admin/v1/posts/{id}",
-    "access": "Admin session",
+    "access": "Admin session or API key with content:delete",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 204,
     "responseType": "",
@@ -409,10 +409,10 @@
   "delete_api_admin_v1_posts_id_working_draft": {
     "method": "DELETE",
     "path": "/api/admin/v1/posts/{id}/working-draft",
-    "access": "Admin session",
+    "access": "Admin session or API key with content:delete",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "If-Match": "\"<current-draft-etag>\""
     },
     "status": 204,
@@ -422,7 +422,7 @@
   "delete_api_admin_v1_tags_id": {
     "method": "DELETE",
     "path": "/api/admin/v1/tags/{id}",
-    "access": "Admin session",
+    "access": "Admin session or API key with taxonomy:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -434,7 +434,7 @@
   "delete_api_admin_v1_templates_id": {
     "method": "DELETE",
     "path": "/api/admin/v1/templates/{id}",
-    "access": "Admin session",
+    "access": "Admin session or API key with templates:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -446,7 +446,7 @@
   "delete_api_admin_v1_webhooks_id": {
     "method": "DELETE",
     "path": "/api/admin/v1/webhooks/{id}",
-    "access": "Owner session",
+    "access": "Owner session or API key with webhooks:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -458,7 +458,7 @@
   "get_api_admin_v1_agent_keys": {
     "method": "GET",
     "path": "/api/admin/v1/agent-keys",
-    "access": "Owner session",
+    "access": "Owner session or API key with keys:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -489,7 +489,7 @@
   "get_api_admin_v1_api_keys": {
     "method": "GET",
     "path": "/api/admin/v1/api-keys",
-    "access": "Owner session",
+    "access": "Owner session or API key with keys:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -512,6 +512,478 @@
             "revoked_at": null,
             "created_at": "2026-12-11T05:36:25Z"
           }
+        ],
+        "permissions": [
+          {
+            "group": "Posts & pages",
+            "scope": "content:read",
+            "label": "Read published content",
+            "description": "Read private Content API endpoints, feeds and sitemaps.",
+            "operations": []
+          },
+          {
+            "group": "Posts & pages",
+            "scope": "preview:read",
+            "label": "Preview drafts",
+            "description": "Read previews without a temporary token.",
+            "operations": [
+              "POST posts/{id}/preview-token",
+              "POST posts/{id}/working-draft/preview-token"
+            ]
+          },
+          {
+            "group": "Posts & pages",
+            "scope": "draft:read",
+            "label": "Read all posts and pages",
+            "description": "Include drafts, revisions, reviews, authors and the calendar.",
+            "operations": [
+              "GET posts",
+              "GET posts/{id}",
+              "GET authors",
+              "GET calendar",
+              "GET posts/{id}/revisions",
+              "GET posts/{id}/revisions/{revisionId}",
+              "GET posts/{id}/agent-activity",
+              "GET posts/{id}/working-draft",
+              "GET reviews",
+              "GET posts/{id}/review",
+              "POST posts/{id}/duplicate",
+              "POST posts/{id}/preview-token",
+              "POST posts/{id}/working-draft/preview-token",
+              "POST templates"
+            ]
+          },
+          {
+            "group": "Posts & pages",
+            "scope": "draft:write",
+            "label": "Write drafts",
+            "description": "Create, edit, duplicate and submit drafts. Editing live content also requires publishing.",
+            "operations": [
+              "POST posts",
+              "PATCH posts/{id}",
+              "PATCH posts/{id}/working-draft",
+              "POST posts/{id}/duplicate",
+              "POST posts/{id}/submit-review",
+              "POST posts/{id}/withdraw-review",
+              "POST posts/{id}/review/submit",
+              "POST templates/{id}/create-post",
+              "POST posts/import/markdown",
+              "POST posts/import/wordpress",
+              "POST posts/import/ghost",
+              "POST posts/import/markdown/batch",
+              "POST posts/import/export"
+            ]
+          },
+          {
+            "group": "Posts & pages",
+            "scope": "content:publish",
+            "label": "Publish and schedule",
+            "description": "Publish, schedule, unpublish and archive posts, pages and updates.",
+            "operations": [
+              "POST posts/{id}/publish",
+              "POST posts/{id}/schedule",
+              "POST posts/{id}/archive",
+              "POST posts/{id}/unpublish",
+              "POST posts/{id}/working-draft/publish",
+              "POST posts/{id}/working-draft/schedule",
+              "POST posts/{id}/review/publish",
+              "POST posts/import/markdown",
+              "POST posts/import/wordpress",
+              "POST posts/import/ghost"
+            ]
+          },
+          {
+            "group": "Posts & pages",
+            "scope": "content:review",
+            "label": "Review drafts",
+            "description": "Approve or request changes. Publishing a review also requires publishing access.",
+            "operations": [
+              "POST posts/{id}/approve-review",
+              "POST posts/{id}/request-changes",
+              "POST posts/{id}/review/changes",
+              "POST posts/{id}/review/publish"
+            ]
+          },
+          {
+            "group": "Posts & pages",
+            "scope": "content:delete",
+            "label": "Delete content",
+            "description": "Delete posts and pages or discard working drafts.",
+            "operations": [
+              "DELETE posts/{id}",
+              "DELETE posts/{id}/working-draft"
+            ]
+          },
+          {
+            "group": "Posts & pages",
+            "scope": "content:import",
+            "label": "Import content",
+            "description": "Preview and import Markdown, Ghost, WordPress and PocketPress files. Imports require draft and taxonomy writes. Single and migration imports also require publishing.",
+            "operations": [
+              "POST posts/import/markdown",
+              "POST posts/import/wordpress",
+              "POST posts/import/ghost",
+              "POST posts/import/markdown/batch",
+              "POST posts/import/export",
+              "POST posts/import/markdown/preview",
+              "POST posts/import/export/preview"
+            ]
+          },
+          {
+            "group": "Organization & media",
+            "scope": "taxonomy:read",
+            "label": "Read categories and tags",
+            "description": "List all categories and tags.",
+            "operations": [
+              "GET categories",
+              "GET tags"
+            ]
+          },
+          {
+            "group": "Organization & media",
+            "scope": "taxonomy:write",
+            "label": "Manage categories and tags",
+            "description": "Create, rename and delete categories and tags or assign templates.",
+            "operations": [
+              "POST categories",
+              "PATCH categories/{id}",
+              "DELETE categories/{id}",
+              "PUT categories/{id}/template",
+              "POST tags",
+              "PATCH tags/{id}",
+              "DELETE tags/{id}",
+              "POST posts/import/markdown",
+              "POST posts/import/wordpress",
+              "POST posts/import/ghost",
+              "POST posts/import/markdown/batch",
+              "POST posts/import/export"
+            ]
+          },
+          {
+            "group": "Organization & media",
+            "scope": "templates:read",
+            "label": "Read templates and fields",
+            "description": "List templates and field definitions or use a template for a draft.",
+            "operations": [
+              "GET templates",
+              "GET templates/{id}",
+              "GET custom-field-groups",
+              "POST templates/{id}/create-post"
+            ]
+          },
+          {
+            "group": "Organization & media",
+            "scope": "templates:write",
+            "label": "Manage templates and fields",
+            "description": "Create templates from content with draft read access. Edit and delete templates and configure custom fields.",
+            "operations": [
+              "POST templates",
+              "PATCH templates/{id}",
+              "DELETE templates/{id}",
+              "POST custom-field-groups",
+              "PUT custom-field-groups/{id}"
+            ]
+          },
+          {
+            "group": "Organization & media",
+            "scope": "media:read",
+            "label": "Read media",
+            "description": "Browse files, folders and stock photos.",
+            "operations": [
+              "GET media",
+              "GET media-folders",
+              "GET integrations/unsplash/photos",
+              "GET integrations/pexels/photos"
+            ]
+          },
+          {
+            "group": "Organization & media",
+            "scope": "media:write",
+            "label": "Manage media",
+            "description": "Upload, import, edit and organize media.",
+            "operations": [
+              "POST media",
+              "PATCH media/{id}",
+              "POST media-folders",
+              "PATCH media-folders/{id}",
+              "PUT media/{id}/folder",
+              "POST integrations/unsplash/import",
+              "POST integrations/pexels/import"
+            ]
+          },
+          {
+            "group": "Organization & media",
+            "scope": "media:delete",
+            "label": "Delete media",
+            "description": "Remove media and folders.",
+            "operations": [
+              "DELETE media/{id}",
+              "DELETE media-folders/{id}"
+            ]
+          },
+          {
+            "group": "Forms & analytics",
+            "scope": "forms:read",
+            "label": "Read forms",
+            "description": "Read form definitions and CAPTCHA providers.",
+            "operations": [
+              "GET forms",
+              "GET forms/{id}",
+              "GET forms/captcha-providers"
+            ]
+          },
+          {
+            "group": "Forms & analytics",
+            "scope": "forms:write",
+            "label": "Manage forms",
+            "description": "Create, edit and publish forms. Deleting a form also requires submission deletion access.",
+            "operations": [
+              "POST forms",
+              "PUT forms/{id}",
+              "POST forms/{id}/publish",
+              "POST forms/{id}/unpublish",
+              "DELETE forms/{id}"
+            ]
+          },
+          {
+            "group": "Forms & analytics",
+            "scope": "submissions:read",
+            "label": "Read submissions",
+            "description": "Access private form responses.",
+            "operations": [
+              "GET forms/{id}/submissions"
+            ]
+          },
+          {
+            "group": "Forms & analytics",
+            "scope": "submissions:delete",
+            "label": "Delete submissions",
+            "description": "Remove responses or allow deletion of an entire form.",
+            "operations": [
+              "DELETE forms/{id}/submissions/{submissionID}",
+              "DELETE forms/{id}"
+            ]
+          },
+          {
+            "group": "Forms & analytics",
+            "scope": "analytics:read",
+            "label": "Read analytics",
+            "description": "Read reports, real-time traffic and tracking settings.",
+            "operations": [
+              "GET analytics/overview",
+              "GET analytics/realtime",
+              "GET analytics/settings"
+            ]
+          },
+          {
+            "group": "Forms & analytics",
+            "scope": "analytics:write",
+            "label": "Manage analytics",
+            "description": "Change tracking settings.",
+            "operations": [
+              "PUT analytics/settings"
+            ]
+          },
+          {
+            "group": "Site & integrations",
+            "scope": "settings:read",
+            "label": "Read settings",
+            "description": "Read site settings and language configuration.",
+            "operations": [
+              "GET settings"
+            ]
+          },
+          {
+            "group": "Site & integrations",
+            "scope": "settings:write",
+            "label": "Manage settings",
+            "description": "Change site settings, branding, access policies and languages.",
+            "operations": [
+              "PATCH settings",
+              "PUT settings/branding"
+            ]
+          },
+          {
+            "group": "Site & integrations",
+            "scope": "webhooks:read",
+            "label": "Read webhooks",
+            "description": "View endpoints and delivery history.",
+            "operations": [
+              "GET webhooks",
+              "GET webhooks/{id}/deliveries"
+            ]
+          },
+          {
+            "group": "Site & integrations",
+            "scope": "webhooks:write",
+            "label": "Manage webhooks",
+            "description": "Send events to external services, rotate secrets and retry deliveries.",
+            "operations": [
+              "POST webhooks",
+              "PATCH webhooks/{id}",
+              "DELETE webhooks/{id}",
+              "POST webhooks/{id}/rotate-secret",
+              "POST webhooks/{id}/test",
+              "POST deliveries/{id}/retry"
+            ]
+          },
+          {
+            "group": "Site & integrations",
+            "scope": "integrations:read",
+            "label": "Read integrations",
+            "description": "Inspect connected services and delivery status.",
+            "operations": [
+              "GET integrations"
+            ]
+          },
+          {
+            "group": "Site & integrations",
+            "scope": "integrations:write",
+            "label": "Manage integrations",
+            "description": "Configure providers, email and form destinations. Test and retry email delivery.",
+            "operations": [
+              "PUT integrations/smtp",
+              "POST integrations/smtp/test",
+              "POST integrations/smtp/retry",
+              "PUT integrations/forms/{id}",
+              "DELETE integrations/{service}",
+              "PUT integrations/pexels",
+              "PUT integrations/unsplash"
+            ]
+          },
+          {
+            "group": "Administration · sensitive",
+            "scope": "account:read",
+            "label": "Read my account",
+            "description": "View the issuing owner’s profile and email.",
+            "operations": [
+              "GET auth/me"
+            ]
+          },
+          {
+            "group": "Administration · sensitive",
+            "scope": "account:write",
+            "label": "Edit my profile",
+            "description": "Update the issuing owner’s public profile. Sign-in details stay protected.",
+            "operations": [
+              "PATCH auth/me"
+            ]
+          },
+          {
+            "group": "Administration · sensitive",
+            "scope": "users:read",
+            "label": "List team members",
+            "description": "Read team accounts, email addresses and pending invitations.",
+            "operations": [
+              "GET users",
+              "GET invitations"
+            ]
+          },
+          {
+            "group": "Administration · sensitive",
+            "scope": "users:write",
+            "label": "Manage editors",
+            "description": "Create editor accounts and manage their profiles and access. New editors can publish independently.",
+            "operations": [
+              "POST users",
+              "PATCH users/{id}"
+            ]
+          },
+          {
+            "group": "Administration · sensitive",
+            "scope": "invitations:write",
+            "label": "Manage editor invitations",
+            "description": "Invite, reissue or revoke editor invitations. Accepted editors can publish independently.",
+            "operations": [
+              "POST invitations",
+              "POST invitations/{id}/reissue",
+              "DELETE invitations/{id}"
+            ]
+          },
+          {
+            "group": "Administration · sensitive",
+            "scope": "keys:read",
+            "label": "List credentials",
+            "description": "View API and agent key metadata, never raw secrets.",
+            "operations": [
+              "GET api-keys",
+              "GET agent-keys"
+            ]
+          },
+          {
+            "group": "Administration · sensitive",
+            "scope": "keys:create",
+            "label": "Issue credentials",
+            "description": "Create API and agent keys within this key’s permissions and lifetime. Child keys cannot issue more keys.",
+            "operations": [
+              "POST api-keys",
+              "POST agent-keys"
+            ]
+          },
+          {
+            "group": "Administration · sensitive",
+            "scope": "keys:revoke",
+            "label": "Revoke credentials",
+            "description": "Revoke API and agent keys, including their delegated keys.",
+            "operations": [
+              "POST api-keys/{id}/revoke",
+              "DELETE agent-keys/{id}"
+            ]
+          },
+          {
+            "group": "Administration · sensitive",
+            "scope": "keys:delete",
+            "label": "Delete API keys",
+            "description": "Permanently remove API keys and their children.",
+            "operations": [
+              "DELETE api-keys/{id}"
+            ]
+          },
+          {
+            "group": "Administration · sensitive",
+            "scope": "backups:read",
+            "label": "List backups",
+            "description": "View backup filenames, dates and sizes.",
+            "operations": [
+              "GET backups"
+            ]
+          },
+          {
+            "group": "Administration · sensitive",
+            "scope": "backups:create",
+            "label": "Create backups",
+            "description": "Create a full ZIP archive on SQLite installations.",
+            "operations": [
+              "POST backups"
+            ]
+          },
+          {
+            "group": "Administration · sensitive",
+            "scope": "backups:download",
+            "label": "Download backups",
+            "description": "Download private site data, including account records and stored secrets.",
+            "operations": [
+              "GET backups/{name}"
+            ]
+          },
+          {
+            "group": "Administration · sensitive",
+            "scope": "database:read",
+            "label": "Read database status",
+            "description": "Read the current database engine and trial status.",
+            "operations": [
+              "GET settings/database"
+            ]
+          },
+          {
+            "group": "Administration · sensitive",
+            "scope": "database:claim",
+            "label": "Claim a trial database",
+            "description": "Request a transfer code on supported trial installations. Completing transfer revokes the old database password.",
+            "operations": [
+              "POST settings/database/trial/claim"
+            ]
+          }
         ]
       }
     },
@@ -520,7 +992,7 @@
   "get_api_admin_v1_auth_me": {
     "method": "GET",
     "path": "/api/admin/v1/auth/me",
-    "access": "Admin session",
+    "access": "Admin session or API key with account:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -550,7 +1022,7 @@
   "get_api_admin_v1_authors": {
     "method": "GET",
     "path": "/api/admin/v1/authors",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -578,10 +1050,10 @@
   "get_api_admin_v1_backups": {
     "method": "GET",
     "path": "/api/admin/v1/backups",
-    "access": "Owner session",
+    "access": "Owner session or API key with backups:read",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -602,10 +1074,10 @@
   "get_api_admin_v1_backups_name": {
     "method": "GET",
     "path": "/api/admin/v1/backups/{name}",
-    "access": "Owner session",
+    "access": "Owner session or API key with backups:download",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/zip",
@@ -617,7 +1089,7 @@
   "get_api_admin_v1_calendar": {
     "method": "GET",
     "path": "/api/admin/v1/calendar",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:read",
     "query": {
       "from": "2026-12-09",
       "to": "2026-12-25"
@@ -668,7 +1140,7 @@
   "get_api_admin_v1_categories": {
     "method": "GET",
     "path": "/api/admin/v1/categories",
-    "access": "Admin session",
+    "access": "Admin session or API key with taxonomy:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -685,7 +1157,7 @@
   "get_api_admin_v1_custom_field_groups": {
     "method": "GET",
     "path": "/api/admin/v1/custom-field-groups",
-    "access": "Admin session",
+    "access": "Admin session or API key with templates:read",
     "query": {
       "kind": "page"
     },
@@ -737,7 +1209,7 @@
   "get_api_admin_v1_forms": {
     "method": "GET",
     "path": "/api/admin/v1/forms",
-    "access": "Admin session",
+    "access": "Admin session or API key with forms:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -778,7 +1250,7 @@
   "get_api_admin_v1_forms_captcha_providers": {
     "method": "GET",
     "path": "/api/admin/v1/forms/captcha-providers",
-    "access": "Admin session",
+    "access": "Admin session or API key with forms:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -800,7 +1272,7 @@
   "get_api_admin_v1_forms_id": {
     "method": "GET",
     "path": "/api/admin/v1/forms/{id}",
-    "access": "Admin session",
+    "access": "Admin session or API key with forms:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -840,7 +1312,7 @@
   "get_api_admin_v1_forms_id_submissions": {
     "method": "GET",
     "path": "/api/admin/v1/forms/{id}/submissions",
-    "access": "Admin session",
+    "access": "Admin session or API key with submissions:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -884,10 +1356,10 @@
   "get_api_admin_v1_invitations": {
     "method": "GET",
     "path": "/api/admin/v1/invitations",
-    "access": "Owner session",
+    "access": "Owner session or API key with users:read",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -911,7 +1383,7 @@
   "get_api_admin_v1_media": {
     "method": "GET",
     "path": "/api/admin/v1/media",
-    "access": "Admin session",
+    "access": "Admin session or API key with media:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -968,7 +1440,7 @@
   "get_api_admin_v1_media_folders": {
     "method": "GET",
     "path": "/api/admin/v1/media-folders",
-    "access": "Admin session",
+    "access": "Admin session or API key with media:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -1006,10 +1478,10 @@
   "get_api_admin_v1_posts": {
     "method": "GET",
     "path": "/api/admin/v1/posts",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:read",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -1117,10 +1589,10 @@
   "get_api_admin_v1_posts_id": {
     "method": "GET",
     "path": "/api/admin/v1/posts/{id}",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:read",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -1170,10 +1642,10 @@
   "get_api_admin_v1_posts_id_agent_activity": {
     "method": "GET",
     "path": "/api/admin/v1/posts/{id}/agent-activity",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:read",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -1209,10 +1681,10 @@
   "get_api_admin_v1_posts_id_review": {
     "method": "GET",
     "path": "/api/admin/v1/posts/{id}/review",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:read",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -1237,10 +1709,10 @@
   "get_api_admin_v1_posts_id_revisions": {
     "method": "GET",
     "path": "/api/admin/v1/posts/{id}/revisions",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:read",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -1267,10 +1739,10 @@
   "get_api_admin_v1_posts_id_revisions_revisionId": {
     "method": "GET",
     "path": "/api/admin/v1/posts/{id}/revisions/{revisionId}",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:read",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -1291,10 +1763,10 @@
   "get_api_admin_v1_posts_id_working_draft": {
     "method": "GET",
     "path": "/api/admin/v1/posts/{id}/working-draft",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:read",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -1349,7 +1821,7 @@
   "get_api_admin_v1_reviews": {
     "method": "GET",
     "path": "/api/admin/v1/reviews",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -1379,7 +1851,7 @@
   "get_api_admin_v1_settings": {
     "method": "GET",
     "path": "/api/admin/v1/settings",
-    "access": "Admin session",
+    "access": "Admin session or API key with settings:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -1437,7 +1909,7 @@
   "get_api_admin_v1_tags": {
     "method": "GET",
     "path": "/api/admin/v1/tags",
-    "access": "Admin session",
+    "access": "Admin session or API key with taxonomy:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -1462,7 +1934,7 @@
   "get_api_admin_v1_templates": {
     "method": "GET",
     "path": "/api/admin/v1/templates",
-    "access": "Admin session",
+    "access": "Admin session or API key with templates:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -1514,7 +1986,7 @@
   "get_api_admin_v1_templates_id": {
     "method": "GET",
     "path": "/api/admin/v1/templates/{id}",
-    "access": "Admin session",
+    "access": "Admin session or API key with templates:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -1564,10 +2036,10 @@
   "get_api_admin_v1_users": {
     "method": "GET",
     "path": "/api/admin/v1/users",
-    "access": "Owner session",
+    "access": "Owner session or API key with users:read",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -1596,7 +2068,7 @@
   "get_api_admin_v1_webhooks": {
     "method": "GET",
     "path": "/api/admin/v1/webhooks",
-    "access": "Owner session",
+    "access": "Owner session or API key with webhooks:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -1631,7 +2103,7 @@
   "get_api_admin_v1_webhooks_id_deliveries": {
     "method": "GET",
     "path": "/api/admin/v1/webhooks/{id}/deliveries",
-    "access": "Owner session",
+    "access": "Owner session or API key with webhooks:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -3092,7 +3564,7 @@
   "patch_api_admin_v1_auth_me": {
     "method": "PATCH",
     "path": "/api/admin/v1/auth/me",
-    "access": "Admin session",
+    "access": "Admin session or API key with account:write (profile only)",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -3128,7 +3600,7 @@
   "patch_api_admin_v1_categories_id": {
     "method": "PATCH",
     "path": "/api/admin/v1/categories/{id}",
-    "access": "Admin session",
+    "access": "Admin session or API key with taxonomy:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -3158,7 +3630,7 @@
   "patch_api_admin_v1_media_folders_id": {
     "method": "PATCH",
     "path": "/api/admin/v1/media-folders/{id}",
-    "access": "Admin session",
+    "access": "Admin session or API key with media:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -3186,7 +3658,7 @@
   "patch_api_admin_v1_media_id": {
     "method": "PATCH",
     "path": "/api/admin/v1/media/{id}",
-    "access": "Admin session",
+    "access": "Admin session or API key with media:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -3219,10 +3691,10 @@
   "patch_api_admin_v1_posts_id": {
     "method": "PATCH",
     "path": "/api/admin/v1/posts/{id}",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:write (also content:publish outside drafts)",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json"
     },
     "status": 200,
@@ -3278,10 +3750,10 @@
   "patch_api_admin_v1_posts_id_working_draft": {
     "method": "PATCH",
     "path": "/api/admin/v1/posts/{id}/working-draft",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:write",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json",
       "If-Match": "\"<current-draft-etag>\""
     },
@@ -3343,7 +3815,7 @@
   "patch_api_admin_v1_settings": {
     "method": "PATCH",
     "path": "/api/admin/v1/settings",
-    "access": "Owner session",
+    "access": "Owner session or API key with settings:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -3413,7 +3885,7 @@
   "patch_api_admin_v1_tags_id": {
     "method": "PATCH",
     "path": "/api/admin/v1/tags/{id}",
-    "access": "Admin session",
+    "access": "Admin session or API key with taxonomy:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -3442,7 +3914,7 @@
   "patch_api_admin_v1_templates_id": {
     "method": "PATCH",
     "path": "/api/admin/v1/templates/{id}",
-    "access": "Admin session",
+    "access": "Admin session or API key with templates:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -3498,10 +3970,10 @@
   "patch_api_admin_v1_users_id": {
     "method": "PATCH",
     "path": "/api/admin/v1/users/{id}",
-    "access": "Owner session",
+    "access": "Owner session or API key with users:write (editors only)",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json"
     },
     "status": 200,
@@ -3534,7 +4006,7 @@
   "patch_api_admin_v1_webhooks_id": {
     "method": "PATCH",
     "path": "/api/admin/v1/webhooks/{id}",
-    "access": "Owner session",
+    "access": "Owner session or API key with webhooks:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -3707,7 +4179,7 @@
   "post_api_admin_v1_agent_keys": {
     "method": "POST",
     "path": "/api/admin/v1/agent-keys",
-    "access": "Owner session",
+    "access": "Owner session or API key with keys:create (explicit subset of parent grants, no further delegation)",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -3743,7 +4215,7 @@
   "post_api_admin_v1_api_keys": {
     "method": "POST",
     "path": "/api/admin/v1/api-keys",
-    "access": "Owner session",
+    "access": "Owner session or API key with keys:create (explicit subset of parent grants, no further delegation)",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -3753,10 +4225,11 @@
     "responseType": "application/json",
     "request": {
       "value": {
-        "name": "CI reader",
+        "name": "Blog publisher",
         "scopes": [
-          "content:read",
-          "preview:read"
+          "draft:read",
+          "draft:write",
+          "content:publish"
         ]
       }
     },
@@ -3764,11 +4237,12 @@
       "value": {
         "api_key": {
           "id": "01a2639a-495c-7e15-8cff-ce884dd95e45",
-          "name": "CI reader",
+          "name": "Blog publisher",
           "prefix": "EXAMPLE_PREFIX",
           "scopes": [
-            "content:read",
-            "preview:read"
+            "draft:read",
+            "draft:write",
+            "content:publish"
           ],
           "expires_at": null,
           "last_used_at": null,
@@ -3783,7 +4257,7 @@
   "post_api_admin_v1_api_keys_id_revoke": {
     "method": "POST",
     "path": "/api/admin/v1/api-keys/{id}/revoke",
-    "access": "Owner session",
+    "access": "Owner session or API key with keys:revoke",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -3858,10 +4332,10 @@
   "post_api_admin_v1_backups": {
     "method": "POST",
     "path": "/api/admin/v1/backups",
-    "access": "Owner session",
+    "access": "Owner session or API key with backups:create",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json"
     },
     "status": 201,
@@ -3881,7 +4355,7 @@
   "post_api_admin_v1_categories": {
     "method": "POST",
     "path": "/api/admin/v1/categories",
-    "access": "Admin session",
+    "access": "Admin session or API key with taxonomy:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -3911,7 +4385,7 @@
   "post_api_admin_v1_custom_field_groups": {
     "method": "POST",
     "path": "/api/admin/v1/custom-field-groups",
-    "access": "Owner session",
+    "access": "Owner session or API key with templates:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -4134,7 +4608,7 @@
   "post_api_admin_v1_deliveries_id_retry": {
     "method": "POST",
     "path": "/api/admin/v1/deliveries/{id}/retry",
-    "access": "Owner session",
+    "access": "Owner session or API key with webhooks:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -4146,7 +4620,7 @@
   "post_api_admin_v1_forms": {
     "method": "POST",
     "path": "/api/admin/v1/forms",
-    "access": "Admin session",
+    "access": "Admin session or API key with forms:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -4204,7 +4678,7 @@
   "post_api_admin_v1_forms_id_publish": {
     "method": "POST",
     "path": "/api/admin/v1/forms/{id}/publish",
-    "access": "Admin session",
+    "access": "Admin session or API key with forms:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -4258,7 +4732,7 @@
   "post_api_admin_v1_forms_id_unpublish": {
     "method": "POST",
     "path": "/api/admin/v1/forms/{id}/unpublish",
-    "access": "Admin session",
+    "access": "Admin session or API key with forms:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -4297,7 +4771,7 @@
   "post_api_admin_v1_invitations": {
     "method": "POST",
     "path": "/api/admin/v1/invitations",
-    "access": "Owner session",
+    "access": "Owner session or API key with invitations:write (editors only)",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -4393,7 +4867,7 @@
   "post_api_admin_v1_invitations_id_reissue": {
     "method": "POST",
     "path": "/api/admin/v1/invitations/{id}/reissue",
-    "access": "Owner session",
+    "access": "Owner session or API key with invitations:write (editors only)",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -4419,7 +4893,7 @@
   "post_api_admin_v1_media": {
     "method": "POST",
     "path": "/api/admin/v1/media",
-    "access": "Admin session",
+    "access": "Admin session or API key with media:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -4452,7 +4926,7 @@
   "post_api_admin_v1_media_folders": {
     "method": "POST",
     "path": "/api/admin/v1/media-folders",
-    "access": "Admin session",
+    "access": "Admin session or API key with media:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -4480,10 +4954,10 @@
   "post_api_admin_v1_posts": {
     "method": "POST",
     "path": "/api/admin/v1/posts",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:write",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json"
     },
     "status": 201,
@@ -4540,10 +5014,10 @@
   "post_api_admin_v1_posts_import_export": {
     "method": "POST",
     "path": "/api/admin/v1/posts/import/export",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:write + content:import + taxonomy:write",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json"
     },
     "status": 201,
@@ -4601,12 +5075,12 @@
   "post_api_admin_v1_posts_import_export_preview": {
     "method": "POST",
     "path": "/api/admin/v1/posts/import/export/preview",
-    "access": "Admin session",
+    "access": "Admin session or API key with content:import",
     "query": {
       "format": "ghost"
     },
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json"
     },
     "status": 200,
@@ -4665,10 +5139,10 @@
   "post_api_admin_v1_posts_import_ghost": {
     "method": "POST",
     "path": "/api/admin/v1/posts/import/ghost",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:write + content:publish + content:import + taxonomy:write",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json"
     },
     "status": 200,
@@ -4741,10 +5215,10 @@
   "post_api_admin_v1_posts_import_markdown": {
     "method": "POST",
     "path": "/api/admin/v1/posts/import/markdown",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:write + content:publish + content:import + taxonomy:write",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json"
     },
     "status": 201,
@@ -4816,10 +5290,10 @@
   "post_api_admin_v1_posts_import_markdown_batch": {
     "method": "POST",
     "path": "/api/admin/v1/posts/import/markdown/batch",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:write + content:import + taxonomy:write",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json"
     },
     "status": 200,
@@ -4886,10 +5360,10 @@
   "post_api_admin_v1_posts_import_markdown_preview": {
     "method": "POST",
     "path": "/api/admin/v1/posts/import/markdown/preview",
-    "access": "Admin session",
+    "access": "Admin session or API key with content:import",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json"
     },
     "status": 200,
@@ -4936,10 +5410,10 @@
   "post_api_admin_v1_posts_import_wordpress": {
     "method": "POST",
     "path": "/api/admin/v1/posts/import/wordpress",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:write + content:publish + content:import + taxonomy:write",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "multipart/form-data"
     },
     "status": 200,
@@ -5001,10 +5475,10 @@
   "post_api_admin_v1_posts_id_approve_review": {
     "method": "POST",
     "path": "/api/admin/v1/posts/{id}/approve-review",
-    "access": "Admin session",
+    "access": "Admin session or API key with content:review",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -5054,10 +5528,10 @@
   "post_api_admin_v1_posts_id_archive": {
     "method": "POST",
     "path": "/api/admin/v1/posts/{id}/archive",
-    "access": "Admin session",
+    "access": "Admin session or API key with content:publish",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -5107,10 +5581,10 @@
   "post_api_admin_v1_posts_id_duplicate": {
     "method": "POST",
     "path": "/api/admin/v1/posts/{id}/duplicate",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:read + draft:write",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 201,
     "responseType": "application/json",
@@ -5172,10 +5646,10 @@
   "post_api_admin_v1_posts_id_preview_token": {
     "method": "POST",
     "path": "/api/admin/v1/posts/{id}/preview-token",
-    "access": "Admin session",
+    "access": "Admin session or API key with preview:read + draft:read",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -5191,10 +5665,10 @@
   "post_api_admin_v1_posts_id_publish": {
     "method": "POST",
     "path": "/api/admin/v1/posts/{id}/publish",
-    "access": "Admin session",
+    "access": "Admin session or API key with content:publish",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -5244,10 +5718,10 @@
   "post_api_admin_v1_posts_id_request_changes": {
     "method": "POST",
     "path": "/api/admin/v1/posts/{id}/request-changes",
-    "access": "Admin session",
+    "access": "Admin session or API key with content:review",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json"
     },
     "status": 200,
@@ -5303,10 +5777,10 @@
   "post_api_admin_v1_posts_id_review_changes": {
     "method": "POST",
     "path": "/api/admin/v1/posts/{id}/review/changes",
-    "access": "Admin session",
+    "access": "Admin session or API key with content:review",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json"
     },
     "status": 200,
@@ -5338,10 +5812,10 @@
   "post_api_admin_v1_posts_id_review_publish": {
     "method": "POST",
     "path": "/api/admin/v1/posts/{id}/review/publish",
-    "access": "Admin session",
+    "access": "Admin session or API key with content:publish + content:review",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json"
     },
     "status": 200,
@@ -5398,10 +5872,10 @@
   "post_api_admin_v1_posts_id_review_submit": {
     "method": "POST",
     "path": "/api/admin/v1/posts/{id}/review/submit",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:write",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -5426,10 +5900,10 @@
   "post_api_admin_v1_posts_id_schedule": {
     "method": "POST",
     "path": "/api/admin/v1/posts/{id}/schedule",
-    "access": "Admin session",
+    "access": "Admin session or API key with content:publish",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json"
     },
     "status": 200,
@@ -5485,10 +5959,10 @@
   "post_api_admin_v1_posts_id_submit_review": {
     "method": "POST",
     "path": "/api/admin/v1/posts/{id}/submit-review",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:write",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -5538,10 +6012,10 @@
   "post_api_admin_v1_posts_id_unpublish": {
     "method": "POST",
     "path": "/api/admin/v1/posts/{id}/unpublish",
-    "access": "Admin session",
+    "access": "Admin session or API key with content:publish",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -5591,10 +6065,10 @@
   "post_api_admin_v1_posts_id_withdraw_review": {
     "method": "POST",
     "path": "/api/admin/v1/posts/{id}/withdraw-review",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:write",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -5644,10 +6118,10 @@
   "post_api_admin_v1_posts_id_working_draft_preview_token": {
     "method": "POST",
     "path": "/api/admin/v1/posts/{id}/working-draft/preview-token",
-    "access": "Admin session",
+    "access": "Admin session or API key with preview:read + draft:read",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -5664,10 +6138,10 @@
   "post_api_admin_v1_posts_id_working_draft_publish": {
     "method": "POST",
     "path": "/api/admin/v1/posts/{id}/working-draft/publish",
-    "access": "Admin session",
+    "access": "Admin session or API key with content:publish",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "If-Match": "\"<current-draft-etag>\""
     },
     "status": 200,
@@ -5718,10 +6192,10 @@
   "post_api_admin_v1_posts_id_working_draft_schedule": {
     "method": "POST",
     "path": "/api/admin/v1/posts/{id}/working-draft/schedule",
-    "access": "Admin session",
+    "access": "Admin session or API key with content:publish",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json",
       "If-Match": "\"<current-draft-etag>\""
     },
@@ -5842,7 +6316,7 @@
   "post_api_admin_v1_tags": {
     "method": "POST",
     "path": "/api/admin/v1/tags",
-    "access": "Admin session",
+    "access": "Admin session or API key with taxonomy:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -5871,7 +6345,7 @@
   "post_api_admin_v1_templates": {
     "method": "POST",
     "path": "/api/admin/v1/templates",
-    "access": "Admin session. Including field_group requires an owner session.",
+    "access": "Admin session. Including field_group requires an owner session. or API key with draft:read + templates:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -5953,7 +6427,7 @@
   "post_api_admin_v1_templates_id_create_post": {
     "method": "POST",
     "path": "/api/admin/v1/templates/{id}/create-post",
-    "access": "Admin session",
+    "access": "Admin session or API key with draft:write + templates:read",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -6018,10 +6492,10 @@
   "post_api_admin_v1_users": {
     "method": "POST",
     "path": "/api/admin/v1/users",
-    "access": "Owner session",
+    "access": "Owner session or API key with users:write (editors only)",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json"
     },
     "status": 201,
@@ -6057,7 +6531,7 @@
   "post_api_admin_v1_webhooks": {
     "method": "POST",
     "path": "/api/admin/v1/webhooks",
-    "access": "Owner session",
+    "access": "Owner session or API key with webhooks:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -6102,7 +6576,7 @@
   "post_api_admin_v1_webhooks_id_rotate_secret": {
     "method": "POST",
     "path": "/api/admin/v1/webhooks/{id}/rotate-secret",
-    "access": "Owner session",
+    "access": "Owner session or API key with webhooks:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -6119,7 +6593,7 @@
   "post_api_admin_v1_webhooks_id_test": {
     "method": "POST",
     "path": "/api/admin/v1/webhooks/{id}/test",
-    "access": "Owner session",
+    "access": "Owner session or API key with webhooks:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION"
@@ -6572,7 +7046,7 @@
   "put_api_admin_v1_custom_field_groups_id": {
     "method": "PUT",
     "path": "/api/admin/v1/custom-field-groups/{id}",
-    "access": "Owner session",
+    "access": "Owner session or API key with templates:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -6616,7 +7090,7 @@
   "put_api_admin_v1_forms_id": {
     "method": "PUT",
     "path": "/api/admin/v1/forms/{id}",
-    "access": "Admin session",
+    "access": "Admin session or API key with forms:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -6674,7 +7148,7 @@
   "put_api_admin_v1_media_id_folder": {
     "method": "PUT",
     "path": "/api/admin/v1/media/{id}/folder",
-    "access": "Admin session",
+    "access": "Admin session or API key with media:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -6708,7 +7182,7 @@
   "put_api_admin_v1_settings_branding": {
     "method": "PUT",
     "path": "/api/admin/v1/settings/branding",
-    "access": "Owner session",
+    "access": "Owner session or API key with settings:write",
     "query": {},
     "headers": {
       "Cookie": "pp_session=EXAMPLE_SESSION",
@@ -6780,10 +7254,10 @@
   "get_api_admin_v1_analytics_settings": {
     "method": "GET",
     "path": "/api/admin/v1/analytics/settings",
-    "access": "Admin session",
+    "access": "Admin session or API key with analytics:read",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -6803,10 +7277,10 @@
   "put_api_admin_v1_analytics_settings": {
     "method": "PUT",
     "path": "/api/admin/v1/analytics/settings",
-    "access": "Owner session",
+    "access": "Owner session or API key with analytics:write",
     "query": {},
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION",
+      "Authorization": "Bearer EXAMPLE_API_KEY",
       "Content-Type": "application/json"
     },
     "status": 200,
@@ -6834,13 +7308,13 @@
   "get_api_admin_v1_analytics_overview": {
     "method": "GET",
     "path": "/api/admin/v1/analytics/overview",
-    "access": "Admin session",
+    "access": "Admin session or API key with analytics:read",
     "query": {
       "range": "7d",
       "path": "/blog/hello"
     },
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -6992,12 +7466,12 @@
   "get_api_admin_v1_analytics_realtime": {
     "method": "GET",
     "path": "/api/admin/v1/analytics/realtime",
-    "access": "Admin session",
+    "access": "Admin session or API key with analytics:read",
     "query": {
       "path": "/blog/hello"
     },
     "headers": {
-      "Cookie": "pp_session=EXAMPLE_SESSION"
+      "Authorization": "Bearer EXAMPLE_API_KEY"
     },
     "status": 200,
     "responseType": "application/json",
@@ -7005,6 +7479,48 @@
     "response": {
       "value": {
         "online": 1
+      }
+    }
+  },
+  "get_api_admin_v1_settings_database": {
+    "method": "GET",
+    "path": "/api/admin/v1/settings/database",
+    "access": "Owner session or API key with database:read",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_API_KEY"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "summary": "Read the current database engine and optional trial status without contacting the provider",
+    "response": {
+      "value": {
+        "database": {
+          "driver": "sqlite"
+        }
+      }
+    }
+  },
+  "post_api_admin_v1_settings_database_trial_claim": {
+    "method": "POST",
+    "path": "/api/admin/v1/settings/database/trial/claim",
+    "access": "Owner session or API key with database:claim",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer EXAMPLE_API_KEY"
+    },
+    "status": 200,
+    "responseType": "application/json",
+    "summary": "Issue a trial transfer code and invalidate the previous code. Completing the transfer requires a new database connection string.",
+    "response": {
+      "value": {
+        "claim": {
+          "provider": "neon",
+          "user_code": "EXAMPLE-CODE",
+          "verification_uri": "https://example.com/verify",
+          "expires_in": 600
+        },
+        "warning": "Claiming revokes this database's password. PocketPress will not start again until PP_POSTGRES_URL carries the claimed project's new connection string."
       }
     }
   }

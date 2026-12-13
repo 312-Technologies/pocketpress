@@ -2,7 +2,7 @@
 
 Delete a form that has no submissions
 
-Access: Admin session
+Access: Admin session or API key with forms:write + submissions:delete
 
 ## Request
 

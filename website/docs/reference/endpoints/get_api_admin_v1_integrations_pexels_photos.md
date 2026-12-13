@@ -2,7 +2,7 @@
 
 Search Pexels or omit the query for curated images
 
-Access: Admin session
+Access: Admin session or API key with media:read
 
 ## Request
 

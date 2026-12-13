@@ -2,7 +2,7 @@
 
 Create a post or page template. Only owners can include field_group.
 
-Access: Admin session. Including field_group requires an owner session.
+Access: Admin session. Including field_group requires an owner session. or API key with draft:read + templates:write
 
 ## Request
 

@@ -2,7 +2,7 @@
 
 Configure the form email provider
 
-Access: Owner session
+Access: Owner session or API key with integrations:write
 
 ## Request
 

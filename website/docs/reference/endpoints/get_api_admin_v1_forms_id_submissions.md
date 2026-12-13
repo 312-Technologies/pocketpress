@@ -2,7 +2,7 @@
 
 Read saved visitor responses with their corresponding form definitions
 
-Access: Admin session
+Access: Admin session or API key with submissions:read
 
 ## Request
 

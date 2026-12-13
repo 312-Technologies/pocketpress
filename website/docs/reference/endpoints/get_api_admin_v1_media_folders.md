@@ -2,7 +2,7 @@
 
 List all media folders and their parent IDs
 
-Access: Admin session
+Access: Admin session or API key with media:read
 
 ## Request
 

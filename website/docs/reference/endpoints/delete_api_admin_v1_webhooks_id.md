@@ -2,7 +2,7 @@
 
 DELETE /api/admin/v1/webhooks/{id}
 
-Access: Owner session
+Access: Owner session or API key with webhooks:write
 
 ## Request
 

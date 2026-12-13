@@ -2,13 +2,13 @@
 
 List pending and expired invitations as an owner
 
-Access: Owner session
+Access: Owner session or API key with users:read
 
 ## Request
 
 ```http
 GET /api/admin/v1/invitations
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 200 application/json

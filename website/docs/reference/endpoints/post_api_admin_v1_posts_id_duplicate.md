@@ -2,13 +2,13 @@
 
 POST /api/admin/v1/posts/{id}/duplicate
 
-Access: Admin session
+Access: Admin session or API key with draft:read + draft:write
 
 ## Request
 
 ```http
 POST /api/admin/v1/posts/{id}/duplicate
-Cookie: pp_session=EXAMPLE_SESSION
+Authorization: Bearer EXAMPLE_API_KEY
 ```
 
 ## Response · 201 application/json

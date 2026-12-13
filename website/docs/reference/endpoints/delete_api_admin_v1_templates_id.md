@@ -2,7 +2,7 @@
 
 DELETE /api/admin/v1/templates/{id}
 
-Access: Admin session
+Access: Admin session or API key with templates:write
 
 ## Request
 

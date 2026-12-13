@@ -2,7 +2,7 @@
 
 POST /api/admin/v1/deliveries/{id}/retry
 
-Access: Owner session
+Access: Owner session or API key with webhooks:write
 
 ## Request
 
