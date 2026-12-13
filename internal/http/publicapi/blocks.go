@@ -19,6 +19,7 @@ var blockFields = map[string][]string{
 	"listitem": {"checked", "value"}, "link": {"url", "title"}, "text": {"text"},
 	"code": {"language"}, "code-highlight": {"text", "highlightType"}, "tab": {"text"},
 	"linebreak": {}, "image": {"src", "altText", "width", "height", "alignment"},
+	"bookmark":       {"url", "title", "label", "description"},
 	"horizontalrule": {}, "form-embed": {"slug"},
 }
 
@@ -55,6 +56,14 @@ func detailDTO(r *http.Request, p content.Post) postDTO {
 // Some API imports contain only the Lexical document, without rendered HTML.
 func blockText(block publicBlock) string {
 	switch block["type"] {
+	case "bookmark":
+		var lines []string
+		for _, k := range []string{"label", "title", "description"} {
+			if text, ok := block[k].(string); ok && text != "" {
+				lines = append(lines, text)
+			}
+		}
+		return strings.Join(lines, "\n")
 	case "linebreak":
 		return "\n"
 	case "tab":
@@ -164,6 +173,10 @@ func publicField(kind, key string, value any) (any, bool) {
 		}
 		return s, s == "ol" || s == "ul"
 	case "url", "src":
+		if kind == "bookmark" {
+			u, err := url.Parse(s)
+			return s, err == nil && publicBlockURL(s, true) && ((u.Hostname() != "" && (u.Scheme == "http" || u.Scheme == "https")) || (strings.HasPrefix(s, "/") && !strings.HasPrefix(s, "//")))
+		}
 		return s, publicBlockURL(s, key == "src")
 	}
 	return s, true

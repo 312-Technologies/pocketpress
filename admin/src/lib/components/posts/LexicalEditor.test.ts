@@ -338,3 +338,54 @@ it('inserts KaTeX and Mermaid examples in the same block and keeps source on can
 	await fireEvent.click(screen.getByRole('button', { name: 'Edit Markdown' }));
 	expect(await screen.findByLabelText('Markdown source')).toHaveValue(initial);
 });
+
+describe('series bookmarks', () => {
+	it('selects a published article, fills its URL, edits the card and removes it', async () => {
+		const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async url => String(url).endsWith('/settings')
+			? Response.json({ settings: { post_url_template: 'https://blog.example/read/{slug}' } })
+			: Response.json({ posts: [
+				{ id: '1', status: 'published', title: 'Part two', slug: 'two', excerpt: 'A new chapter' },
+				{ id: '2', status: 'draft', title: 'Unfinished', slug: 'test' }
+			] }));
+		const onChange = vi.fn();
+		render(LexicalEditor, { props: { initialJson: PARAGRAPH_JSON, onChange } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Bookmark card' }));
+		const choice = await screen.findByRole('button', { name: /Part two/ });
+		expect(fetch).toHaveBeenCalledWith(expect.stringContaining('status=published'), expect.anything());
+		expect(screen.queryByText('Unfinished')).toBeNull();
+		await fireEvent.click(choice);
+		expect(screen.getByLabelText('URL')).toHaveValue('https://blog.example/read/two');
+		await fireEvent.click(screen.getByRole('button', { name: 'Next part' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Insert card' }));
+		await waitFor(() => expect(onChange.mock.lastCall?.[1]).toContain('class="pp-bookmark"'));
+		const [json, html] = onChange.mock.lastCall!;
+		expect(html).toContain('Hello Lexical');
+		expect(html).toContain('href="https://blog.example/read/two"');
+		expect(JSON.parse(json).root.children).toContainEqual({ type: 'bookmark', version: 1, label: 'Next part', title: 'Part two', url: 'https://blog.example/read/two', description: 'A new chapter' });
+		await fireEvent.click(screen.getByText('Part two'));
+		await fireEvent.input(screen.getByLabelText('Card title'), { target: { value: 'Part 2' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+		await waitFor(() => expect(onChange.mock.lastCall?.[1]).toContain('<strong>Part 2</strong>'));
+		await fireEvent.click(screen.getByText('Part 2'));
+		await fireEvent.click(screen.getByRole('button', { name: 'Remove card' }));
+		await waitFor(() => expect(onChange.mock.lastCall?.[1]).not.toContain('pp-bookmark'));
+		expect(onChange.mock.lastCall?.[1]).toContain('Hello Lexical');
+	});
+
+	it('rejects unsafe URLs and accepts manual links with escaped text', async () => {
+		vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
+		const onChange = vi.fn();
+		render(LexicalEditor, { props: { onChange } });
+		await fireEvent.click(screen.getByRole('button', {name:'Bookmark card'}));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Enter a link' }));
+		await fireEvent.input(screen.getByLabelText('Card title'), { target: { value: 'A <test>' } });
+		const save = screen.getByRole('button', { name: 'Insert card' });
+		for (const url of ['javascript:alert(1)', '//outside.example', 'https://user:pass@example.org']) {
+			await fireEvent.input(screen.getByLabelText('URL'), { target: { value: url } });
+			expect(save).toBeDisabled();
+		}
+		await fireEvent.input(screen.getByLabelText('URL'), { target: { value: '/series' } });
+		await fireEvent.click(save);
+		await waitFor(() => expect(onChange.mock.lastCall?.[1]).toContain('A &lt;test&gt;'));
+	});
+});

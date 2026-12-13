@@ -35,7 +35,14 @@ func buildSanitizePolicy() *bluemonday.Policy {
 		"strong", "b", "em", "i", "u", "s", "sub", "sup",
 	)
 
-	// Only the Markdown wrapper, known alerts and code-language hooks survive.
+	// Bookmark cards use fixed presentation values, never author-defined styles.
+	p.AllowAttrs("class").Matching(regexp.MustCompile(`^pp-bookmark$`)).OnElements("aside")
+	p.AllowStyles("border").MatchingEnum("1px solid currentcolor").OnElements("aside")
+	p.AllowStyles("border-radius").MatchingEnum("10px").OnElements("aside")
+	p.AllowStyles("padding").MatchingEnum("16px").OnElements("aside")
+	p.AllowStyles("margin").MatchingEnum("20px 0", "20px 0px").OnElements("aside")
+
+	// Markdown wrappers, known alerts and code-language hooks.
 	p.AllowAttrs("class").Matching(regexp.MustCompile(`^pp-markdown$`)).OnElements("section")
 	p.AllowAttrs("class").Matching(regexp.MustCompile(`^pp-callout-(note|tip|important|warning|caution)$`)).OnElements("blockquote")
 	p.AllowAttrs("class").Matching(regexp.MustCompile(`^language-[a-zA-Z0-9_+#.-]{1,48}$`)).OnElements("code")

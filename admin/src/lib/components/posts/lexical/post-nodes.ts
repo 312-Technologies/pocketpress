@@ -1,3 +1,4 @@
+import { BookmarkNode } from './bookmark-node';
 import { MarkdownNode } from './markdown-node';
 import { HeadingNode, QuoteNode } from '@lexical/rich-text';
 import { ListNode, ListItemNode } from '@lexical/list';
@@ -9,5 +10,5 @@ import { FormNode } from './form-node';
 
 export const POST_NODES = [
 	HeadingNode, QuoteNode, ListNode, ListItemNode, LinkNode,
-	CodeNode, CodeHighlightNode, ImageNode, HorizontalRuleNode, FormNode, MarkdownNode
+	CodeNode, CodeHighlightNode, ImageNode, HorizontalRuleNode, FormNode, MarkdownNode, BookmarkNode
 ];

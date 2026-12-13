@@ -39,3 +39,11 @@ describe('published form embeds', () => {
 		expect(result.content_json).not.toContain('"form-embed"');
 	});
 });
+
+it('reimports linked series cards as editable bookmarks', () => {
+	const result = convertImportedHTML('<aside class="pp-bookmark"><a href="/blog/2"><em>Next</em><br><strong>Part 2</strong><p>More</p></a></aside>');
+	expect(JSON.parse(result.content_json).root.children).toEqual([
+		{ type: 'bookmark', version: 1, url: '/blog/2', title: 'Part 2', description: 'More', label: 'Next' }
+	]);
+	expect(result.content_html).toContain('href="/blog/2"');
+});

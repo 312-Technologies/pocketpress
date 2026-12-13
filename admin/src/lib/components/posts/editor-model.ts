@@ -92,6 +92,7 @@ export type BlockAction =
 	| 'callout'
 	| 'table'
 	| 'tasks'
+	| 'bookmark'
 	| 'form';
 
 export interface BlockMenuItem {
@@ -119,6 +120,7 @@ export const BLOCK_MENU: BlockMenuGroup[] = [
 			{ action: 'code', label: 'Code block', keywords: ['code', 'pre'] },
 			{ action: 'hr', label: 'Horizontal Rule', keywords: ['divider', 'hr', 'line'] },
 			{ action: 'image', label: 'Image', keywords: ['img', 'photo', 'upload', 'media'] },
+			{ action: 'bookmark', label: 'Bookmark card', keywords: ['series', 'next', 'previous', 'related'] },
 			{ action: 'form', label: 'Form', keywords: ['embed', 'survey', 'signup'] }
 		]
 	},

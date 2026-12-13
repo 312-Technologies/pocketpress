@@ -130,6 +130,8 @@
 	import MarkdownDialog from './MarkdownDialog.svelte';
 	import { MarkdownNode } from './lexical/markdown-node';
 	import { MAX_MARKDOWN_BYTES, calloutSnippet, needsMarkdownBlock, snippets } from '$lib/markdown';
+	import BookmarkDialog from './BookmarkDialog.svelte';
+	import { BookmarkNode, type Bookmark } from './lexical/bookmark-node';
 	import InsertFormPicker from './InsertFormPicker.svelte';
 	import { FormNode, type EmbeddedForm } from './lexical/form-node';
 	import { POST_NODES } from './lexical/post-nodes';
@@ -187,7 +189,7 @@
 
 	// --- Inline format + block state (read from the live selection) ----------
 	type MarkdownAction = 'markdown' | 'callout' | keyof typeof snippets;
-	type BlockType = Exclude<BlockAction, 'image' | 'hr' | 'form' | MarkdownAction>;
+	type BlockType = Exclude<BlockAction, 'image' | 'hr' | 'form' | 'bookmark' | MarkdownAction>;
 	const blockTypes: { value: BlockType; label: string }[] = [
 		{ value: 'paragraph', label: 'Paragraph' },
 		{ value: 'h1', label: 'Heading 1' },
@@ -229,6 +231,7 @@
 	let slashQuery = '';
 	let formPickerOpen = $state(false);
 	type Insertion = { selection: RangeSelection | null; slashKey: string | null };
+	let bookmark = $state.raw<(Insertion & { key?: string; initial?: Bookmark }) | null>(null);
 	let formInsertion: Insertion | null = null;
 	let markdown = $state.raw<(Insertion & { source: string; key?: string }) | null>(null);
 	let linkNodeKey: string | null = null;
@@ -468,7 +471,7 @@
 		}
 
 		// Slash menu.
-		if (slashParaKey && !formPickerOpen && !markdown) {
+		if (slashParaKey && !formPickerOpen && !bookmark && !markdown) {
 			const el = editor.getElementByKey(slashParaKey);
 			if (el) {
 				const br = el.getBoundingClientRect();
@@ -647,7 +650,7 @@
 					prev.removeEventListener('focus', onEditorFocus);
 					prev.removeEventListener('blur', onEditorBlur);
 					prev.removeEventListener('click', selectImage);
-					prev.removeEventListener('click', editMarkdown);
+					prev.removeEventListener('click', editEmbed);
 					prev.removeEventListener('keydown', selectImage, true);
 					prev.removeEventListener('pointerdown', startImageResize);
 				}
@@ -655,7 +658,7 @@
 					next.addEventListener('focus', onEditorFocus);
 					next.addEventListener('blur', onEditorBlur);
 					next.addEventListener('click', selectImage);
-					next.addEventListener('click', editMarkdown);
+					next.addEventListener('click', editEmbed);
 					next.addEventListener('keydown', selectImage, true);
 					next.addEventListener('pointerdown', startImageResize);
 				}
@@ -1109,7 +1112,41 @@
 		closeBlockMenu();
 	}
 
-	function editMarkdown(event: MouseEvent) {
+	function openBookmark(slashKey: string | null = null) {
+		bookmark = { selection: lastSelection?.clone() ?? null, slashKey };
+		closeBlockMenu();
+	}
+
+	function applyBookmark(card?: Bookmark) {
+		const target = bookmark;
+		if (!target) return;
+		bookmark = null;
+		const key = target.key;
+		if (key) {
+			editor.update(() => {
+				const node = getNodeByKey(key);
+				if (!(node instanceof BookmarkNode)) return;
+				if (card) node.replace(new BookmarkNode(card));
+				else node.remove();
+			}, { discrete: true, tag: HISTORY_PUSH_TAG });
+		} else if (card) {
+			insertEmbed(() => new BookmarkNode(card), target);
+		}
+		flushChanges();
+		editor.focus();
+	}
+
+	function editEmbed(event: MouseEvent) {
+		const cardKey = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-bookmark-key]')?.dataset.bookmarkKey : null;
+		if (cardKey) {
+			editor.read(() => {
+				const node = getNodeByKey(cardKey);
+				if (node instanceof BookmarkNode) {
+					bookmark = { initial: node.exportJSON(), key: cardKey, selection: null, slashKey: null };
+				}
+			});
+			return;
+		}
 		const key = event.target instanceof HTMLElement ? event.target.dataset.markdownKey : null;
 		if (!key) return;
 		editor.read(() => {
@@ -1136,14 +1173,14 @@
 		flushChanges();
 	}
 
-	function insertEmbed(create: () => FormNode | MarkdownNode, target: Insertion | null) {
+	function insertEmbed(create: () => FormNode | MarkdownNode | BookmarkNode, target: Insertion | null) {
 		editor.update(() => {
 			addUpdateTag(HISTORY_PUSH_TAG);
 			const node = create();
 			const slashBlock = target?.slashKey ? getNodeByKey(target.slashKey) : null;
 			if (slashBlock && /^\/\S*$/.test(slashBlock.getTextContent())) {
 				slashBlock.replace(node);
-			} else if (node instanceof MarkdownNode && getRoot().getChildrenSize() === 1 &&
+			} else if ((node instanceof MarkdownNode || node instanceof BookmarkNode) && getRoot().getChildrenSize() === 1 &&
 				isParagraphNode(getRoot().getFirstChild()) && !getRoot().getTextContent()) {
 				getRoot().getFirstChild()!.replace(node);
 			} else {
@@ -1166,6 +1203,10 @@
 		const paraKey = slashParaKey;
 		if (action === 'markdown' || action === 'math' || action === 'mermaid' || action === 'callout' || action === 'table' || action === 'tasks') {
 			openMarkdown(action, mode === 'slash' ? paraKey : null);
+			return;
+		}
+		if (action === 'bookmark') {
+			openBookmark(mode === 'slash' ? paraKey : null);
 			return;
 		}
 		if (action === 'form') {
@@ -1242,6 +1283,9 @@
 	</Button>
 	<Button variant="ghost" size="sm" class="gap-1.5 text-xs text-stone-700" onmousedown={(event) => event.preventDefault()} onclick={() => openFormPicker()}>
 		<Icon name="form" /> Add form
+	</Button>
+	<Button variant="ghost" size="sm" class="gap-1.5 text-xs text-stone-700" onmousedown={(event) => event.preventDefault()} onclick={() => openBookmark()}>
+		<Icon name="link" /> Bookmark card
 	</Button>
 	<Button variant="ghost" size="sm" class="gap-1.5 text-xs text-stone-700" onmousedown={(event) => event.preventDefault()} onclick={() => openMarkdown('markdown')}>
 		<Icon name="code" /> Markdown
@@ -1538,6 +1582,8 @@
 								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
 							{:else if item.action === 'hr'}
 								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+							{:else if item.action === 'bookmark'}
+								<Icon name="link" class="size-4" />
 							{:else if item.action === 'form'}
 								<Icon name="form" class="size-4" />
 							{:else if item.action === 'image'}
@@ -1559,6 +1605,9 @@
 
 {#if markdown}
 	<MarkdownDialog initial={markdown.source} editing={!!markdown.key} onCancel={() => { markdown = null; }} onApply={applyMarkdown} />
+{/if}
+{#if bookmark}
+	<BookmarkDialog initial={bookmark.initial} onSave={applyBookmark} onRemove={() => applyBookmark()} onClose={() => { bookmark = null; editor.focus(); }} />
 {/if}
 {#if formPickerOpen}
 	<InsertFormPicker onClose={closeFormPicker} onChoose={insertForm} />

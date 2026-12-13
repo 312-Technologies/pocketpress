@@ -175,6 +175,8 @@ export interface LexicalBlock {
   checked?: boolean;
   url?: string;
   title?: string;
+  label?: string;
+  description?: string;
   src?: string;
   altText?: string;
   width?: number;

@@ -77,6 +77,30 @@ func convertBlock(n *html.Node) ([]node, error) {
 	}
 
 	switch n.DataAtom {
+	case atom.Aside:
+		if attrVal(n, "class") == "pp-bookmark" {
+			for link := n.FirstChild; link != nil; link = link.NextSibling {
+				if link.DataAtom != atom.A {
+					continue
+				}
+				card := node{"type": "bookmark", "version": 1, "url": attrVal(link, "href"), "label": "", "description": ""}
+				for part := link.FirstChild; part != nil; part = part.NextSibling {
+					switch part.DataAtom {
+					case atom.Em:
+						card["label"] = collectText(part)
+					case atom.Strong:
+						card["title"] = collectText(part)
+					case atom.P:
+						card["description"] = collectText(part)
+					}
+				}
+				if card["title"] != nil && card["url"] != "" {
+					return []node{card}, nil
+				}
+			}
+		}
+		return convertBlockChildren(n)
+
 	case atom.P:
 		inlines, err := convertInlines(n, 0)
 		if err != nil {

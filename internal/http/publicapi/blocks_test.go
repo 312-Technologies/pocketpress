@@ -51,3 +51,21 @@ func TestFullTextFromNativeOnlyDocument(t *testing.T) {
 		t.Fatalf("unexpected detail: %+v", d)
 	}
 }
+
+func TestBookmarkCard(t *testing.T) {
+	body := content.Sanitize(`<aside class="pp-bookmark" style="border: 1px solid currentcolor; border-radius: 10px; padding: 16px; margin: 20px 0px; position:fixed"><a href="/blog/2"><em>Next part</em><br><strong>Part 2</strong><p>More</p></a></aside>`)
+	if !strings.Contains(body, "pp-bookmark") || !strings.Contains(body, "border:") || strings.Contains(body, "position") {
+		t.Fatalf("bad bookmark markup %s", body)
+	}
+	for _, state := range []string{"{}", `{"root":{"type":"root","children":[{"type":"bookmark","label":"Next part","title":"Part 2","description":"More","url":"/blog/2","private":"staff"}]}}`} {
+		blocks := publishedBlocks(state, body)
+		if len(blocks) != 1 || blocks[0]["type"] != "bookmark" || blocks[0]["url"] != "/blog/2" || blocks[0]["private"] != nil || blockText(blocks[0]) != "Next part\nPart 2\nMore" {
+			t.Fatalf("bad card %#v", blocks)
+		}
+	}
+	for _, s := range []string{"javascript:alert(1)", "//outside.test", "https://user:pass@example.org", "mailto:admin@example.com"} {
+		if _, ok := publicField("bookmark", "url", s); ok {
+			t.Errorf("unsafe bookmark %s", s)
+		}
+	}
+}
