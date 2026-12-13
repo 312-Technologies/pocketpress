@@ -87,6 +87,13 @@ function routedFetch(overrides: {
 	});
 }
 
+async function openCreate() {
+	const trigger = screen.getByRole('button', { name: 'Create API key' });
+	await waitFor(() => expect(trigger).toBeEnabled());
+	await fireEvent.click(trigger);
+	return screen.findByRole('dialog', { name: 'Create API key' });
+}
+
 describe('/settings/api-keys', () => {
 	afterEach(() => {
 		auth.user = null;
@@ -112,17 +119,30 @@ describe('/settings/api-keys', () => {
 		render(Page);
 
 		await waitFor(() => {
-			expect(screen.getByText('No API keys yet — create one above.')).toBeInTheDocument();
+			expect(screen.getByText('No API keys yet')).toBeInTheDocument();
 		});
 
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
+		const writeText = vi.fn().mockResolvedValue(undefined);
+		vi.stubGlobal('navigator', Object.create(navigator, { clipboard: { value: { writeText } } }));
+		await openCreate();
 		await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'CI reader' } });
 		await fireEvent.click(screen.getByRole('button', { name: 'Create key' }));
 
 		await waitFor(() => {
 			expect(screen.getByText('Copy your API key')).toBeInTheDocument();
 			expect(screen.getByText('ppkey_abc123_secret_only_once')).toBeInTheDocument();
-			expect(screen.getByText('CI reader')).toBeInTheDocument();
 		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Copy key' }));
+		expect(writeText).toHaveBeenCalledWith('ppkey_abc123_secret_only_once');
+		await fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+		await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+		expect(screen.getByText('CI reader')).toBeInTheDocument();
+		expect(screen.queryByText('ppkey_abc123_secret_only_once')).not.toBeInTheDocument();
+		await openCreate();
+		expect(screen.getByLabelText('Name')).toHaveValue('');
+		expect(screen.queryByText('ppkey_abc123_secret_only_once')).not.toBeInTheDocument();
 	});
 
 	it('defaults to read-only and lets an owner customize Publisher without granting delete', async () => {
@@ -136,6 +156,9 @@ describe('/settings/api-keys', () => {
 		});
 		vi.stubGlobal('fetch', fetchMock);
 		render(Page);
+		await openCreate();
+		await fireEvent.click(screen.getByText('Customize permissions'));
+		await fireEvent.click(screen.getByText('Posts & pages'));
 		const publisher = screen.getByRole('button', { name: 'Publisher' });
 		await waitFor(() => expect(publisher).toBeEnabled());
 		expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(1);
@@ -152,7 +175,47 @@ describe('/settings/api-keys', () => {
 		expect(scopes).not.toContain('media:read');
 		expect(scopes).not.toContain('media:write');
 		expect(scopes).not.toContain('content:delete');
-		expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(1);
+		expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
+	});
+
+	it('clears unsaved names, expiration and sensitive grants when cancelled', async () => {
+		auth.user = OWNER;
+		const permissions = [
+			{ scope: 'content:read', label: 'Read posts', group: 'Content', operations: [] },
+			{ scope: 'keys:create', label: 'Issue keys', group: 'Administration', operations: ['POST api-keys'] }
+		];
+		const fetchMock = routedFetch({list: () => jsonResponse(200, true, { api_keys: [], permissions })});
+		vi.stubGlobal('fetch', fetchMock);
+		render(Page);
+		await openCreate();
+		await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Discard' } });
+		await fireEvent.input(screen.getByLabelText(/Expiration/), { target: { value: '2031-02-01T10:00' } });
+		await fireEvent.click(screen.getByText('Customize permissions'));
+		await fireEvent.click(screen.getByText('Administration'));
+		await fireEvent.click(screen.getByRole('checkbox', {name: /Issue keys/}));
+		expect(screen.getByText(/Sensitive access selected/)).toBeInTheDocument();
+		await fireEvent.click(screen.getByRole('button', {name: 'Cancel'}));
+		await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+		await openCreate();
+		expect(screen.getByLabelText('Name')).toHaveValue('');
+		expect(screen.getByLabelText(/Expiration/)).toHaveValue('');
+		expect(screen.getByRole('button', { name: 'Reader' })).toHaveAttribute('aria-pressed', 'true');
+		expect(screen.queryByText(/Sensitive access selected/)).not.toBeInTheDocument();
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it('keeps form data inside the dialog after validation failures', async () => {
+		auth.user = OWNER;
+		vi.stubGlobal('fetch', routedFetch({ create: () => jsonResponse(400, false, {
+			error: {code: 'validation_failed', message: 'Validation failed', details: { name: 'Choose a different name.' }}
+		}) }));
+		render(Page);
+		await openCreate();
+		await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Existing key' } });
+		await fireEvent.click(screen.getByRole('button', {name: 'Create key'}));
+		expect(await screen.findByText('Choose a different name.')).toBeInTheDocument();
+		expect(screen.getByLabelText('Name')).toHaveValue('Existing key');
+		expect(screen.getByRole('button', { name: 'Create key' })).toBeEnabled();
 	});
 
 	it('loads existing keys', async () => {
