@@ -20,6 +20,10 @@ func (h *Handler) handleContentError(w http.ResponseWriter, err error, notFoundM
 		h.validationError(w, ve.Fields)
 		return
 	}
+	if errors.Is(err, content.ErrPostChanged) {
+		middleware.WriteError(w, http.StatusPreconditionFailed, "post_changed", "The entry changed. Reload it before saving.")
+		return
+	}
 	if errors.Is(err, content.ErrPostStatusChanged) {
 		middleware.WriteError(w, http.StatusPreconditionFailed, "post_status_changed", "The publishing status changed. Reload the entry before saving.")
 		return

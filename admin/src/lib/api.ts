@@ -539,7 +539,7 @@ export function getPostRevision(id: string, revisionId: string, signal?: AbortSi
 	return adminFetch(`/posts/${id}/revisions/${revisionId}`, { signal });
 }
 
-export function updatePost(id: string, payload: Partial<PostPayload> & { expected_status?: PostStatus }): Promise<{ post: PostFull }> {
+export function updatePost(id: string, payload: Partial<PostPayload> & { expected_status?: PostStatus; expected_updated_at?: string }): Promise<{ post: PostFull }> {
 	return adminFetch<{ post: PostFull }>(`/posts/${id}`, {
 		method: 'PATCH',
 		body: JSON.stringify(payload)

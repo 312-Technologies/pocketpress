@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { auth } from '$lib/auth.svelte';
+	import ConvertMarkdown from './ConvertMarkdown.svelte';
 	import { goto } from '$app/navigation';
 	import Checkbox from '$lib/components/ui/checkbox/checkbox.svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -165,5 +167,8 @@
 				<p class="text-xs text-stone-500">Refresh the preview to validate your changes before importing.</p>
 			{/if}
 		</section>
+	{/if}
+	{#if auth.user?.role === 'owner' && !preview}
+		<ConvertMarkdown />
 	{/if}
 </div>

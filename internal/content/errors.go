@@ -11,6 +11,8 @@ import (
 // after another person published or rescheduled it.
 var ErrPostStatusChanged = errors.New("post status changed")
 
+var ErrPostChanged = errors.New("post changed")
+
 // ValidationError carries one or more field-level validation failures raised
 // by the content service (required/length checks, slug rules, unknown
 // references, the Phase 3 status guard, …). HTTP handlers map it to the

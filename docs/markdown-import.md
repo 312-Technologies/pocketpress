@@ -139,14 +139,27 @@ are rejected. Invalid files and conflicts are shown before any data is saved.
 
 ## Content support
 
-Simple documents open as individual rich-text blocks. Documents with
-tables, task lists, alerts, diagrams or formulas retain their Markdown body
-in an editable source block. YAML metadata stays separate.
+Dropping a file or using **Import Markdown** creates editable headings,
+paragraphs, lists, quotes, images, dividers and code blocks. Links and
+strikethrough stay editable in the text. Task lists use ☑ and ☐ markers.
+
+Tables, alerts, Mermaid diagrams and formulas keep their source in separate
+Markdown blocks. A paragraph containing inline math keeps its source too.
+You can edit surrounding text directly. YAML metadata stays separate.
 
 Image URLs are references, not uploaded assets. PocketPress does not download
 remote images or read local filesystem paths. Upload local images in Media and
 replace their references in the editor. Unsafe link/image URL schemes are
 removed during conversion; generated HTML is also sanitized by the server.
+
+## Converting earlier imports
+
+Owners can open **Posts → Import Markdown → Convert existing Markdown to editor blocks**.
+Back up the site, then choose **Scan entries**. Review the matching posts and pages
+across all languages before choosing **Convert**. Scanning is read-only. Conversion
+updates the editor JSON in place and leaves the published HTML and schedule intact.
+Existing working drafts and entries edited since the scan are skipped. A second
+scan ignores already converted blocks.
 
 ## Saving and conflicts
 

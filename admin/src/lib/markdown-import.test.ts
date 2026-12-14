@@ -31,6 +31,26 @@ describe('Markdown import conversion', () => {
 		expect(restored.toJSON()).toEqual(JSON.parse(result.content_json));
 	});
 
+	it('imports GFM as editable blocks with resolved links and isolated special blocks', () => {
+		const result = convertMarkdown([
+			'## Özellikler', '~~Before~~ **After** https://example.org', '- [x] **Ship**\n- [ ] Wait',
+			'| Key |\n| --- |\n| X |', 'See [details][guide].', '~~~ts\nconst x = 1;\n~~~',
+			'> A quote', '[guide]: https://example.com/guide'
+		].join('\n\n'));
+		const nodes = JSON.parse(result.content_json).root.children;
+		expect(nodes.map((n: { type: string }) => n.type)).toEqual([
+			'heading', 'paragraph', 'list', 'markdown', 'paragraph', 'code', 'quote'
+		]);
+		expect(nodes[1].children[0].format & 4).toBe(4);
+		expect(nodes[2].children).toHaveLength(2);
+		expect(nodes[3].source).toBe('| Key |\n| --- |\n| X |');
+		expect(nodes[5].language).toBe('ts');
+		expect(result.content_html).toContain('href="https://example.org"');
+		expect(result.content_html).toContain('href="https://example.com/guide"');
+		expect(result.content_html).toContain('☑');
+		expect(result.content_html).toContain('☐');
+	});
+
 	it('preserves standalone image and rule nodes and treats HTML as text', () => {
 		const result = convertMarkdown('![A cat](https://example.com/cat.png)\n\n---\n\n<script>alert(1)</script>');
 		expect(result.content_html).toContain('<img');

@@ -30,7 +30,12 @@ describe('GitHub Flavored Markdown', () => {
 	it('imports GFM source without frontmatter and exports inert Mermaid code', () => {
 		const body = [snippets.mermaid, snippets.table, snippets.tasks, calloutSnippet('Tip')].join('\n\n');
 		const result = convertMarkdown('---\ntitle: Hello\n---\n' + body);
-		expect(JSON.parse(result.content_json).root.children[0]).toEqual({ type: 'markdown', version: 1, source: body });
+		expect(JSON.parse(result.content_json).root.children).toMatchObject([
+			{ type: 'markdown', source: snippets.mermaid },
+			{ type: 'markdown', source: snippets.table },
+			{ type: 'list' },
+			{ type: 'markdown', source: calloutSnippet('Tip') }
+		]);
 		expect(result.content_html).toContain('class="language-mermaid"');
 		expect(result.content_html).toContain('class="pp-callout-tip"');
 		expect(result.content_html).toContain('<table>');
@@ -46,7 +51,9 @@ describe('KaTeX', () => {
 		expect(el.querySelector('p > code.language-math')?.textContent).toBe(inline);
 		expect(el.querySelector('pre > code.language-math')?.textContent).toBe('\\frac{1}{n}\\sum_{i=1}^{n} x_i');
 		expect(el.innerHTML).toContain('&lt; y');
-		expect(JSON.parse(convertMarkdown(source).content_json).root.children[0].source).toBe(source);
+		expect(JSON.parse(convertMarkdown(source).content_json).root.children).toMatchObject([
+			{ source: 'Mean $' + inline + '$.' }, { source: snippets.math }
+		]);
 	});
 	it('distinguishes prices, escaped delimiters and literal code from math', () => {
 		const el = markdownElement('Costs $5 or $10. \\$literal\\$ and `$x$`.\n\n```js\nlet y = "$x$";\n```');

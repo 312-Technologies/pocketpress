@@ -11,6 +11,21 @@ import (
 	"github.com/pocketpress/pocketpress/internal/mcp"
 )
 
+func TestConditionalEditorConversion(t *testing.T) {
+	env := newTestEnv(t, false)
+	env.setup(t)
+	entry := env.createPost(t, map[string]any{"title": "Convert me", "content_html": "<p>First</p>"})
+	path := "/api/admin/v1/posts/" + entry["id"].(string)
+	before := roadmapJSON(t, env.do(t, "POST", path+"/publish", nil), 200)["post"].(map[string]any)
+	body := map[string]string{"content_json": "{\"root\":{}}", "expected_status": "published", "expected_updated_at": "2020-01-01T00:00:00Z"}
+	roadmapJSON(t, env.do(t, "PATCH", path, body), 412)
+	body["expected_updated_at"] = before["updated_at"].(string)
+	after := roadmapJSON(t, env.do(t, "PATCH", path, body), 200)["post"].(map[string]any)
+	if after["content_json"] != body["content_json"] || after["content_html"] != before["content_html"] || after["published_at"] != before["published_at"] || after["status"] != "published" {
+		t.Fatal("conditional conversion changed published content")
+	}
+}
+
 func TestWorkingDraftHTTP(t *testing.T) {
 	env := newTestEnv(t, false)
 	env.setup(t)

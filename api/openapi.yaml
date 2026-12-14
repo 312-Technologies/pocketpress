@@ -3104,6 +3104,7 @@ paths:
           $ref: '#/components/responses/Forbidden'
     patch:
       operationId: patch_api_admin_v1_posts_id
+      description: Pass expected_updated_at from the last read to reject stale edits. Pass expected_status to guard against publishing status changes.
       summary: PATCH /api/admin/v1/posts/{id}
       security:
       - AdminSession: []
@@ -3133,12 +3134,21 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '412':
+          description: The entry or its publishing status has changed.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
+              properties:
+                expected_updated_at:
+                  type: string
+                  format: date-time
+                expected_status:
+                  type: string
+                  enum: [draft, scheduled, published, archived]
             examples:
               sample:
                 $ref: examples.json#/patch_api_admin_v1_posts_id/request

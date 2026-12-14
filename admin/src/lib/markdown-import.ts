@@ -1,15 +1,7 @@
-import { MAX_MARKDOWN_BYTES, needsMarkdownBlock, safeImportURL } from './markdown';
+import { MAX_MARKDOWN_BYTES, markdownElement, markdownImportBlocks } from './markdown';
 import { MarkdownNode } from './components/posts/lexical/markdown-node';
-import { createEditor, $getRoot, $isElementNode, $createTextNode, type ElementNode } from 'lexical';
-import { $isLinkNode } from '@lexical/link';
-import { $generateHtmlFromNodes } from '@lexical/html';
-import {
-	$convertFromMarkdownString, HEADING, QUOTE, UNORDERED_LIST, ORDERED_LIST,
-	CODE, LINK, TEXT_FORMAT_TRANSFORMERS, type ElementTransformer
-} from '@lexical/markdown';
-import { ImageNode, $createImageNode } from './components/posts/lexical/image-node';
-import { HorizontalRuleNode, $createHorizontalRuleNode } from './components/posts/lexical/hr-node';
-
+import { createEditor, $getRoot, $createParagraphNode, type LexicalEditor } from 'lexical';
+import { $generateHtmlFromNodes, $generateNodesFromDOM } from '@lexical/html';
 import { POST_NODES } from './components/posts/lexical/post-nodes';
 
 export { MAX_MARKDOWN_BYTES, safeImportURL } from './markdown';
@@ -36,33 +28,26 @@ export function markdownBody(source: string): string {
 	return lines.slice(end + 1).join('\n');
 }
 
-const IMAGE: ElementTransformer = {
-	type: 'element', dependencies: [ImageNode],
-	regExp: /^ {0,3}!\[([^\]]*)\]\((\S+?)(?:\s+"[^"]*")?\)\s*$/,
-	export: () => null,
-	replace: (parent, _children, match) => {
-		if (safeImportURL(match[2]) && !match[2].toLowerCase().startsWith('mailto:')) {
-			parent.replace($createImageNode({ src: match[2], alt: match[1] }));
-		} else {
-			parent.clear().append($createTextNode(match[1]));
-		}
+// Adapt the sanitized GFM markup to the DOM importers registered by POST_NODES.
+function appendRichText(editor: LexicalEditor, section: HTMLElement) {
+	for (const del of section.querySelectorAll('del')) {
+		const strike = document.createElement('s');
+		strike.append(...del.childNodes);
+		del.replaceWith(strike);
 	}
-};
-
-const HR: ElementTransformer = {
-	type: 'element', dependencies: [HorizontalRuleNode],
-	regExp: /^ {0,3}(?:(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,})$/,
-	export: () => null,
-	replace: (parent) => { parent.replace($createHorizontalRuleNode()); }
-};
-
-function removeUnsafeLinks(parent: ElementNode) {
-	for (const child of parent.getChildren()) {
-		if ($isElementNode(child)) removeUnsafeLinks(child);
-		if ($isLinkNode(child) && !safeImportURL(child.getURL())) {
-			for (const text of child.getChildren()) child.insertBefore(text);
-			child.remove();
-		}
+	for (const code of section.querySelectorAll('pre > code')) {
+		// Lexical treats multiline <code> as another block inside <pre>.
+		const pre = code.parentElement!;
+		if (code.className) pre.dataset.language = code.className.slice('language-'.length);
+		pre.textContent = (code.textContent ?? '').replace(/\n$/, '');
+	}
+	for (const p of section.querySelectorAll(':scope > p')) {
+		if (p.childNodes.length === 1 && p.firstChild instanceof HTMLImageElement) p.replaceWith(p.firstChild);
+	}
+	const root = $getRoot();
+	for (const node of $generateNodesFromDOM(editor, section)) {
+		// Escaped block HTML may arrive as a top-level text node.
+		root.append(node.isInline() ? $createParagraphNode().append(node) : node);
 	}
 }
 
@@ -73,25 +58,63 @@ export function convertMarkdown(source: string): { content_json: string; content
 	if (new TextEncoder().encode(source).byteLength > MAX_MARKDOWN_BYTES) {
 		throw new Error('Markdown files must be at most 1 MiB.');
 	}
+	return convertBody(markdownBody(source));
+}
+
+function convertBody(body: string) {
 	const editor = createEditor({
 		namespace: 'pocketpress-markdown-import',
 		nodes: POST_NODES,
 		onError: (error) => { throw error; }
 	});
 	editor.update(() => {
-		const body = markdownBody(source);
 		if (!body.trim()) throw new Error('The Markdown body is empty.');
-		if (needsMarkdownBlock(body)) {
-			$getRoot().append(new MarkdownNode(body));
-			return;
+		for (const block of markdownImportBlocks(body)) {
+			if (typeof block === 'string') $getRoot().append(new MarkdownNode(block));
+			else appendRichText(editor, block);
 		}
-		$convertFromMarkdownString(body, [
-			IMAGE, HR, HEADING, QUOTE, UNORDERED_LIST, ORDERED_LIST, CODE, LINK, ...TEXT_FORMAT_TRANSFORMERS
-		]);
-		removeUnsafeLinks($getRoot());
+		if ($getRoot().isEmpty()) throw new Error('The Markdown body is empty.');
 	}, { discrete: true });
 	const state = editor.getEditorState();
 	const content_json = JSON.stringify(state.toJSON());
 	const content_html = state.read(() => $generateHtmlFromNodes(editor, null));
 	return { content_json, content_html };
+}
+
+// Compare visible content, links and image references before changing stored
+// editor state. Lexical adds presentation markup and normalizes whitespace.
+function signature(dom: ParentNode) {
+	return JSON.stringify([
+		dom.textContent?.replace(/\s+/g, ''),
+		[...dom.querySelectorAll('a, img')].map(el => [
+			el.getAttribute('href'), el.getAttribute('src'), el.getAttribute('alt') ?? ''
+		])
+	]);
+}
+
+type StoredBlock = { type: string; source?: string };
+
+/** Convert just the source nodes, preserving sibling nodes and root metadata.
+ * A stored block is already body text. Never parse its opening rule as YAML. */
+export function expandMarkdownBlocks(json: string) {
+	const doc = JSON.parse(json || '{}');
+	const children: StoredBlock[] = doc?.root?.children;
+	if (!Array.isArray(children)) return null;
+	let changed = false;
+	const next = children.flatMap(block => {
+		if (block.type !== 'markdown' || !block.source?.trim()) return [block];
+		const converted = convertBody(block.source);
+		const nodes: StoredBlock[] = JSON.parse(converted.content_json).root.children;
+		if (nodes.length === 1 && nodes[0].type === 'markdown') return [block];
+		const template = document.createElement('template');
+		template.innerHTML = converted.content_html;
+		if (signature(markdownElement(block.source)) !== signature(template.content)) {
+			throw new Error('Text or links differ. Review this entry manually.');
+		}
+		changed = true;
+		return nodes;
+	});
+	if (!changed) return null;
+	doc.root.children = next;
+	return { json: JSON.stringify(doc), blocks: next.length, special: next.filter(n => n.type === 'markdown').length };
 }

@@ -584,8 +584,15 @@ test('Markdown drop opens an unsaved post or page and appends in the editor', as
     await expect(page.getByLabel('Title', { exact: true })).toHaveValue(title);
     const content = page.getByRole('textbox', { name: 'Content', exact: true });
     await expect(content.locator('h2')).toHaveText('Start');
-    await drop(content, '# More\n\n- [x] Done');
-    await expect(content.locator('.pp-markdown')).toContainText('Done');
+    await drop(content, '# More\n\n- [x] Done\n\n~~Old~~ https://example.com');
+    await expect(content.locator(':scope > h1')).toHaveText('More');
+    await expect(content.locator(':scope > ul > li')).toContainText('☑ Done');
+    await expect(content.locator('a')).toHaveAttribute('href', 'https://example.com');
+    await expect(content.locator('.pp-markdown')).toHaveCount(0);
+    await content.locator(':scope > h1').click();
+    await page.keyboard.press('End');
+    await page.keyboard.type(' details');
+    await expect(content.locator(':scope > h1')).toHaveText('More details');
     await expect(content.locator('h2')).toHaveText('Start');
     await expect(page.getByLabel('Title', { exact: true })).toHaveValue(title);
     await page.getByRole('button', { name: 'Save draft', exact: true }).click();
@@ -596,5 +603,9 @@ test('Markdown drop opens an unsaved post or page and appends in the editor', as
     expect(post.status).toBe('draft');
     expect(post.content_html).toContain('paragraph');
     expect(post.content_html).toContain('Done');
+    expect(post.content_html).toContain('More details');
+    await page.reload();
+    await expect(content.locator(':scope > h1')).toHaveText('More details');
+    await expect(content.locator('.pp-markdown')).toHaveCount(0);
   }
 });

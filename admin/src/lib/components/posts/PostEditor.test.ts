@@ -1443,7 +1443,7 @@ describe('Markdown drops', () => {
 		const fetch = setup();
 		render(PostEditor, { props: { kind } });
 		const editor = await screen.findByRole('textbox', { name: 'Content' });
-		const dataTransfer = { types: ['Files'], files: [new File(['---\ntitle: Release notes\n---\n## Details\n\n**Hello**'], 'release.md')] };
+		const dataTransfer = { types: ['Files'], files: [new File(['---\ntitle: Release notes\n---\n## Details\n\n**Hello** https://example.com\n\n- [x] ~~Finished~~'], 'release.md')] };
 		await fireEvent.dragOver(editor, { dataTransfer });
 		expect(screen.getByText('Drop Markdown to add content')).toBeVisible();
 		await fireEvent.drop(editor, { dataTransfer });
@@ -1452,17 +1452,25 @@ describe('Markdown drops', () => {
 		expect(editor.querySelector('h2')).toHaveTextContent('Details');
 		expect(editor.querySelector('strong, b')).toHaveTextContent('Hello');
 		expect(editor).not.toHaveTextContent('title:');
+		expect(editor.querySelector('a')).toHaveAttribute('href', 'https://example.com');
+		expect(editor.querySelector('li')).toHaveTextContent('☑ Finished');
+		expect(editor.querySelector('[data-markdown-key]')).toBeNull();
 		expect(fetch.mock.calls.filter(([, init]) => init?.method === 'POST').map(([url]) => url))
 			.toEqual(['/api/admin/v1/posts/import/markdown/preview']);
 	});
 
-	it('appends a source block to existing text without changing its title and allows undo', async () => {
+	it('appends editable blocks without changing the existing title and allows undo', async () => {
 		setup();
 		render(PostEditor, { props: { postId: EXISTING_POST.id } });
 		const editor = await screen.findByRole('textbox', { name: 'Content' });
-		await fireEvent.drop(editor, { dataTransfer: { files: [new File(['- [x] Done'], 'tasks.markdown')] } });
+		await fireEvent.drop(editor, { dataTransfer: { files: [new File(['## Tasks\n\n- [x] Done\n\n| A |\n| - |\n| B |\n\nLast paragraph'], 'tasks.markdown')] } });
 		await waitFor(() => expect(editor).toHaveTextContent('Done'));
 		expect(editor.firstElementChild).toHaveTextContent('Body text');
+		expect(editor.querySelector(':scope > h2')).toHaveTextContent('Tasks');
+		expect(editor.querySelector(':scope > ul > li')).toHaveTextContent('Done');
+		expect(editor.querySelectorAll('[data-markdown-key]')).toHaveLength(1);
+		expect(editor.querySelector('.pp-markdown table')).toHaveTextContent('B');
+		expect(editor.querySelector(':scope > p:last-of-type')).toHaveTextContent('Last paragraph');
 		expect(screen.getByLabelText('Title')).toHaveValue('Existing Post');
 		expect(screen.getByLabelText('Slug')).toHaveValue('existing-post');
 		await fireEvent.click(screen.getByRole('button', { name: 'Undo' }));

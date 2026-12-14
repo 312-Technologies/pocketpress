@@ -93,26 +93,27 @@ type PostCreateInput struct {
 //
 // CoverImage and OGImage independently take a media ID or an empty string to clear it.
 type PostUpdateInput struct {
-	ExpectedStatus *string
-	CustomFields   CustomFields
-	DraftOnly      bool
-	Title          *string
-	Slug           *string
-	Excerpt        *string
-	ContentJSON    *string
-	ContentHTML    *string
-	CoverImage     *string
-	Status         *string
-	AuthorID       *string
-	CategoryIDs    *[]string
-	TagIDs         *[]string
-	Featured       *bool
-	SEOTitle       *string
-	SEODescription *string
-	NoIndex        *bool
-	CanonicalURL   *string
-	OGImage        *string
-	Locale         *string
+	ExpectedStatus    *string
+	ExpectedUpdatedAt *string
+	CustomFields      CustomFields
+	DraftOnly         bool
+	Title             *string
+	Slug              *string
+	Excerpt           *string
+	ContentJSON       *string
+	ContentHTML       *string
+	CoverImage        *string
+	Status            *string
+	AuthorID          *string
+	CategoryIDs       *[]string
+	TagIDs            *[]string
+	Featured          *bool
+	SEOTitle          *string
+	SEODescription    *string
+	NoIndex           *bool
+	CanonicalURL      *string
+	OGImage           *string
+	Locale            *string
 	// TranslateOf: nil = leave group unchanged; pointer to "" = unlink;
 	// pointer to a post id = join that post's translation group.
 	TranslateOf *string

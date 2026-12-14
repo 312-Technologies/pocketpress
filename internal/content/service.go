@@ -577,6 +577,12 @@ func (s *Service) UpdatePost(ctx context.Context, id string, in PostUpdateInput)
 		if err != nil {
 			return err
 		}
+		if in.ExpectedUpdatedAt != nil {
+			expected, err := time.Parse(time.RFC3339Nano, *in.ExpectedUpdatedAt)
+			if err != nil || !expected.Equal(current.UpdatedAt) {
+				return ErrPostChanged
+			}
+		}
 		if in.ExpectedStatus != nil && *in.ExpectedStatus != current.Status {
 			return ErrPostStatusChanged
 		}
