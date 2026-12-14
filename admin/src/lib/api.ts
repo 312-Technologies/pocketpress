@@ -1038,8 +1038,8 @@ export interface AgentActivity {
 export function listAgentKeys(): Promise<{ keys: AgentKey[] }> {
 	return adminFetch('/agent-keys');
 }
-export function createAgentKey(name: string, scopes: AgentScope[]): Promise<{ key: AgentKey; token: string }> {
-	return adminFetch('/agent-keys', { method: 'POST', body: JSON.stringify({ name, scopes }) });
+export function createAgentKey(name: string, scopes: AgentScope[], expiresAt?: string): Promise<{ key: AgentKey; token: string }> {
+	return adminFetch('/agent-keys', { method: 'POST', body: JSON.stringify({ name, scopes, expires_at: expiresAt }) });
 }
 export function revokeAgentKey(id: string): Promise<void> {
 	return adminFetch(`/agent-keys/${id}`, { method: 'DELETE' });
