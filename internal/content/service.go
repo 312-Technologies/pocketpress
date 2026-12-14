@@ -577,6 +577,11 @@ func (s *Service) UpdatePost(ctx context.Context, id string, in PostUpdateInput)
 		if err != nil {
 			return err
 		}
+		// Timestamps have second precision. Compare the exact editor state too
+		// when converting an existing document, even within the same second.
+		if in.ExpectedContentJSON != nil && *in.ExpectedContentJSON != current.ContentJSON {
+			return ErrPostChanged
+		}
 		if in.ExpectedUpdatedAt != nil {
 			expected, err := time.Parse(time.RFC3339Nano, *in.ExpectedUpdatedAt)
 			if err != nil || !expected.Equal(current.UpdatedAt) {

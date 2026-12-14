@@ -3143,6 +3143,9 @@ paths:
             schema:
               type: object
               properties:
+                expected_content_json:
+                  type: string
+                  description: Require an exact match with the previously read editor state, including edits in the same second.
                 expected_updated_at:
                   type: string
                   format: date-time

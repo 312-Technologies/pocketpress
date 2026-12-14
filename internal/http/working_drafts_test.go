@@ -20,10 +20,13 @@ func TestConditionalEditorConversion(t *testing.T) {
 	body := map[string]string{"content_json": "{\"root\":{}}", "expected_status": "published", "expected_updated_at": "2020-01-01T00:00:00Z"}
 	roadmapJSON(t, env.do(t, "PATCH", path, body), 412)
 	body["expected_updated_at"] = before["updated_at"].(string)
+	body["expected_content_json"] = before["content_json"].(string)
 	after := roadmapJSON(t, env.do(t, "PATCH", path, body), 200)["post"].(map[string]any)
 	if after["content_json"] != body["content_json"] || after["content_html"] != before["content_html"] || after["published_at"] != before["published_at"] || after["status"] != "published" {
 		t.Fatal("conditional conversion changed published content")
 	}
+	body["expected_updated_at"] = after["updated_at"].(string)
+	roadmapJSON(t, env.do(t, "PATCH", path, body), 412)
 }
 
 func TestWorkingDraftHTTP(t *testing.T) {
@@ -150,5 +153,21 @@ func TestDraftOnlyMCPWorkingCopy(t *testing.T) {
 	}
 	if title := roadmapJSON(t, env.do(t, "GET", "/api/v1/posts/public-title", nil), 200)["data"].(map[string]any)["title"]; title != "Public title" {
 		t.Fatalf("agent changed live title: %s", title)
+	}
+}
+
+func TestScheduledEditorConversion(t *testing.T) {
+	env := newTestEnv(t, false)
+	env.setup(t)
+	for _, kind := range []string{"post", "page"} {
+		entry := env.createPost(t, map[string]any{"kind": kind, "title": "Planned " + kind, "content_json": "{\"source\":\"old\"}", "content_html": "<p>First</p>"})
+		path := "/api/admin/v1/posts/" + entry["id"].(string)
+		before := roadmapJSON(t, env.do(t, "POST", path+"/schedule", map[string]any{"scheduled_for": time.Now().UTC().Add(time.Hour)}), 200)["post"].(map[string]any)
+		body := map[string]string{"content_json": "{\"root\":{}}", "expected_status": "scheduled", "expected_updated_at": before["updated_at"].(string), "expected_content_json": before["content_json"].(string)}
+		after := roadmapJSON(t, env.do(t, "PATCH", path, body), 200)["post"].(map[string]any)
+		if after["scheduled_for"] != before["scheduled_for"] || after["content_html"] != before["content_html"] || after["status"] != "scheduled" || after["content_json"] != body["content_json"] {
+			t.Fatal("schedule changed")
+		}
+		roadmapJSON(t, env.do(t, "PATCH", path, body), 412)
 	}
 }

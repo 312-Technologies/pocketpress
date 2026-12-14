@@ -325,28 +325,29 @@ func (h *Handler) updatePost(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) readPostUpdate(w http.ResponseWriter, r *http.Request) (content.PostUpdateInput, bool) {
 	var req struct {
-		ExpectedStatus    *string              `json:"expected_status"`
-		ExpectedUpdatedAt *string              `json:"expected_updated_at"`
-		CustomFields      content.CustomFields `json:"custom_fields"`
-		Title             *string              `json:"title"`
-		Slug              *string              `json:"slug"`
-		Excerpt           *string              `json:"excerpt"`
-		ContentJSON       *string              `json:"content_json"`
-		ContentHTML       *string              `json:"content_html"`
-		CoverImage        *string              `json:"cover_image"`
-		Status            *string              `json:"status"`
-		Author            *string              `json:"author"`
-		Categories        *[]string            `json:"categories"`
-		Tags              *[]string            `json:"tags"`
-		Featured          *bool                `json:"featured"`
-		SEOTitle          *string              `json:"seo_title"`
-		SEODescription    *string              `json:"seo_description"`
-		NoIndex           *bool                `json:"seo_noindex"`
-		CanonicalURL      *string              `json:"canonical_url"`
-		OGImage           *string              `json:"og_image"`
-		Locale            *string              `json:"locale"`
-		TranslateOf       *string              `json:"translate_of"`
-		Metadata          *json.RawMessage     `json:"metadata"`
+		ExpectedStatus      *string              `json:"expected_status"`
+		ExpectedContentJSON *string              `json:"expected_content_json"`
+		ExpectedUpdatedAt   *string              `json:"expected_updated_at"`
+		CustomFields        content.CustomFields `json:"custom_fields"`
+		Title               *string              `json:"title"`
+		Slug                *string              `json:"slug"`
+		Excerpt             *string              `json:"excerpt"`
+		ContentJSON         *string              `json:"content_json"`
+		ContentHTML         *string              `json:"content_html"`
+		CoverImage          *string              `json:"cover_image"`
+		Status              *string              `json:"status"`
+		Author              *string              `json:"author"`
+		Categories          *[]string            `json:"categories"`
+		Tags                *[]string            `json:"tags"`
+		Featured            *bool                `json:"featured"`
+		SEOTitle            *string              `json:"seo_title"`
+		SEODescription      *string              `json:"seo_description"`
+		NoIndex             *bool                `json:"seo_noindex"`
+		CanonicalURL        *string              `json:"canonical_url"`
+		OGImage             *string              `json:"og_image"`
+		Locale              *string              `json:"locale"`
+		TranslateOf         *string              `json:"translate_of"`
+		Metadata            *json.RawMessage     `json:"metadata"`
 	}
 	if !h.decodePost(w, r, &req) {
 		return content.PostUpdateInput{}, false
@@ -364,26 +365,27 @@ func (h *Handler) readPostUpdate(w http.ResponseWriter, r *http.Request) (conten
 		metadata = &value
 	}
 	return content.PostUpdateInput{
-		ExpectedStatus:    req.ExpectedStatus,
-		ExpectedUpdatedAt: req.ExpectedUpdatedAt,
-		DraftOnly:         isAgent && !slices.Contains(key.Scopes, agent.Publish),
-		CustomFields:      req.CustomFields,
-		Title:             req.Title,
-		Slug:              req.Slug,
-		Excerpt:           req.Excerpt,
-		ContentJSON:       req.ContentJSON,
-		ContentHTML:       req.ContentHTML,
-		CoverImage:        req.CoverImage,
-		Status:            req.Status,
-		AuthorID:          req.Author,
-		CategoryIDs:       req.Categories,
-		TagIDs:            req.Tags,
-		Featured:          req.Featured,
-		SEOTitle:          req.SEOTitle,
-		SEODescription:    req.SEODescription,
-		NoIndex:           req.NoIndex,
-		CanonicalURL:      req.CanonicalURL,
-		Locale:            req.Locale, TranslateOf: req.TranslateOf, Metadata: metadata,
+		ExpectedStatus:      req.ExpectedStatus,
+		ExpectedUpdatedAt:   req.ExpectedUpdatedAt,
+		ExpectedContentJSON: req.ExpectedContentJSON,
+		DraftOnly:           isAgent && !slices.Contains(key.Scopes, agent.Publish),
+		CustomFields:        req.CustomFields,
+		Title:               req.Title,
+		Slug:                req.Slug,
+		Excerpt:             req.Excerpt,
+		ContentJSON:         req.ContentJSON,
+		ContentHTML:         req.ContentHTML,
+		CoverImage:          req.CoverImage,
+		Status:              req.Status,
+		AuthorID:            req.Author,
+		CategoryIDs:         req.Categories,
+		TagIDs:              req.Tags,
+		Featured:            req.Featured,
+		SEOTitle:            req.SEOTitle,
+		SEODescription:      req.SEODescription,
+		NoIndex:             req.NoIndex,
+		CanonicalURL:        req.CanonicalURL,
+		Locale:              req.Locale, TranslateOf: req.TranslateOf, Metadata: metadata,
 		OGImage:       req.OGImage,
 		CurrentUserID: user.ID,
 	}, true

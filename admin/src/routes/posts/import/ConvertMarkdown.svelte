@@ -61,7 +61,8 @@
 					continue;
 				}
 				const { post: saved } = await updatePost(post.id, {
-					content_json: conversion.json, expected_status: post.status, expected_updated_at: post.updated_at
+					content_json: conversion.json, expected_content_json: post.content_json,
+					expected_status: post.status, expected_updated_at: post.updated_at
 				});
 				if (saved.content_json !== conversion.json || saved.content_html !== post.content_html ||
 					saved.status !== post.status || saved.scheduled_for !== post.scheduled_for ||

@@ -59,6 +59,6 @@ it('scans all languages and kinds without writing, skips working drafts and guar
 	await fireEvent.click(submit);
 	expect(await screen.findByRole('alert')).toHaveTextContent('working draft');
 	expect(writes).toEqual([{ expected_status: 'scheduled', expected_updated_at: scheduled.updated_at,
-		content_json: expandMarkdownBlocks(scheduled.content_json)?.json }]);
+		expected_content_json: scheduled.content_json, content_json: expandMarkdownBlocks(scheduled.content_json)?.json }]);
 	expect(screen.getByRole('status')).toHaveTextContent('2 scanned · 1 converted · 1 issue');
 });
