@@ -45,6 +45,20 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
+it('explains MCP access and reveals local setup without creating a key', async () => {
+	const fetchMock = setup();
+	await screen.findByText('No credentials yet');
+	const help = screen.getByRole('complementary', { name: 'Why do I need a credential?' });
+	expect(help).toHaveTextContent('Draft writer, Claude can prepare a post and share a preview, but it can’t publish.');
+	const command = within(help).getByText('pocketpress mcp');
+	expect(command).not.toBeVisible();
+	await fireEvent.click(within(help).getByText('How to connect an MCP client'));
+	expect(command).toBeVisible();
+	expect(help).toHaveTextContent('PP_AGENT_URL to ' + window.location.origin);
+	expect(help).toHaveTextContent('PP_AGENT_TOKEN');
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
 it('keeps the form out of the list and reveals a draft key only until Done', async () => {
 	const fetchMock = setup();
 	const writeText = vi.fn().mockResolvedValue(undefined);

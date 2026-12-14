@@ -63,6 +63,28 @@
 	</header>
 
 	{#if isOwner}
+		<aside aria-labelledby="agent-access-title" class="flex gap-3 rounded-xl border border-border bg-muted/30 p-4 text-sm compact:p-3">
+			<svg aria-hidden="true" class="mt-0.5 size-4 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+				<circle cx="12" cy="12" r="9" />
+				<path d="M12 11v5m0-9v.4" />
+			</svg>
+			<div class="min-w-0">
+				<h2 id="agent-access-title" class="font-medium">Why do I need a credential?</h2>
+				<p class="mt-1 leading-relaxed text-muted-foreground">
+					MCP connects an assistant like Claude to PocketPress. The credential controls what it can do.
+					With <strong class="font-medium text-foreground">Draft writer</strong>, Claude can prepare a post and share a preview, but it can’t publish.
+				</p>
+				<details class="mt-2">
+					<summary class="w-fit cursor-pointer text-xs font-medium hover:underline focus-visible:outline-2 focus-visible:outline-ring">How to connect an MCP client</summary>
+					<ol class="mt-2 list-decimal space-y-1.5 pl-4 text-[13px] leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
+						<li>Create a credential for your assistant. Choose its permissions and copy the key when it appears.</li>
+						<li>Install the PocketPress CLI on the computer running your client. Add <code class="text-foreground">pocketpress mcp</code> as a local server (stdio).</li>
+						<li>In the server’s environment, set <code class="text-foreground">PP_AGENT_URL</code> to <code class="text-foreground">{window.location.origin}</code> and <code class="text-foreground">PP_AGENT_TOKEN</code> to the key. Keep the key out of chat.</li>
+					</ol>
+				</details>
+			</div>
+		</aside>
+
 		<section aria-label="Credentials" class="overflow-hidden rounded-xl border border-border bg-card">
 			{#if loading}
 				<p role="status" class="p-5 text-sm text-muted-foreground">Loading credentials…</p>
