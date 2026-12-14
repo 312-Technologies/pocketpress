@@ -149,10 +149,12 @@ test('golden path: setup → CRUD → publish → public API → webhook → edi
     await page.getByRole('link', { name: 'Webhooks' }).click();
     await page.waitForURL(/\/settings\/webhooks$/);
 
-    await page.getByLabel('Name').fill(WEBHOOK_NAME);
-    await page.getByLabel('URL').fill(WEBHOOK_URL);
-    await page.getByLabel('Post published').check();
-    await page.getByRole('button', { name: 'New webhook' }).click();
+    await page.getByRole('button', { name: 'Create webhook' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Create webhook' });
+    await dialog.getByLabel('Name').fill(WEBHOOK_NAME);
+    await dialog.getByLabel('URL').fill(WEBHOOK_URL);
+    await dialog.getByLabel('Post published').check();
+    await dialog.getByRole('button', { name: 'Create webhook' }).click();
 
     // The secret ("whsec_...", internal/webhook/crypto.go) is shown exactly
     // once, in the reveal panel — capture it now, we'll need it to verify
@@ -162,9 +164,24 @@ test('golden path: setup → CRUD → publish → public API → webhook → edi
     webhookSecret = (await secretCode.innerText()).trim();
     expect(webhookSecret).toMatch(/^whsec_/);
 
-    await page.getByRole('button', { name: "I've stored it — dismiss" }).click();
+    await page.getByRole('button', { name: 'Done' }).click();
     await expect(page.getByText(WEBHOOK_NAME, { exact: true })).toBeVisible();
     await expect(page.getByText(WEBHOOK_URL, { exact: true })).toBeVisible();
+  });
+
+  await test.step('3b) scroll a long field group and cancel without saving', async () => {
+    await page.getByRole('link', { name: 'Custom Fields' }).click();
+    await page.getByRole('button', { name: 'Create field group' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Create field group' });
+    const add = dialog.getByRole('button', { name: 'Add field' });
+    for (let i = 0; i < 4; i++) await add.click();
+    await expect(dialog.getByRole('textbox', { name: 'Label', exact: true })).toHaveCount(5);
+    await add.scrollIntoViewIfNeeded();
+    await expect(add).toBeInViewport();
+    await expect(dialog.getByRole('button', { name: 'Save group' })).toBeInViewport();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText('No field groups yet')).toBeVisible();
   });
 
   await test.step('4) new post: title, paragraph, inline image, category+tag+cover, save', async () => {

@@ -111,6 +111,18 @@ function routedFetch(overrides: {
 	});
 }
 
+async function openCreate() {
+	const trigger = screen.getByRole('button', { name: 'Create webhook' });
+	await waitFor(() => expect(trigger).toBeEnabled());
+	await fireEvent.click(trigger);
+	return within(await screen.findByRole('dialog', { name: 'Create webhook' }));
+}
+
+async function selectAction(name: string) {
+	await fireEvent.keyDown(screen.getByRole('button', { name: 'Actions for Product website' }), { key: 'Enter' });
+	await fireEvent.click(await screen.findByRole('menuitem', { name }));
+}
+
 describe('Webhooks settings page', () => {
 	afterEach(() => {
 		vi.unstubAllGlobals();
@@ -118,17 +130,36 @@ describe('Webhooks settings page', () => {
 		auth.user = null;
 	});
 
+	it('opens an empty dialog after cancelling without sending a request', async () => {
+		auth.user = OWNER;
+		const fetchMock = routedFetch({});
+		vi.stubGlobal('fetch', fetchMock);
+		render(Page);
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		const dialog = await openCreate();
+		await fireEvent.input(dialog.getByLabelText('Name'), { target: { value: 'Cancel me' } });
+		await fireEvent.click(dialog.getByLabelText('Page deleted'));
+		await fireEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
+		await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+		const reopened = await openCreate();
+		expect(reopened.getByLabelText('Name')).toHaveValue('');
+		expect(reopened.getByLabelText('Page deleted')).not.toBeChecked();
+		expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
+	});
+
 	it('creates a webhook with selected category and tag IDs', async () => {
 		auth.user = OWNER;
 		const fetchMock = routedFetch({ list: () => jsonResponse(200, true, { webhooks: [] }) });
 		vi.stubGlobal('fetch', fetchMock);
 		render(Page);
+		const dialog = await openCreate();
 		await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Release notes' } });
 		await fireEvent.input(screen.getByLabelText('URL'), { target: { value: 'https://example.com/webhook' } });
 		await fireEvent.click(screen.getByLabelText('Post published'));
+		await fireEvent.click(screen.getByText('Post filters'));
 		await fireEvent.click(await screen.findByRole('checkbox', { name: 'Changelog' }));
 		await fireEvent.click(screen.getByRole('checkbox', { name: 'Worklyn' }));
-		await fireEvent.click(screen.getByRole('button', { name: 'New webhook' }));
+		await fireEvent.click(dialog.getByRole('button', { name: 'Create webhook' }));
 		await screen.findByText('whsec_created_abc');
 		const post = fetchMock.mock.calls.find(([url, init]) => String(url).endsWith('/webhooks') && init?.method === 'POST');
 		expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({
@@ -145,16 +176,18 @@ describe('Webhooks settings page', () => {
 		});
 		vi.stubGlobal('fetch', fetchMock);
 		render(Page);
+		await fireEvent.click(await screen.findByText(/2 events/));
 		await screen.findByText('Category: Deleted category');
 		expect(screen.getByText('Tag: Worklyn')).toBeInTheDocument();
 		await fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
-		const removed = screen.getByRole('checkbox', { name: /Deleted term/ });
+		const removed = await screen.findByRole('checkbox', { name: /Deleted term/ });
 		expect(removed).toBeChecked();
 		const tagGroups = screen.getAllByRole('group', { name: 'Tags' });
 		expect(within(tagGroups[0]).getByRole('checkbox', { name: 'Worklyn' })).toBeChecked();
 		await fireEvent.click(removed);
 		await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-		await screen.findByText('Tag: Worklyn');
+		await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+		expect(screen.queryByText('Category: Deleted category')).not.toBeInTheDocument();
 		const patch = fetchMock.mock.calls.find(([, init]) => init?.method === 'PATCH');
 		expect(JSON.parse(String(patch?.[1]?.body))).toMatchObject({ category_ids: [], tag_ids: ['tag-1'] });
 	});
@@ -207,24 +240,25 @@ describe('Webhooks settings page', () => {
 
 		render(Page);
 		await waitFor(() => {
-			expect(screen.getByText('No webhooks yet — add your first one below.')).toBeInTheDocument();
+			expect(screen.getByText('No webhooks yet')).toBeInTheDocument();
 		});
 
+		const dialog = await openCreate();
 		await fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Product website' } });
 		await fireEvent.input(screen.getByLabelText('URL'), {
 			target: { value: 'https://product.example.com/api/pocketpress-webhook' }
 		});
 		await fireEvent.click(screen.getByLabelText('Post published'));
-		await fireEvent.click(screen.getByRole('button', { name: 'New webhook' }));
+		await fireEvent.click(dialog.getByRole('button', { name: 'Create webhook' }));
 
 		await waitFor(() => {
 			expect(screen.getByText('whsec_created_abc')).toBeInTheDocument();
 		});
 		expect(screen.getByText(/shown only once/)).toBeInTheDocument();
 
-		await fireEvent.click(screen.getByRole('button', { name: "I've stored it — dismiss" }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Done' }));
 
-		expect(screen.queryByText('whsec_created_abc')).not.toBeInTheDocument();
+		await waitFor(() => expect(screen.queryByText('whsec_created_abc')).not.toBeInTheDocument());
 	});
 
 	it('rotating a secret warns first, then reveals the new secret exactly once', async () => {
@@ -242,8 +276,8 @@ describe('Webhooks settings page', () => {
 			expect(screen.getByText('Product website')).toBeInTheDocument();
 		});
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Rotate secret' }));
-		expect(screen.getByText(/old secret stops working/)).toBeInTheDocument();
+		await selectAction('Rotate secret');
+		expect(await screen.findByText(/old secret stops working/)).toBeInTheDocument();
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Confirm rotate' }));
 
@@ -267,7 +301,7 @@ describe('Webhooks settings page', () => {
 		});
 		expect(screen.getByText('Active', { selector: '[data-slot="badge"]' })).toBeInTheDocument();
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+		await selectAction('Pause');
 
 		await waitFor(() => {
 			expect(screen.getByText('Paused', { selector: '[data-slot="badge"]' })).toBeInTheDocument();
@@ -304,10 +338,11 @@ describe('Webhooks settings page', () => {
 
 		render(Page);
 		await waitFor(() => {
-			expect(screen.getByText('No webhooks yet — add your first one below.')).toBeInTheDocument();
+			expect(screen.getByText('No webhooks yet')).toBeInTheDocument();
 		});
 
-		await fireEvent.click(screen.getByRole('button', { name: 'New webhook' }));
+		const dialog = await openCreate();
+		await fireEvent.click(dialog.getByRole('button', { name: 'Create webhook' }));
 
 		await waitFor(() => {
 			expect(screen.getByText('Name is required.')).toBeInTheDocument();
@@ -316,7 +351,7 @@ describe('Webhooks settings page', () => {
 		expect(screen.getByText('Select at least one event.')).toBeInTheDocument();
 	});
 
-	it('deletes a webhook after inline confirmation', async () => {
+	it('deletes a webhook after confirmation', async () => {
 		auth.user = OWNER;
 		const fetchMock = routedFetch({ list: () => jsonResponse(200, true, { webhooks: [WEBHOOK_A] }) });
 		vi.stubGlobal('fetch', fetchMock);
@@ -326,8 +361,8 @@ describe('Webhooks settings page', () => {
 			expect(screen.getByText('Product website')).toBeInTheDocument();
 		});
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
-		await fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }));
+		await selectAction('Delete');
+		await fireEvent.click(await screen.findByRole('button', { name: 'Confirm delete' }));
 
 		await waitFor(() => {
 			const calledDelete = fetchMock.mock.calls.some(
@@ -336,7 +371,7 @@ describe('Webhooks settings page', () => {
 			expect(calledDelete).toBe(true);
 		});
 		await waitFor(() => {
-			expect(screen.getByText('No webhooks yet — add your first one below.')).toBeInTheDocument();
+			expect(screen.getByText('No webhooks yet')).toBeInTheDocument();
 		});
 	});
 

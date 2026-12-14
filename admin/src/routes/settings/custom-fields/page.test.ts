@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, expect, it, vi } from 'vitest';
 import { auth } from '$lib/auth.svelte';
 import Page from './+page.svelte';
@@ -21,6 +21,9 @@ it('saves a required page field with a false default', async () => {
 	vi.stubGlobal('fetch', fetchMock);
 	render(Page);
 
+	await screen.findByText('No field groups yet');
+	expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+	await fireEvent.click(screen.getByRole('button', { name: 'Create field group' }));
 	await fireEvent.input(await screen.findByRole('textbox', { name: 'Group name' }), { target: { value: 'Hero' } });
 	await fireEvent.input(screen.getByRole('textbox', { name: 'Label' }), { target: { value: 'Show button' } });
 	await fireEvent.input(screen.getByRole('textbox', { name: 'Key' }), { target: { value: 'show_cta' } });
@@ -71,6 +74,9 @@ it('creates a shared group with a repeater and typed subfields', async () => {
 	});
 	vi.stubGlobal('fetch', fetchMock);
 	render(Page);
+	await screen.findByText('No field groups yet');
+	expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+	await fireEvent.click(screen.getByRole('button', { name: 'Create field group' }));
 	await fireEvent.input(await screen.findByRole('textbox', { name: 'Group name' }), { target: { value: 'Shared details' } });
 	await fireEvent.keyDown(screen.getByRole('button', { name: 'Content type' }), { key: 'ArrowDown' });
 	await fireEvent.pointerUp(await screen.findByRole('option', { name: 'Posts and pages' }), { pointerType: 'mouse' });
@@ -91,4 +97,29 @@ it('creates a shared group with a repeater and typed subfields', async () => {
 	expect(JSON.parse(String(submitted?.body))).toMatchObject({
 		kind: 'both', fields: [{ key: 'contacts', type: 'repeater', fields: [{ key: 'email', type: 'email' }] }]
 	});
+});
+
+it('edits a copy, discards cancelled changes and updates the list after saving', async () => {
+	auth.user = { id:'owner',name:'Owner',email:'owner@example.test',role:'owner',active:true,last_login_at:null,created_at:'2026-01-01T00:00:00Z' };
+	const group = { id: 'group-1', name: 'Details', kind: 'post', fields: [{ key: 'city', label: 'City', type: 'text', required: false }] };
+	const fetchMock = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+		if (!init?.body) return Response.json({ groups: [group, { ...group, id: 'template', template_id: 't', name: 'Template only' }] });
+		return Response.json({ group: { ...group, ...JSON.parse(String(init.body)) } });
+	});
+	vi.stubGlobal('fetch', fetchMock);
+	render(Page);
+	await fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+	expect(screen.queryByText('Template only')).not.toBeInTheDocument();
+	expect(await screen.findByRole('dialog', { name: 'Edit field group' })).toBeVisible();
+	expect(screen.getByLabelText('Key')).toHaveAttribute('readonly');
+	await fireEvent.input(screen.getByLabelText('Label'), { target: { value: 'Cancelled' } });
+	await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+	expect(screen.getByText('City')).toBeVisible();
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+	await fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+	expect(await screen.findByLabelText('Label')).toHaveValue('City');
+	await fireEvent.input(screen.getByLabelText('Label'), { target: { value: 'Town' } });
+	await fireEvent.click(screen.getByRole('button', { name: 'Save group' }));
+	expect(await screen.findByText('Town')).toBeVisible();
+	await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 });
